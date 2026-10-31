@@ -6,6 +6,10 @@ public class TimeManager : MonoBehaviour
     private readonly HashSet<IFrameTick> frameObservers = new();
     private readonly HashSet<IPhysicsTick> physicsObservers = new();
 
+    // Snapshots so observers can register/unregister during a tick
+    private readonly List<IFrameTick> frameBuffer = new();
+    private readonly List<IPhysicsTick> physicsBuffer = new();
+
 
     public void RegisterFrame(IFrameTick observer)
         => frameObservers.Add(observer);
@@ -21,13 +25,19 @@ public class TimeManager : MonoBehaviour
 
     private void Update()
     {
-        foreach (var observer in frameObservers)
-            observer.Tick(Time.deltaTime);
+        frameBuffer.Clear();
+        frameBuffer.AddRange(frameObservers);
+        foreach (var observer in frameBuffer)
+            if (frameObservers.Contains(observer))
+                observer.Tick(Time.deltaTime);
     }
 
     private void FixedUpdate()
     {
-        foreach (var observer in physicsObservers)
-            observer.FixedTick(Time.fixedDeltaTime);
+        physicsBuffer.Clear();
+        physicsBuffer.AddRange(physicsObservers);
+        foreach (var observer in physicsBuffer)
+            if (physicsObservers.Contains(observer))
+                observer.FixedTick(Time.fixedDeltaTime);
     }
 }
