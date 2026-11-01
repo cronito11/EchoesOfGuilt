@@ -12,5 +12,6 @@ public sealed class Sanity
     public void Add(float amount)
     {
         Current = System.Math.Clamp(Current + amount, 0f, Maximum);
+        UnityEngine.Debug.Log($"Sanity changed by {amount}. Current sanity: {Current}/{Maximum}");
     }
 }

@@ -3,6 +3,7 @@ using VContainer;
 
 public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityModifiable, IHealable
 {
+    public Faction Faction => Faction.Player;
     [SerializeField] private CharacterStatsConfig config;
 
     private Stats baseStats;
