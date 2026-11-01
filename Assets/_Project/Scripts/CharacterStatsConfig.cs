@@ -5,3 +5,4 @@ public class CharacterStatsConfig : ScriptableObject
 {
     public Stats BaseStats;
 }
+
