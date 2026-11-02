@@ -1,4 +1,5 @@
 using UnityEngine;
+using VContainer;
 
 public sealed class BossHealth : MonoBehaviour, IDamageable
 {
@@ -8,6 +9,16 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     private Health health;
 
     public Faction Faction => faction;
+
+    private IScoreService scoreService;
+    private EncounterTimer encounterTimer;
+
+    [Inject]
+    public void Construct(IScoreService scoreService, EncounterTimer encounterTimer)
+    {
+        this.scoreService = scoreService;
+        this.encounterTimer = encounterTimer;
+    }
 
     private void Awake()
     {
@@ -33,5 +44,7 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     private void HandleDeath()
     {
         Debug.Log($"{name} has died.");
+        scoreService.AddBossClearScore();
+        encounterTimer.Stop();
     }
 }

@@ -48,5 +48,4 @@ MonoBehaviour:
     TypeName: 
   autoRun: 1
   autoInjectGameObjects: []
-  recipeConfig: {fileID: 11400000, guid: 4196797170463804194afefb1cf29f5f, type: 2}
-  viewTimerConfig: {fileID: 11400000, guid: ec38f8bdd82bea4459e681fd4e94ee83, type: 2}
+  scoringConfig: {fileID: 11400000, guid: c30903abe102bdc49bd3901d4040e363, type: 2}
