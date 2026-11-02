@@ -7,7 +7,6 @@ public class ScoreBonusPickup : PickupBase
     protected override void OnCollect(PickupContext context)
     {
         Debug.Log($"ScoreBonusPickup collected. Points: {points}");
-        // TODO: ScoreManager not implemented yet
         context.Score?.AddScore(points);
     }
 }

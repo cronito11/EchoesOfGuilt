@@ -6,9 +6,16 @@ using VContainer.Unity;
 
 public class RootLifetimeScope : LifetimeScope
 {
+    [SerializeField] private ScoringConfig scoringConfig;
+
     protected override void Configure(IContainerBuilder builder)
     {
         builder.Register<GameManager>(Lifetime.Singleton);
+
+        builder.RegisterInstance(scoringConfig);
+        builder.Register<ScoringManager>(Lifetime.Singleton)
+            .AsImplementedInterfaces()
+            .AsSelf();
     }
 }
 public class GameManager { 

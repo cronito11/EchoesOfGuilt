@@ -9,5 +9,6 @@ public class MainScope : LifetimeScope
                 builder.RegisterComponentInHierarchy<ObjectPoolManager>().As<IObjectPoolService>();
                 builder.RegisterComponentInHierarchy<PickupPool>();
                 builder.RegisterComponentInHierarchy<PickupSpawner>();
+                builder.RegisterComponentInHierarchy<EncounterTimer>();
         }
 }

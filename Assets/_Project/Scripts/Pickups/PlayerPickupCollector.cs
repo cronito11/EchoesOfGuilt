@@ -1,14 +1,20 @@
 using UnityEngine;
+using VContainer;
 
 [RequireComponent(typeof(PlayerController))]
 public class PlayerPickupCollector : MonoBehaviour
 {
     private PickupContext context;
 
-    // TODO: inject IScoreService via [Inject] Construct once ScoreManager is registered in MainScope
     private IScoreService scoreService;
 
-    private void Awake()
+    [Inject]
+    public void Construct(IScoreService scoreService)
+    {
+        this.scoreService = scoreService;
+    }
+
+    private void Start()
     {
         var player = GetComponent<PlayerController>();
         context = new PickupContext(player, player, scoreService);
