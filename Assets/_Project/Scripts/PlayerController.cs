@@ -1,10 +1,13 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using VContainer;
 
 public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityModifiable, IHealable
 {
     public Faction Faction => Faction.Player;
     [SerializeField] private CharacterStatsConfig config;
+    [SerializeField] private InputActionReference moveAction;
+    [SerializeField] private InputActionReference jumpAction;
 
     private Stats baseStats;
     private Stats effectiveStats;
@@ -13,7 +16,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
     private Health health;
 
     private TimeManager timeManager;
-    
+    private Rigidbody rb;
+
     private float invulnerabilityTime = 0f;
 
 
@@ -25,12 +29,29 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
 
     private void Awake()
     {
+        rb = GetComponent<Rigidbody>();
         baseStats = config.BaseStats;
         effectiveStats = baseStats;
 
         sanity = new Sanity(effectiveStats.MaxSanity);
         health = new Health(effectiveStats.MaxHealth);
         health.OnDeath += HandleDeath;
+    }
+
+    private void OnEnable()
+    {
+        if (moveAction != null)
+            moveAction.action.Enable();
+        if (jumpAction != null)
+            jumpAction.action.Enable();
+    }
+
+    private void OnDisable()
+    {
+        if (moveAction != null)
+            moveAction.action.Disable();
+        if (jumpAction != null)
+            jumpAction.action.Disable();
     }
 
     private void Start()
@@ -65,6 +86,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
     }
     public void Tick(float deltaTime)
     {
+        HandleMovement();
+
         DrainSanity(
             effectiveStats.SanityDrainPerSecond * deltaTime
         );
@@ -73,6 +96,17 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
         {
             invulnerabilityTime -= deltaTime;
         }
+    }
+
+    private void HandleMovement()
+    {
+        if (moveAction == null || rb == null)
+            return;
+
+        float moveInput = moveAction.action.ReadValue<float>();
+        Vector3 velocity = rb.linearVelocity;
+        velocity.x = moveInput * effectiveStats.MoveSpeed;
+        rb.linearVelocity = velocity;
     }
 
     public void DrainSanity(float amount)
