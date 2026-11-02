@@ -11,4 +11,5 @@ public struct Stats
     public float HealthRecoveryPerSecond;
     public float InvulnerabilityDuration;
     public float MoveSpeed;
+    public float JumpForce;
 }
