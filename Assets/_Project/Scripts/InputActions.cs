@@ -6,4 +6,6 @@ public struct InputActions
 {
     public InputActionReference MoveAction;
     public InputActionReference JumpAction;
+    public InputActionReference DashAction;
+    public InputActionReference ShootAction;
 }
