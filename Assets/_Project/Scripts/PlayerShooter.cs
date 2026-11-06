@@ -7,8 +7,9 @@ public sealed class PlayerShooter : MonoBehaviour
 {
     [SerializeField] private WeaponData weapon;
     [SerializeField] private Transform firePoint;
-    [SerializeField] private InputActionReference attackAction;
     [SerializeField] private Faction faction = Faction.Player;
+
+    private InputActionReference attackAction;
 
     private readonly Dictionary<ProjectileAttackData, float> nextFireTime = new();
     private IObjectPoolService pool;
@@ -29,6 +30,15 @@ public sealed class PlayerShooter : MonoBehaviour
     public void Construct(IObjectPoolService pool)
     {
         this.pool = pool;
+    }
+
+    void Awake()
+    {
+        var playerController = GetComponent<PlayerController>();
+        if (playerController != null)
+        {
+            attackAction = playerController.Config.InputActions.ShootAction;
+        }
     }
 
     private void OnEnable()

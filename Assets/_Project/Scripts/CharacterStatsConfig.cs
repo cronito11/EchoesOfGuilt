@@ -4,4 +4,6 @@ using UnityEngine;
 public class CharacterStatsConfig : ScriptableObject
 {
     public Stats BaseStats;
+    public InputActions InputActions;
 }
+

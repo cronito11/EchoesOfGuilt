@@ -1,9 +1,12 @@
+using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using VContainer;
 
-public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityModifiable, IHealable
+public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysicsTick, ISanityModifiable, IHealable
 {
     public Faction Faction => Faction.Player;
+    public CharacterStatsConfig Config => config;
     [SerializeField] private CharacterStatsConfig config;
 
     private Stats baseStats;
@@ -13,8 +16,24 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
     private Health health;
 
     private TimeManager timeManager;
-    
+
     private float invulnerabilityTime = 0f;
+
+    //movement
+    private InputActions inputActions;
+    private Rigidbody rb;
+    private Transform groundCheck;
+    private int groundMask;
+    private bool isGrounded = false;
+    private float GroundCheckRadius = 0.15f;
+    private float moveInputX;
+    private float jumpBufferTimer;
+    //dash
+    private float facingDirection = 1f;
+    private bool dashRequested;
+    private float dashDirection;
+    private float dashTimer;
+    private float dashCooldownTimer;
 
 
     [Inject]
@@ -25,6 +44,15 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
 
     private void Awake()
     {
+        rb = GetComponent<Rigidbody>();
+        rb.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionZ;
+        rb.useGravity = false;
+
+        groundCheck = transform.Find("GroundCheck");
+        groundMask = LayerMask.GetMask("Ground");
+        if (groundCheck == null) Debug.LogError("PlayerController: child 'GroundCheck' not found.", this);
+
+        inputActions = config.InputActions;
         baseStats = config.BaseStats;
         effectiveStats = baseStats;
 
@@ -33,15 +61,33 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
         health.OnDeath += HandleDeath;
     }
 
+    private void OnEnable()
+    {
+        if (inputActions.MoveAction != null) inputActions.MoveAction.action.Enable();
+        if (inputActions.JumpAction != null) inputActions.JumpAction.action.Enable();
+        if (inputActions.DashAction != null) inputActions.DashAction.action.Enable();
+    }
+
+    private void OnDisable()
+    {//prevent movement after death
+        if (inputActions.MoveAction != null) inputActions.MoveAction.action.Disable();
+        if (inputActions.JumpAction != null) inputActions.JumpAction.action.Disable();
+        if (inputActions.DashAction != null) inputActions.DashAction.action.Disable();
+    }
+
     private void Start()
     {
         timeManager.RegisterFrame(this);
+        timeManager.RegisterPhysics(this);
     }
 
     private void OnDestroy()
     {
         if (timeManager != null)
+        {
             timeManager.UnregisterFrame(this);
+            timeManager.UnregisterPhysics(this);
+        }
         health.OnDeath -= HandleDeath;
     }
 
@@ -63,16 +109,122 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
             return;
         health.Add(amount);
     }
+
+
+
     public void Tick(float deltaTime)
     {
-        DrainSanity(
-            effectiveStats.SanityDrainPerSecond * deltaTime
-        );
+        ReadInput();
 
-        if(invulnerabilityTime > 0f)
-        {
+        DrainSanity(effectiveStats.SanityDrainPerSecond * deltaTime);
+
+        if (invulnerabilityTime > 0f)
             invulnerabilityTime -= deltaTime;
+    }
+
+    private void ReadInput()
+    {
+        moveInputX = inputActions.MoveAction != null
+            ? inputActions.MoveAction.action.ReadValue<Vector2>().x
+            : 0f;
+
+
+        if (Mathf.Abs(moveInputX) > 0.01f) facingDirection = Mathf.Sign(moveInputX);
+
+        if (inputActions.JumpAction != null)
+        {
+            if (inputActions.JumpAction.action.WasPressedThisFrame())
+                jumpBufferTimer = effectiveStats.JumpBufferTime;
         }
+
+        if (inputActions.DashAction != null)
+        {
+            if (inputActions.DashAction.action.WasPressedThisFrame()) dashRequested = true;
+        }
+    }
+
+
+
+    public void FixedTick(float fixedDeltaTime)
+    {
+        CheckGround();
+
+        jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - fixedDeltaTime);
+        dashCooldownTimer = Mathf.Max(0f, dashCooldownTimer - fixedDeltaTime);
+
+        TryStartDash();
+
+        Vector3 velocity = rb.linearVelocity;
+        
+        if(dashTimer > 0f)
+        {
+            velocity = HandleDash(velocity, fixedDeltaTime);
+        }
+        else
+        {
+            velocity.x = HandleHorizontal(velocity.x, fixedDeltaTime);
+            velocity.y = HandleVertical(velocity.y, fixedDeltaTime);
+        }
+        velocity.z = 0f;
+        rb.linearVelocity = velocity;
+    }
+
+
+    private void TryStartDash()
+    {
+        bool wanted = dashRequested;
+        dashRequested = false;
+
+        if (!wanted || dashTimer > 0f || dashCooldownTimer > 0f) 
+            return;
+
+        dashDirection = facingDirection;
+        dashTimer = effectiveStats.DashDuration;
+        dashCooldownTimer = effectiveStats.DashCooldown;
+    }
+
+    private Vector3 HandleDash(Vector3 velocity, float dt)
+    {
+        dashTimer -= dt;
+
+        velocity.x = dashDirection * effectiveStats.DashSpeed;
+        velocity.y = 0f;
+
+        if (dashTimer <= 0f) velocity.x = dashDirection * effectiveStats.MoveSpeed;
+    
+        return velocity;
+    }
+
+    private float HandleHorizontal(float vx, float dt)
+    {
+        float target = moveInputX * effectiveStats.MoveSpeed;
+        bool hasInput = Mathf.Abs(moveInputX) > 0.01f;
+
+        float rate = isGrounded
+            ? (hasInput ? effectiveStats.GroundAcceleration : effectiveStats.GroundDeceleration)
+            : (hasInput ? effectiveStats.AirAcceleration : effectiveStats.AirDeceleration);
+
+        return Mathf.MoveTowards(vx, target, rate * dt);
+    }
+
+    private float HandleVertical(float vy, float dt)
+    {
+        if (jumpBufferTimer > 0f && isGrounded)
+        {
+            vy = effectiveStats.JumpForce;
+            jumpBufferTimer = 0f;
+        }
+
+        //multiply vert speed when falling but cap it
+        float g = effectiveStats.Gravity * (vy < 0f ? effectiveStats.FallGravityMultiplier : 1f);
+        return Mathf.Max(vy - g * dt, -effectiveStats.MaxFallSpeed);
+    }
+
+
+    private void CheckGround()
+    {
+        if (groundCheck == null) return;
+        isGrounded = Physics.CheckSphere(groundCheck.position, GroundCheckRadius, groundMask, QueryTriggerInteraction.Ignore);
     }
 
     public void DrainSanity(float amount)
@@ -81,11 +233,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, ISanityM
             return;
         sanity.Add(-amount);
     }
-
     public void RecoverSanity(float amount)
     {
-        if (amount <= 0)
+        if(amount <= 0)
             return;
         sanity.Add(amount);
-    }    
+    }
 }
