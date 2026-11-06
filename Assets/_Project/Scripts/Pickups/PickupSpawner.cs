@@ -4,6 +4,8 @@ using VContainer;
 
 public class PickupSpawner : MonoBehaviour, IFrameTick
 {
+    [SerializeField] private float planeZ;
+
     [Header("Timed Drops")]
     [SerializeField] private DropTable timedTable;
     [SerializeField] private float interval = 10f;
@@ -16,13 +18,13 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
 
     private readonly List<PickupBase> timedActive = new();
 
-    private PickupPool pool;
+    private IObjectPoolService pool;
     private TimeManager timeManager;
 
     private float timer;
 
     [Inject]
-    public void Construct(PickupPool pool, TimeManager timeManager)
+    public void Construct(IObjectPoolService pool, TimeManager timeManager)
     {
         this.pool = pool;
         this.timeManager = timeManager;
@@ -41,9 +43,9 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
 
     public PickupBase Spawn(PickupBase prefab, Vector3 position)
     {
-        position.z = 0f;
+        position.z = planeZ;
         // TODO: add visual on spawn
-        return pool.Get(prefab, position);
+        return pool.Spawn(prefab, position, prefab.transform.rotation);
     }
 
     public PickupBase SpawnFromTable(DropTable table, Vector3 position)

@@ -1,7 +1,7 @@
-using System;
 using UnityEngine;
+using VContainer;
 
-public abstract class PickupBase : MonoBehaviour, IPickup, IFrameTick
+public abstract class PickupBase : MonoBehaviour, IPickup, IFrameTick, IPoolable
 {
     //TODO: add pickup sound and vfx
 
@@ -9,15 +9,26 @@ public abstract class PickupBase : MonoBehaviour, IPickup, IFrameTick
 
     private bool collected;
     private float age;
-    private Action<PickupBase> releaseToPool;
+    private TimeManager timeManager;
+    private IObjectPoolService pool;
 
-    internal void BindPool(Action<PickupBase> release)
-        => releaseToPool = release;
+    [Inject]
+    public void Construct(TimeManager timeManager, IObjectPoolService pool)
+    {
+        this.timeManager = timeManager;
+        this.pool = pool;
+    }
 
     public void OnSpawned()
     {
         collected = false;
         age = 0f;
+        timeManager.RegisterFrame(this);
+    }
+
+    public void OnDespawned()
+    {
+        timeManager.UnregisterFrame(this);
     }
 
     public bool Collect(PickupContext context)
@@ -51,8 +62,8 @@ public abstract class PickupBase : MonoBehaviour, IPickup, IFrameTick
 
     protected virtual void Despawn()
     {
-        if (releaseToPool != null)
-            releaseToPool(this);
+        if (pool != null)
+            pool.Despawn(this);
         else
             Destroy(gameObject);
     }

@@ -8,9 +8,9 @@ public class DropOnDestroyed : MonoBehaviour
     private PickupSpawner spawner;
 
     [Inject]
-    public void Construct(PickupSpawner spawner)
+    public void Construct(IObjectResolver resolver)
     {
-        this.spawner = spawner;
+        resolver.TryResolve(out spawner);
     }
 
     [ContextMenu("Drop")]
@@ -18,7 +18,7 @@ public class DropOnDestroyed : MonoBehaviour
     {
         if (spawner == null)
         {
-            Debug.LogWarning($"{name}: PickupSpawner not injected. Add this object to MainScope's Auto Inject Game Objects.", this);
+            Debug.LogWarning($"{name}: no PickupSpawner. Check the scene has one and this object is in MainScope's Auto Inject Game Objects.", this);
             return;
         }
         spawner.SpawnFromTable(table, transform.position);
