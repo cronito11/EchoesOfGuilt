@@ -16,6 +16,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
     private readonly HashSet<IDamageable> hitTargets = new();
     private TimeManager timeManager;
     private IObjectPoolService pool;
+    private Rigidbody body;
     private float remainingLife;
     private int hitCount;
     private bool isActive;
@@ -37,6 +38,11 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         remainingLife = Lifetime;
         hitCount = 0;
         hitTargets.Clear();
+        body = GetComponent<Rigidbody>();
+        body.position = transform.position;
+        body.rotation = transform.rotation;
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
         isActive = true;
     }
 
