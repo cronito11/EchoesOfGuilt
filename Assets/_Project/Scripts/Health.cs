@@ -28,7 +28,7 @@ public sealed class Health
             return;
 
         Current = Math.Clamp(Current + amount, 0f, Maximum);
-        UnityEngine.Debug.Log($"Sanity changed by {amount}. Current sanity: {Current}/{Maximum}");
+        UnityEngine.Debug.Log($"Health changed by {amount}. Current health: {Current}/{Maximum}");
 
         if (IsDead)
             OnDeath?.Invoke();
