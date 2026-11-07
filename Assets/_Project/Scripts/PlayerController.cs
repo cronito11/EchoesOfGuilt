@@ -47,6 +47,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         rb = GetComponent<Rigidbody>();
         rb.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionZ;
         rb.useGravity = false;
+        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
         groundCheck = transform.Find("GroundCheck");
         groundMask = LayerMask.GetMask("Ground");
