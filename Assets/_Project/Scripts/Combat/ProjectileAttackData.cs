@@ -9,4 +9,5 @@ public class ProjectileAttackData : ScriptableObject
     public float lifetime = 3f;
     public float cooldown = 0.2f;
     public int penetrationCount;
+    public float sanityDamage;
 }

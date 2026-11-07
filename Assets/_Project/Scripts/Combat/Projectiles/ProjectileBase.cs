@@ -11,6 +11,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
     public float Speed { get; private set; }
     public float Lifetime { get; private set; }
     public int PenetrationCount { get; private set; }
+    public float SanityDamage { get; private set; }
     public Faction CasterFaction { get; private set; }
 
     private readonly HashSet<IDamageable> hitTargets = new();
@@ -34,6 +35,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         Speed = data.speed;
         Lifetime = data.lifetime;
         PenetrationCount = Mathf.Max(0, data.penetrationCount);
+        SanityDamage = Mathf.Max(0f, data.sanityDamage);
         CasterFaction = caster;
         remainingLife = Lifetime;
         hitCount = 0;
@@ -95,6 +97,8 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
 
         hitTargets.Add(target);
         target.TakeDamage(Damage);
+        if (SanityDamage > 0f && target is ISanityModifiable sanityTarget)
+            sanityTarget.DrainSanity(SanityDamage);
         OnHit(target, other);
         hitCount++;
         if (hitCount > PenetrationCount)
