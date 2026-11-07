@@ -17,7 +17,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
     private readonly HashSet<IDamageable> hitTargets = new();
     private TimeManager timeManager;
     private IObjectPoolService pool;
-    private Rigidbody body;
+    protected Rigidbody body;
     private float remainingLife;
     private int hitCount;
     private bool isActive;

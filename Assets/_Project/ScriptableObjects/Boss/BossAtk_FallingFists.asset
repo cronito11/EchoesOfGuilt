@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 8eb72c8cef8b4c12b17e94a7cf5e96e3, type: 3}
   m_Name: BossAtk_FallingFists
   m_EditorClassIdentifier: Assembly-CSharp::FallingFistsAttackData
   attackName: Falling Fists
