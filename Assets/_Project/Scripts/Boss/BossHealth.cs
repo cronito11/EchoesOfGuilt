@@ -1,14 +1,19 @@
+using System;
 using UnityEngine;
 using VContainer;
 
 public sealed class BossHealth : MonoBehaviour, IDamageable
 {
-    [SerializeField] private CharacterStatsConfig config;
+    [SerializeField] private BossData bossData;
     [SerializeField] private Faction faction = Faction.Enemy;
 
     private Health health;
 
     public Faction Faction => faction;
+    public float NormalizedHealth => health == null ? 0f : health.Current / health.Maximum;
+    public bool IsInvulnerable { get; set; }
+    public event Action Damaged;
+    public event Action Died;
 
     private IScoreService scoreService;
     private EncounterTimer encounterTimer;
@@ -22,10 +27,10 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
 
     private void Awake()
     {
-        if (config == null)
-            throw new System.InvalidOperationException($"{nameof(BossHealth)} requires a character stats config.");
+        if (bossData == null)
+            throw new System.InvalidOperationException($"{nameof(BossHealth)} requires boss data.");
 
-        health = new Health(config.BaseStats.MaxHealth);
+        health = new Health(bossData.maxHealth);
         health.OnDeath += HandleDeath;
     }
 
@@ -37,8 +42,11 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(float amount)
     {
-        if (amount > 0f)
-            health.Add(-amount);
+        if (IsInvulnerable || health == null || health.IsDead || amount <= 0f)
+            return;
+
+        health.Add(-amount);
+        Damaged?.Invoke();
     }
 
     private void HandleDeath()
@@ -46,5 +54,10 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
         Debug.Log($"{name} has died.");
         scoreService.AddBossClearScore();
         encounterTimer.Stop();
+        Died?.Invoke();
     }
+
+    [ContextMenu("Debug/Damage 25%")]
+    private void DebugDamage()
+        => TakeDamage(health == null ? 0f : health.Maximum * 0.25f);
 }
