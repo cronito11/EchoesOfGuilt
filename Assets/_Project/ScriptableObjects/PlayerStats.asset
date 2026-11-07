@@ -19,17 +19,17 @@ MonoBehaviour:
     SanityDrainPerSecond: 0.5
     HealthRecoveryPerSecond: 0
     InvulnerabilityDuration: 0
-    MoveSpeed: 25
+    MoveSpeed: 15
     GroundAcceleration: 100
     GroundDeceleration: 100
-    AirAcceleration: 100
-    AirDeceleration: 100
+    AirAcceleration: 50
+    AirDeceleration: 50
     JumpForce: 15
     JumpBufferTime: 0.2
     Gravity: 100
     FallGravityMultiplier: 1.8
     MaxFallSpeed: 40
-    DashSpeed: 100
+    DashSpeed: 50
     DashDuration: 0.15
     DashCooldown: 0.6
   InputActions:
