@@ -24,7 +24,7 @@ MonoBehaviour:
     GroundDeceleration: 100
     AirAcceleration: 100
     AirDeceleration: 100
-    JumpForce: 45
+    JumpForce: 15
     JumpBufferTime: 0.2
     Gravity: 100
     FallGravityMultiplier: 1.8
@@ -36,4 +36,4 @@ MonoBehaviour:
     MoveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     JumpAction: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     DashAction: {fileID: -7471211009204490832, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-    ShootAction: {fileID: 0}
+    ShootAction: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
