@@ -14,4 +14,6 @@ public interface IBossContext
     void ChangeState(IBossState state);
     void FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation);
     void ClearHazards();
+    BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration);
+    void ClearTelegraphs();
 }

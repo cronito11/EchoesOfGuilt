@@ -42,6 +42,7 @@ public sealed class BossTelegraphState : BossTimedState
     }
     protected override void Complete()
         => Context.ChangeState(new BossActiveAttackState(Context, data, run));
+    public override void Exit() => Context.ClearTelegraphs();
 }
 
 public sealed class BossActiveAttackState : BossTimedState

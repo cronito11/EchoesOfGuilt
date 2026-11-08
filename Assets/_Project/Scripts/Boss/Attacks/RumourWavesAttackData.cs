@@ -12,22 +12,35 @@ public sealed class RumourWavesAttackData : BossAttackData
         private readonly RumourWavesAttackData data;
         private int lane;
         public Run(IBossContext context, RumourWavesAttackData data) : base(context) => this.data = data;
-        public override void BeginTelegraph() => lane = Random.Range(0, Mathf.Max(1, data.laneCount));
+
+        public override void BeginTelegraph()
+        {
+            lane = Random.Range(0, Mathf.Max(1, data.laneCount));
+            LaneRect(out var center, out var size);
+            Context.ShowTelegraph(center, size, data.telegraphDuration);
+        }
+
         public override void BeginAttack()
         {
             if (data.wave == null) return;
-            var y = Context.ArenaCenter.y - Context.ArenaSize.y * 0.5f +
-                Context.ArenaSize.y * (lane + 0.5f) / Mathf.Max(1, data.laneCount);
-            var position = new Vector3(Context.ArenaCenter.x - Context.ArenaSize.x * 0.5f, y, Context.ArenaCenter.z);
+            LaneRect(out var center, out _);
+            var position = new Vector3(Context.ArenaCenter.x - Context.ArenaSize.x * 0.5f, center.y, Context.ArenaCenter.z);
             Context.FireHazard(data.wave, position, Quaternion.identity);
         }
+
         public override void DrawGizmos()
         {
             Gizmos.color = Color.red;
-            var y = Context.ArenaCenter.y - Context.ArenaSize.y * 0.5f +
-                Context.ArenaSize.y * (lane + 0.5f) / Mathf.Max(1, data.laneCount);
-            Gizmos.DrawWireCube(new Vector3(Context.ArenaCenter.x, y, Context.ArenaCenter.z),
-                new Vector3(Context.ArenaSize.x, Context.ArenaSize.y / Mathf.Max(1, data.laneCount), 0.1f));
+            LaneRect(out var center, out var size);
+            Gizmos.DrawWireCube(center, size);
+        }
+
+        private void LaneRect(out Vector3 center, out Vector3 size)
+        {
+            var count = Mathf.Max(1, data.laneCount);
+            var y = Context.ArenaCenter.y - Context.ArenaSize.y * 0.5f + Context.ArenaSize.y * (lane + 0.5f) / count;
+            center = new Vector3(Context.ArenaCenter.x, y, Context.ArenaCenter.z);
+            size = new Vector3(Context.ArenaSize.x, Context.ArenaSize.y / count, 0.1f);
         }
     }
 }
