@@ -9,6 +9,7 @@ public sealed class PlayerShooter : MonoBehaviour
     [SerializeField] private Transform firePoint;
     [SerializeField] private Faction faction = Faction.Player;
 
+    private PlayerController playerController;
     private InputActionReference attackAction;
 
     private readonly Dictionary<ProjectileAttackData, float> nextFireTime = new();
@@ -34,7 +35,7 @@ public sealed class PlayerShooter : MonoBehaviour
 
     void Awake()
     {
-        var playerController = GetComponent<PlayerController>();
+        playerController = GetComponent<PlayerController>();
         if (playerController != null)
         {
             attackAction = playerController.Config.InputActions.ShootAction;
@@ -64,6 +65,8 @@ public sealed class PlayerShooter : MonoBehaviour
 
     private void OnPress(InputAction.CallbackContext context)
     {
+        playerController?.InterruptRecovery();
+
         pressTime = Time.time;
         isPressed = true;
     }
@@ -85,6 +88,7 @@ public sealed class PlayerShooter : MonoBehaviour
 
         if (!nextFireTime.TryGetValue(attack, out var nextTime) || Time.time >= nextTime)
         {
+            playerController?.InterruptRecovery();
             pool.FireProjectile(attack, firePoint.position, firePoint.rotation, faction);
             nextFireTime[attack] = Time.time + Mathf.Max(0f, attack.cooldown);
         }

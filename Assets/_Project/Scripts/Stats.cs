@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 [Serializable]
 public struct Stats
@@ -30,4 +31,8 @@ public struct Stats
     public float DashSpeed;
     public float DashDuration;
     public float DashCooldown;
+
+    //Sanity
+    [Min(0f)]
+    public float sanityReward;
 }

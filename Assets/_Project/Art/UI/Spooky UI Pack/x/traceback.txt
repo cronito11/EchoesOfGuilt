@@ -1,0 +1,28 @@
+﻿I'm sorry, but an uncaught exception occurred.
+
+While running game code:
+  File "game/gui.rpy", line 330, in script
+    define gui.thumb_offset = offset(0, 0)
+  File "game/gui.rpy", line 330, in <module>
+    define gui.thumb_offset = offset(0, 0)
+NameError: name 'offset' is not defined
+
+-- Full Traceback ------------------------------------------------------------
+
+Full traceback:
+  File "game/gui.rpy", line 330, in script
+    define gui.thumb_offset = offset(0, 0)
+  File "C:\Users\longh\Documents\renpy-8.2.3-sdk\renpy\ast.py", line 2222, in execute
+    self.set()
+  File "C:\Users\longh\Documents\renpy-8.2.3-sdk\renpy\ast.py", line 2236, in set
+    value = renpy.python.py_eval_bytecode(self.code.bytecode)
+  File "C:\Users\longh\Documents\renpy-8.2.3-sdk\renpy\python.py", line 1202, in py_eval_bytecode
+    return eval(bytecode, globals, locals)
+  File "game/gui.rpy", line 330, in <module>
+    define gui.thumb_offset = offset(0, 0)
+NameError: name 'offset' is not defined
+
+Windows-10-10.0.22631 AMD64
+Ren'Py 8.2.3.24061702
+x 1.0
+Tue Sep 10 14:51:13 2024

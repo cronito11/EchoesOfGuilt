@@ -1,0 +1,50 @@
+ODDFOLK ASSET PACK LICENSE
+Version 1.1
+
+This license applies to all PNG artwork supplied in the Icons, UI and
+Backgrounds folders of this Oddfolk asset pack, including its color/style
+variants. The licensor is the distributor from whom you lawfully
+obtained the pack. To the extent the licensor can grant these permissions,
+you receive a non-exclusive license on the following terms.
+
+YOU MAY
+
+- Use the assets in personal, educational and commercial projects.
+- Use the assets in any number of your games, applications, websites,
+  videos, printed works and other larger creative works.
+- Modify, recolor, resize and combine the assets with your own work.
+- Distribute modified or unmodified assets as components of those larger
+  works, including in a game's or application's downloadable files.
+- Share source asset files privately with your team or contractors when
+  they are working on your projects and follow these same restrictions.
+
+YOU MAY NOT
+
+- Sell, share or redistribute the original or modified asset files as a
+  standalone asset pack, icon library, stock-art collection or similar
+  asset resource.
+- Redistribute a substantially unchanged collection in a way that
+  competes with this asset pack.
+- Claim exclusive ownership or exclusive authorship of the underlying
+  artwork.
+- Use the assets in a way that violates applicable law or third-party
+  rights.
+
+EMBEDDED DISTRIBUTION
+
+Your customers and end users may receive the assets as part of your larger
+work. This does not give them permission to extract and redistribute the
+assets as a separate asset resource. This license does not require a
+particular game engine, packaging system or technical copy protection.
+
+ATTRIBUTION
+
+Credit is optional. No attribution or ongoing royalty is required by this
+license. You may describe the assets as used under this asset-pack license.
+
+NON-EXCLUSIVITY AND WARRANTY
+
+No exclusivity is granted. This license does not guarantee that the supplied
+artwork is copyrightable or that a similar image cannot exist
+elsewhere. The assets are provided as is, without warranty to the extent
+permitted by applicable law.
