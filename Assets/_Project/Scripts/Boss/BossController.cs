@@ -10,9 +10,11 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     [SerializeField] private Transform player;
     [SerializeField] private Vector3 arenaCenter;
     [SerializeField] private Vector3 arenaSize = new(10f, 5f, 0f);
+    [SerializeField] private BossTelegraph telegraphPrefab;
     [SerializeField] private string currentStatusDebug;
 
     private readonly List<ProjectileBase> hazards = new();
+    private readonly List<BossTelegraph> telegraphs = new();
     private TimeManager timeManager;
     private IObjectPoolService pool;
     private PickupSpawner pickupSpawner;
@@ -44,6 +46,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     {
         if (data == null || health == null || data.phases == null || data.phases.Length == 0)
             throw new System.InvalidOperationException($"{nameof(BossController)} requires boss data, health, and phases.");
+        if (telegraphPrefab == null)
+            Debug.LogWarning($"{nameof(BossController)} has no telegraph prefab; attack warnings will not be shown.", this);
         health.Damaged += OnDamaged;
         health.Died += OnDied;
         timeManager.RegisterFrame(this);
@@ -70,6 +74,9 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             state.Enter();
         }
         state?.Tick(deltaTime);
+        for (var i = 0; i < telegraphs.Count; i++)
+            if (telegraphs[i] != null)
+                telegraphs[i].Tick(deltaTime);
         currentStatusDebug = state?.GetType().Name;
     }
 
@@ -110,6 +117,24 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             if (hazard != null && hazard.gameObject.activeSelf)
                 pool.Despawn(hazard);
         hazards.Clear();
+    }
+
+    public BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration)
+    {
+        if (pool == null || telegraphPrefab == null)
+            return null;
+        var telegraph = pool.Spawn(telegraphPrefab, center, Quaternion.identity);
+        telegraph.Show(center, size, duration);
+        telegraphs.Add(telegraph);
+        return telegraph;
+    }
+
+    public void ClearTelegraphs()
+    {
+        foreach (var telegraph in telegraphs)
+            if (telegraph != null && telegraph.gameObject.activeSelf)
+                pool.Despawn(telegraph);
+        telegraphs.Clear();
     }
 
     private void OnDrawGizmos()
