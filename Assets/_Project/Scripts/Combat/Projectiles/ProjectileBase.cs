@@ -7,6 +7,14 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
 {
     [SerializeField] private LayerMask obstacleMask;
 
+    [Header("Hit Feedback")]
+    [Tooltip("Optional one-shot effect spawned on whatever this projectile damages (e.g. a distortion burst).")]
+    [SerializeField] private GameObject hitEffectPrefab;
+    [Tooltip("Parent the effect to the hit target so it follows them.")]
+    [SerializeField] private bool attachHitEffectToTarget = true;
+    [Tooltip("Seconds before the effect is destroyed. 0 = work it out from the effect's particle systems.")]
+    [SerializeField, Min(0f)] private float hitEffectLifetime;
+
     public float Damage { get; private set; }
     public float Speed { get; private set; }
     public float Lifetime { get; private set; }
@@ -99,6 +107,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         target.TakeDamage(Damage);
         if (SanityDamage > 0f && target is ISanityModifiable sanityTarget)
             sanityTarget.DrainSanity(SanityDamage);
+        SpawnHitEffect(other);
         OnHit(target, other);
         hitCount++;
         if (hitCount > PenetrationCount)
@@ -107,6 +116,29 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
 
     protected virtual void OnHit(IDamageable target, Collider hitCollider)
     {
+    }
+
+    private void SpawnHitEffect(Collider hitCollider)
+    {
+        if (hitEffectPrefab == null)
+            return;
+
+        // Hits are rare, so a plain Instantiate/Destroy is fine here instead of pooling.
+        var parent = attachHitEffectToTarget ? hitCollider.transform : null;
+        var effect = Instantiate(hitEffectPrefab, hitCollider.bounds.center, Quaternion.identity, parent);
+        Destroy(effect, hitEffectLifetime > 0f ? hitEffectLifetime : EstimateEffectDuration(effect));
+    }
+
+    private static float EstimateEffectDuration(GameObject effect)
+    {
+        var longest = 0.5f;
+        foreach (var system in effect.GetComponentsInChildren<ParticleSystem>())
+        {
+            var main = system.main;
+            var duration = main.startDelay.constantMax + main.duration + main.startLifetime.constantMax;
+            longest = Mathf.Max(longest, duration);
+        }
+        return longest;
     }
 
     protected void Despawn()
