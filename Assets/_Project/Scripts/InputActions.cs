@@ -8,4 +8,5 @@ public struct InputActions
     public InputActionReference JumpAction;
     public InputActionReference DashAction;
     public InputActionReference ShootAction;
+    public InputActionReference CrouchAction;
 }

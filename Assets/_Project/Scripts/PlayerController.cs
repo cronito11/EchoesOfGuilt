@@ -35,11 +35,23 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     private float dashTimer;
     private float dashCooldownTimer;
 
+    private PanicController panicController;
+
+    //Crouching
+    [Header("Crouching")]
+    [SerializeField, Min(0f)]
+    private float stationarySpeedThreshold = 0.1f;
+
+    public bool isCrouching;
+    public bool isStationary;
+    public bool recoveryInterrupted;
+
 
     [Inject]
-    public void Construct(TimeManager timeManager)
+    public void Construct(TimeManager timeManager, PanicController panicController)
     {
         this.timeManager = timeManager;
+        this.panicController = panicController;
     }
 
     private void Awake()
@@ -58,8 +70,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         effectiveStats = baseStats;
 
         sanity = new Sanity(effectiveStats.MaxSanity);
-        health = new Health(effectiveStats.MaxHealth);
-        health.OnDeath += HandleDeath;
+        health = new Health(effectiveStats.MaxHealth , effectiveStats.MaxHealth *.5f);
     }
 
     private void OnEnable()
@@ -67,6 +78,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         if (inputActions.MoveAction != null) inputActions.MoveAction.action.Enable();
         if (inputActions.JumpAction != null) inputActions.JumpAction.action.Enable();
         if (inputActions.DashAction != null) inputActions.DashAction.action.Enable();
+        if (inputActions.CrouchAction != null) inputActions.CrouchAction.action.Enable();
     }
 
     private void OnDisable()
@@ -74,12 +86,23 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         if (inputActions.MoveAction != null) inputActions.MoveAction.action.Disable();
         if (inputActions.JumpAction != null) inputActions.JumpAction.action.Disable();
         if (inputActions.DashAction != null) inputActions.DashAction.action.Disable();
+        if (inputActions.CrouchAction != null) inputActions.CrouchAction.action.Disable();
+
+        SetCrouching(false);
+        isStationary = false;
     }
 
     private void Start()
     {
         timeManager.RegisterFrame(this);
         timeManager.RegisterPhysics(this);
+        health.OnDeath += HandleDeath;
+        sanity.OnChanged += HandleSanityChanged;
+
+        HandleSanityChanged(sanity.Current);
+        panicController.StartPanicSystem();
+        panicController.OnPanicResolved += HandlePanicResolved;
+
     }
 
     private void OnDestroy()
@@ -90,20 +113,43 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
             timeManager.UnregisterPhysics(this);
         }
         health.OnDeath -= HandleDeath;
+        sanity.OnChanged -= HandleSanityChanged;
+        panicController.OnPanicResolved -= HandlePanicResolved;
     }
 
     private void HandleDeath()
     {
+        moveInputX = 0f;
+        dashRequested = false;
+        dashTimer = 0f;
+        jumpBufferTimer = 0f;
+
+        rb.linearVelocity = Vector3.zero;
+
+        panicController.StopPanicSystem();
+
         Debug.Log("Player has died.");
     }
 
+    #region Sanity
+    private void HandleSanityChanged(float current)
+    {
+        panicController.SetSanity(current, sanity.Maximum);
+    }
+    #endregion
+
     public void TakeDamage(float amount)
     {
-        if (invulnerabilityTime > 0 || amount <= 0)
+        if (health.IsDead || invulnerabilityTime > 0f || amount <= 0f)
             return;
-        health.Add(amount);
+
+        // Set these before health.Add(), which may invoke death listeners.
         invulnerabilityTime = effectiveStats.InvulnerabilityDuration;
+        recoveryInterrupted = true;
+
+        health.Add(-amount);
     }
+
     public void Heal(float amount)
     {
         if(amount <= 0)
@@ -115,12 +161,19 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
     public void Tick(float deltaTime)
     {
+        if (!isActiveAndEnabled || health.IsDead)
+            return;
+
         ReadInput();
 
         DrainSanity(effectiveStats.SanityDrainPerSecond * deltaTime);
 
-        if (invulnerabilityTime > 0f)
-            invulnerabilityTime -= deltaTime;
+        invulnerabilityTime = Mathf.Max(
+            0f,
+            invulnerabilityTime - deltaTime
+        );
+
+        UpdateRecovery(deltaTime);
     }
 
     private void ReadInput()
@@ -129,25 +182,39 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
             ? inputActions.MoveAction.action.ReadValue<Vector2>().x
             : 0f;
 
+        bool crouchHeld = inputActions.CrouchAction != null &&
+            inputActions.CrouchAction.action.IsPressed();
 
-        if (Mathf.Abs(moveInputX) > 0.01f) facingDirection = Mathf.Sign(moveInputX);
+        SetCrouching(crouchHeld);
 
-        if (inputActions.JumpAction != null)
+        if (inputActions.DashAction != null &&
+            inputActions.DashAction.action.WasPressedThisFrame())
         {
-            if (inputActions.JumpAction.action.WasPressedThisFrame())
-                jumpBufferTimer = effectiveStats.JumpBufferTime;
+            dashRequested = true;
         }
 
-        if (inputActions.DashAction != null)
+        if (isCrouching)
         {
-            if (inputActions.DashAction.action.WasPressedThisFrame()) dashRequested = true;
+            moveInputX = 0f;
+            jumpBufferTimer = 0f;
+            return;
+        }
+
+        if (Mathf.Abs(moveInputX) > 0.01f)
+            facingDirection = Mathf.Sign(moveInputX);
+
+        if (inputActions.JumpAction != null &&
+            inputActions.JumpAction.action.WasPressedThisFrame())
+        {
+            jumpBufferTimer = effectiveStats.JumpBufferTime;
         }
     }
 
-
-
     public void FixedTick(float fixedDeltaTime)
     {
+        if (!isActiveAndEnabled || health.IsDead)
+            return;
+
         CheckGround();
 
         jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - fixedDeltaTime);
@@ -176,8 +243,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         bool wanted = dashRequested;
         dashRequested = false;
 
-        if (!wanted || dashTimer > 0f || dashCooldownTimer > 0f) 
+        if (!wanted || dashTimer > 0f || dashCooldownTimer > 0f)
             return;
+
+        recoveryInterrupted = true;
 
         dashDirection = facingDirection;
         dashTimer = effectiveStats.DashDuration;
@@ -239,5 +308,46 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         if(amount <= 0)
             return;
         sanity.Add(amount);
+    }
+    public void InterruptRecovery()
+    {
+        recoveryInterrupted = true;
+    }
+
+    public void SetCrouching(bool crouching)
+    {
+        isCrouching = crouching;
+
+        if (!crouching)
+            recoveryInterrupted = false;
+    }
+
+    public void SetStationary(bool stationary)
+    {
+        isStationary = stationary;
+    }
+    private void UpdateRecovery(float deltaTime)
+    {
+        isStationary =
+            isGrounded &&
+            dashTimer <= 0f &&
+            Mathf.Abs(rb.linearVelocity.x) <= stationarySpeedThreshold;
+
+        if (health.IsDead ||
+            !isCrouching ||
+            !isStationary ||
+            recoveryInterrupted ||
+            health.Current >= health.Maximum)
+        {
+            return;
+        }
+
+        Heal(effectiveStats.HealthRecoveryPerSecond * deltaTime);
+    }
+
+    private void HandlePanicResolved(PanicResult result)
+    {
+        if (result == PanicResult.Success)
+            RecoverSanity(effectiveStats.sanityReward);
     }
 }
