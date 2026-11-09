@@ -17,5 +17,5 @@ MonoBehaviour:
   speed: 20
   lifetime: 5
   cooldown: 0
-  penetrationCount: 0
+  penetrationCount: 99
   sanityDamage: 10

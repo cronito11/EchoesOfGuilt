@@ -23,9 +23,12 @@ public sealed class RumourWavesAttackData : BossAttackData
         public override void BeginAttack()
         {
             if (data.wave == null) return;
-            LaneRect(out var center, out _);
+            LaneRect(out var center, out var size);
             var position = new Vector3(Context.ArenaCenter.x - Context.ArenaSize.x * 0.5f, center.y, Context.ArenaCenter.z);
-            Context.FireHazard(data.wave, position, Quaternion.identity);
+            var hazard = Context.FireHazard(data.wave, position, Quaternion.identity);
+            // Stretch the wave to cover the whole lane so the hitbox matches the telegraph.
+            if (hazard != null && hazard.TryGetComponent(out BossWaveBand band))
+                band.SetHeight(size.y);
         }
 
         public override void DrawGizmos()

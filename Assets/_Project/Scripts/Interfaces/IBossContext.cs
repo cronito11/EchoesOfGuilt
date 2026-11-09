@@ -12,7 +12,7 @@ public interface IBossContext
     BossPhaseData CurrentPhase { get; }
     BossAttackRun CurrentAttack { get; set; }
     void ChangeState(IBossState state);
-    void FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation);
+    ProjectileBase FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation);
     void ClearHazards();
     BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration);
     void ClearTelegraphs();

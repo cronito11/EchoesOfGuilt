@@ -104,11 +104,14 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         pendingState = new BossDefeatedState(this);
     }
 
-    public void FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation)
+    public ProjectileBase FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation)
     {
         hazards.RemoveAll(h => h == null || !h.gameObject.activeSelf);
-        if (pool != null && attack != null)
-            hazards.Add(pool.FireProjectile(attack, position, rotation, Faction.Enemy));
+        if (pool == null || attack == null)
+            return null;
+        var hazard = pool.FireProjectile(attack, position, rotation, Faction.Enemy);
+        hazards.Add(hazard);
+        return hazard;
     }
 
     public void ClearHazards()
