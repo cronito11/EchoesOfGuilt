@@ -12,6 +12,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: BossProjectile_PublicExposure Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 2703724112753624654, guid: d2b73b35871435a4a82fdd7f8ba5fb55, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4695229829387347216, guid: d2b73b35871435a4a82fdd7f8ba5fb55, type: 3}
+      propertyPath: m_Height
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6134035069647936444, guid: d2b73b35871435a4a82fdd7f8ba5fb55, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -81,3 +89,6 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 0
+  hitEffectPrefab: {fileID: 0}
+  attachHitEffectToTarget: 1
+  hitEffectLifetime: 0

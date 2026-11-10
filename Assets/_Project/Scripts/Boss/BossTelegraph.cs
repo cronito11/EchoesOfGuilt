@@ -13,11 +13,18 @@ public class BossTelegraph : MonoBehaviour
     [Tooltip("Pushes the quad behind the play plane so it does not cover characters.")]
     [SerializeField] private float zOffset = 0.1f;
 
+    [Header("Particle FX (optional)")]
+    [Tooltip("Child effect shown while the telegraph is active (e.g. a ring tracking the player).")]
+    [SerializeField] private GameObject trackingFx;
+    [Tooltip("Child effect swapped in by SwapToLockedFx (e.g. the ring after it locks). Keep it inactive in the prefab.")]
+    [SerializeField] private GameObject lockedFx;
+
     private MaterialPropertyBlock block;
     private Color currentColor;
     private float duration;
     private float elapsed;
     private float phase;
+    private bool searchedRenderer;
 
     public void Show(Vector3 center, Vector3 size, float duration)
     {
@@ -28,11 +35,33 @@ public class BossTelegraph : MonoBehaviour
         transform.localScale = new Vector3(size.x, size.y, 1f);
         SetCenter(center);
         Apply(minAlpha);
+
+        // Restart after moving, so pooled reuse never streaks from the previous position.
+        Restart(trackingFx);
+        if (lockedFx != null)
+            lockedFx.SetActive(false);
     }
 
     public void SetCenter(Vector3 center) => transform.position = center + new Vector3(0f, 0f, zOffset);
 
     public void SetColor(Color newColor) => currentColor = newColor;
+
+    public void SwapToLockedFx()
+    {
+        if (lockedFx == null)
+            return;
+        if (trackingFx != null)
+            trackingFx.SetActive(false);
+        Restart(lockedFx);
+    }
+
+    private static void Restart(GameObject fx)
+    {
+        if (fx == null)
+            return;
+        fx.SetActive(false);
+        fx.SetActive(true);
+    }
 
     public void Tick(float deltaTime)
     {
@@ -45,7 +74,12 @@ public class BossTelegraph : MonoBehaviour
 
     private void Apply(float alpha)
     {
-        if (rend == null) rend = GetComponentInChildren<Renderer>();
+        // Only a quad (MeshRenderer) is tinted; particle renderers keep their own colours.
+        if (rend == null && !searchedRenderer)
+        {
+            rend = GetComponentInChildren<MeshRenderer>();
+            searchedRenderer = true;
+        }
         if (rend == null) return;
         block ??= new MaterialPropertyBlock();
         rend.GetPropertyBlock(block);

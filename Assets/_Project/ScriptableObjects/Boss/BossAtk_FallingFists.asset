@@ -16,6 +16,10 @@ MonoBehaviour:
   telegraphDuration: 1.5
   attackDuration: 4
   recoveryDuration: 2
+  telegraphOverride: {fileID: 5812990114649389452, guid: 620eb1ad18d377a489c243a091fac2d7, type: 3}
   fist: {fileID: 11400000, guid: bd4a81c9160d2434db3a29d36aa6985d, type: 2}
   columnCount: 3
   columnWidth: 1.5
+  impactVfx: {fileID: 4537109791293965437, guid: 77d8d64b2cfb48440a6987ee21f1b47c, type: 3}
+  impactVfxDuration: 0.8
+  impactVfxFadeTime: 0.5
