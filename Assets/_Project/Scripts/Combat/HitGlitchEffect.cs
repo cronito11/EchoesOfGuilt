@@ -95,13 +95,13 @@ public sealed class HitGlitchEffect : MonoBehaviour
             var slot = glitchSlots[i];
             if (slot >= materials.Length || materials[slot] != glitchMaterial)
                 continue;
+            // Clear the per-slot block while the slot still exists, so it does not linger on a slot reused later.
+            renderer.SetPropertyBlock(null, slot);
             var trimmed = new Material[materials.Length - 1];
             for (int src = 0, dst = 0; src < materials.Length; src++)
                 if (src != slot)
                     trimmed[dst++] = materials[src];
             renderer.sharedMaterials = trimmed;
-            // Clear the per-slot block so it does not linger on a slot reused later.
-            renderer.SetPropertyBlock(null, slot);
         }
         glitchSlots = null;
     }

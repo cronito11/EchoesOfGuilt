@@ -51,8 +51,11 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         body = GetComponent<Rigidbody>();
         body.position = transform.position;
         body.rotation = transform.rotation;
-        body.linearVelocity = Vector3.zero;
-        body.angularVelocity = Vector3.zero;
+        if (!body.isKinematic)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
         isActive = true;
     }
 
