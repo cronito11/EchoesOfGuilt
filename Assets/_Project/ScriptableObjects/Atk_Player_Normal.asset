@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20737cc5fd6113348bb870b6e8eb757e, type: 3}
   m_Name: Atk_Player_Normal
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAttackData
-  prefab: {fileID: 225797366498042962, guid: aa6ae0b07e1383c489408cb4b042b42c, type: 3}
+  prefab: {fileID: -7654802782632713774, guid: cbdad8d65c8314e4d862fb31fa9c2c99, type: 3}
   damage: 1
   speed: 10
   lifetime: 3
   cooldown: 0.2
   penetrationCount: 0
+  sanityDamage: 0
