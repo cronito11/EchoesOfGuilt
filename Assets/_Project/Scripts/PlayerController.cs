@@ -70,7 +70,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         effectiveStats = baseStats;
 
         sanity = new Sanity(effectiveStats.MaxSanity);
-        health = new Health(effectiveStats.MaxHealth , effectiveStats.MaxHealth *.5f);
+        health = new Health(effectiveStats.MaxHealth, effectiveStats.MaxHealth * .5f);
     }
 
     private void OnEnable()
@@ -138,6 +138,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     }
     #endregion
 
+    public bool IsInvulnerable => false;
+
     public void TakeDamage(float amount)
     {
         if (health.IsDead || invulnerabilityTime > 0f || amount <= 0f)
@@ -152,7 +154,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
     public void Heal(float amount)
     {
-        if(amount <= 0)
+        if (amount <= 0)
             return;
         health.Add(amount);
     }
@@ -223,8 +225,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         TryStartDash();
 
         Vector3 velocity = rb.linearVelocity;
-        
-        if(dashTimer > 0f)
+
+        if (dashTimer > 0f)
         {
             velocity = HandleDash(velocity, fixedDeltaTime);
         }
@@ -261,7 +263,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         velocity.y = 0f;
 
         if (dashTimer <= 0f) velocity.x = dashDirection * effectiveStats.MoveSpeed;
-    
+
         return velocity;
     }
 
@@ -299,13 +301,13 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
     public void DrainSanity(float amount)
     {
-        if(amount <= 0)
+        if (amount <= 0)
             return;
         sanity.Add(-amount);
     }
     public void RecoverSanity(float amount)
     {
-        if(amount <= 0)
+        if (amount <= 0)
             return;
         sanity.Add(amount);
     }

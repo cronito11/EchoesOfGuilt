@@ -1130,7 +1130,7 @@ Camera:
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 768
+    m_Bits: 1792
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -5091,6 +5091,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: 674546243c4156d469746a370a3217e6, type: 2}
+    - target: {fileID: 5824116575110303136, guid: 8451af68045c3fd47b71a4d09aa77920, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7861714506842186101, guid: 8451af68045c3fd47b71a4d09aa77920, type: 3}
       propertyPath: m_Name
       value: Player
@@ -5322,7 +5326,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1536913862}
-  m_Enabled: 1
+  m_Enabled: 0
 --- !u!20 &1536913867
 Camera:
   m_ObjectHideFlags: 0
@@ -6622,14 +6626,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 709335696757937745, guid: 0b147f4bc1388e249b3ac4bec5718462, type: 3}
-      propertyPath: m_Materials.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 709335696757937745, guid: 0b147f4bc1388e249b3ac4bec5718462, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 136b4c5c658b76445b597dc1e34087e9, type: 2}
     - target: {fileID: 3470967060290170992, guid: 0b147f4bc1388e249b3ac4bec5718462, type: 3}
       propertyPath: m_Name
       value: Level1_Boss

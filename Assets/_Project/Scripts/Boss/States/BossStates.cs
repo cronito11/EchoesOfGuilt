@@ -3,9 +3,17 @@ using UnityEngine;
 public sealed class BossIntroductionState : BossTimedState
 {
     public BossIntroductionState(IBossContext context) : base(context, context.Data.introDuration) { }
-    public override void Enter() => Context.Health.IsInvulnerable = true;
+    public override void Enter()
+    {
+        Context.Health.IsInvulnerable = true;
+        Context.SetShieldVisible(true);
+    }
     protected override void Complete() => Context.ChangeState(new BossSelectAttackState(Context));
-    public override void Exit() => Context.Health.IsInvulnerable = false;
+    public override void Exit()
+    {
+        Context.Health.IsInvulnerable = false;
+        Context.SetShieldVisible(false);
+    }
 }
 
 public sealed class BossSelectAttackState : BossState
@@ -80,9 +88,14 @@ public sealed class BossPhaseTransitionState : BossTimedState
         Context.ClearHazards();
         Context.CurrentAttack = null;
         Context.Health.IsInvulnerable = Context.Data.invulnerableDuringTransition;
+        Context.SetShieldVisible(Context.Data.invulnerableDuringTransition);
     }
     protected override void Complete() => Context.ChangeState(new BossSelectAttackState(Context));
-    public override void Exit() => Context.Health.IsInvulnerable = false;
+    public override void Exit()
+    {
+        Context.Health.IsInvulnerable = false;
+        Context.SetShieldVisible(false);
+    }
 }
 
 public sealed class BossDefeatedState : BossState
@@ -93,6 +106,7 @@ public sealed class BossDefeatedState : BossState
         Context.ClearHazards();
         Context.CurrentAttack = null;
         Context.Health.IsInvulnerable = true;
+        Context.SetShieldVisible(false); // invulnerable, but a shield on a dead boss would read wrong
     }
     public override void Tick(float deltaTime) { }
 }

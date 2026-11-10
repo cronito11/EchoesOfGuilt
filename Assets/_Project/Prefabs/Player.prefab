@@ -202,6 +202,7 @@ GameObject:
   - component: {fileID: 2872331002521116834}
   - component: {fileID: 2192337984111240291}
   - component: {fileID: 4920510819552669266}
+  - component: {fileID: 8800718698431302738}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -241,6 +242,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   config: {fileID: 11400000, guid: 8ee712ecf0a82c74c8c86229e9eb5a27, type: 2}
+  stationarySpeedThreshold: 0.1
   isCrouching: 0
   isStationary: 0
   recoveryInterrupted: 0
@@ -298,6 +300,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18cf236aa3cf90b48aa4cb0b7da41544, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPickupCollector
+--- !u!114 &8800718698431302738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7861714506842186101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b5ab73ec3f5c40498b13c270c109166, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitGlitchEffect
+  glitchMaterial: {fileID: 2100000, guid: 7c185da5d4ea63842bd3ce24c5b363ed, type: 2}
+  renderers: []
+  intensity:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.6
+      value: 0.8
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &8991495264913270538
 GameObject:
   m_ObjectHideFlags: 0

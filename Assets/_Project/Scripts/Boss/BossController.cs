@@ -11,6 +11,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     [SerializeField] private Vector3 arenaCenter;
     [SerializeField] private Vector3 arenaSize = new(10f, 5f, 0f);
     [SerializeField] private BossTelegraph telegraphPrefab;
+    [Tooltip("Child object shown while the boss is invulnerable (intro, phase transitions). Keep it inactive.")]
+    [SerializeField] private GameObject invulnerableShield;
     [SerializeField] private string currentStatusDebug;
 
     private readonly List<ProjectileBase> hazards = new();
@@ -48,9 +50,12 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             throw new System.InvalidOperationException($"{nameof(BossController)} requires boss data, health, and phases.");
         if (telegraphPrefab == null)
             Debug.LogWarning($"{nameof(BossController)} has no telegraph prefab; attack warnings will not be shown.", this);
+        SetShieldVisible(false);
         health.Damaged += OnDamaged;
         health.Died += OnDied;
         timeManager.RegisterFrame(this);
+        // State changes apply on the next Tick, so protect the boss now rather than a frame later.
+        health.IsInvulnerable = true;
         ChangeState(new BossIntroductionState(this));
     }
 
@@ -95,6 +100,9 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         if (next == phaseIndex) return;
         phaseIndex = next;
         pickupSpawner?.OnBossPhaseChanged(phaseIndex);
+        // Block further hits immediately: the transition state only enters on the next Tick, and other
+        // projectiles landing this frame would otherwise carry damage past the threshold (or skip a phase).
+        health.IsInvulnerable = data.invulnerableDuringTransition;
         ChangeState(new BossPhaseTransitionState(this));
     }
 
@@ -114,6 +122,15 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         return hazard;
     }
 
+    public void DespawnHazard(ProjectileBase hazard)
+    {
+        if (hazard == null)
+            return;
+        hazards.Remove(hazard);
+        if (hazard.gameObject.activeSelf)
+            pool.Despawn(hazard);
+    }
+
     public void ClearHazards()
     {
         foreach (var hazard in hazards)
@@ -122,11 +139,12 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         hazards.Clear();
     }
 
-    public BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration)
+    public BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration, BossTelegraph prefab = null)
     {
-        if (pool == null || telegraphPrefab == null)
+        var source = prefab != null ? prefab : telegraphPrefab;
+        if (pool == null || source == null)
             return null;
-        var telegraph = pool.Spawn(telegraphPrefab, center, Quaternion.identity);
+        var telegraph = pool.Spawn(source, center, Quaternion.identity);
         telegraph.Show(center, size, duration);
         telegraphs.Add(telegraph);
         return telegraph;
@@ -138,6 +156,12 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             if (telegraph != null && telegraph.gameObject.activeSelf)
                 pool.Despawn(telegraph);
         telegraphs.Clear();
+    }
+
+    public void SetShieldVisible(bool visible)
+    {
+        if (invulnerableShield != null)
+            invulnerableShield.SetActive(visible);
     }
 
     private void OnDrawGizmos()

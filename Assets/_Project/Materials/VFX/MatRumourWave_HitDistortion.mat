@@ -72,7 +72,7 @@ Material:
     - _DistortionErosion: 0
     - _DistortionErosionSmoothness: 1
     - _DistortionLerp: 1
-    - _DistortionOverallIntensity: 0.15
+    - _DistortionOverallIntensity: 0.17999999
     - _DsitortionLerp: 1
     - _Dst: 10
     - _FinalOpacityErosion: 0

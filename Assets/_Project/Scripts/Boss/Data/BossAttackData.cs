@@ -7,6 +7,8 @@ public abstract class BossAttackData : ScriptableObject
     public float telegraphDuration = 1f;
     public float attackDuration = 1f;
     public float recoveryDuration = 1f;
+    [Tooltip("Telegraph prefab for this attack. Leave empty to use the boss's default warning.")]
+    public BossTelegraph telegraphOverride;
     public abstract BossAttackRun CreateRun(IBossContext context);
 }
 

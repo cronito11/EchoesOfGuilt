@@ -17,7 +17,7 @@ public sealed class RumourWavesAttackData : BossAttackData
         {
             lane = Random.Range(0, Mathf.Max(1, data.laneCount));
             LaneRect(out var center, out var size);
-            Context.ShowTelegraph(center, size, data.telegraphDuration);
+            Context.ShowTelegraph(center, size, data.telegraphDuration, data.telegraphOverride);
         }
 
         public override void BeginAttack()

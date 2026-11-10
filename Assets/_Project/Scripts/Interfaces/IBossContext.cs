@@ -13,7 +13,9 @@ public interface IBossContext
     BossAttackRun CurrentAttack { get; set; }
     void ChangeState(IBossState state);
     ProjectileBase FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation);
+    void DespawnHazard(ProjectileBase hazard);
     void ClearHazards();
-    BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration);
+    BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration, BossTelegraph prefab = null);
     void ClearTelegraphs();
+    void SetShieldVisible(bool visible);
 }
