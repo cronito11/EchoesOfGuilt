@@ -42,7 +42,12 @@ public sealed class BossTelegraphState : BossTimedState
         this.data = data;
         this.run = run;
     }
-    public override void Enter() => run.BeginTelegraph();
+    public override void Enter()
+    {
+        // The attack animation starts with the warning so the wind-up reads as the telegraph.
+        if (Context.Anim != null) Context.Anim.PlayAttack(data.animationIndex);
+        run.BeginTelegraph();
+    }
     public override void Tick(float deltaTime)
     {
         run.TickTelegraph(deltaTime);

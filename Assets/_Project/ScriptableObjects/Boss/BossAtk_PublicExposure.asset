@@ -16,6 +16,7 @@ MonoBehaviour:
   telegraphDuration: 2
   attackDuration: 0.5
   recoveryDuration: 2
+  animationIndex: 0
   telegraphOverride: {fileID: 5469790705137910025, guid: e513087e6df770c4c865c53380dc66c4, type: 3}
   frame: {fileID: 11400000, guid: f4d1f644d7d890845ac190334c27651a, type: 2}
   trackDuration: 1.5

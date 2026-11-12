@@ -6,6 +6,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
 {
     [SerializeField] private BossData data;
     [SerializeField] private BossHealth health;
+    [Tooltip("Optional. Drives the boss model's Animator from the state machine.")]
+    [SerializeField] private BossAnimator anim;
     // [SerializeField] private Transform firePoint;
     [SerializeField] private Transform player;
     [SerializeField] private Vector3 arenaCenter;
@@ -27,6 +29,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
 
     public BossData Data => data;
     public BossHealth Health => health;
+    public BossAnimator Anim => anim;
     public Transform Player => player;
     // public Transform FirePoint => firePoint;
     public Vector3 ArenaCenter => arenaCenter;
@@ -97,6 +100,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         for (var i = phaseIndex + 1; i < data.phases.Length; i++)
             if (health.NormalizedHealth <= data.phases[i].enterAtHealthRatio)
                 next = i;
+        if (!defeated && anim != null) anim.PlayHit();
         if (next == phaseIndex) return;
         phaseIndex = next;
         pickupSpawner?.OnBossPhaseChanged(phaseIndex);
@@ -109,6 +113,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     private void OnDied()
     {
         defeated = true;
+        if (anim != null) anim.PlayDeath();
         pendingState = new BossDefeatedState(this);
     }
 

@@ -242,6 +242,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   config: {fileID: 11400000, guid: 8ee712ecf0a82c74c8c86229e9eb5a27, type: 2}
+  sanityGlitch: {fileID: 0}
+  sanityGlitchDuration: 0.4
+  sanityGlitchStrength: 1
   stationarySpeedThreshold: 0.1
   isCrouching: 0
   isStationary: 0
@@ -415,6 +418,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: c3915207cb8bfeb45b6ed00617e096bf, type: 2}
+  - {fileID: 2100000, guid: 674546243c4156d469746a370a3217e6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
