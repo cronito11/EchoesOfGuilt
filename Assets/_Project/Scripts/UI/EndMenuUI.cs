@@ -23,15 +23,23 @@ public class EndMenuUI : MonoBehaviour
 
     private IScoreReader scoring;
     private EncounterTimer encounterTimer;
+    private TimeManager timeManager;
+    private PanicController panicController;
     private bool isOpen;
     private IGameSceneManager sceneManager;
 
     [Inject]
-    public void Construct(IScoreReader scoring, EncounterTimer encounterTimer, IGameSceneManager sceneManager)
+    public void Construct(IScoreReader scoring,
+        EncounterTimer encounterTimer,
+        IGameSceneManager sceneManager,
+        TimeManager timeManager,
+        PanicController panicController)
     {
         this.scoring = scoring;
         this.encounterTimer = encounterTimer;
         this.sceneManager = sceneManager;
+        this.timeManager = timeManager;
+        this.panicController = panicController;
     }
 
     private void Awake()
@@ -49,7 +57,7 @@ public class EndMenuUI : MonoBehaviour
         if (menuButton == null)
             Debug.LogError($"{nameof(EndMenuUI)} requires a menu button.", this);
         else
-            menuButton.onClick.AddListener(ToMenu);
+            menuButton.onClick.AddListener(ReturnToMainMenu);
     }
 
     private void Update()
@@ -108,11 +116,12 @@ public class EndMenuUI : MonoBehaviour
             return;
 
         isOpen = true;
+        panicController.StopPanicSystem();
         encounterTimer.Stop();
         UpdateScore(isWin);
         endMenuPanel.SetActive(true);
         EventSystem.current?.SetSelectedGameObject(retryButton.gameObject);
-        Time.timeScale = 0f;
+        timeManager.SetPaused(true);
     }
 
     private void UpdateScore(bool isWin)
@@ -129,7 +138,7 @@ public class EndMenuUI : MonoBehaviour
 
     public void Retry()
     {
-        Time.timeScale = 1f;
+        timeManager.SetPaused(false);
         if (!sceneManager.LoadScene("Level1Scene"))
         {
             Debug.LogError($"{nameof(EndMenuUI)}: return to Level1Scene was rejected.", this);
@@ -138,16 +147,10 @@ public class EndMenuUI : MonoBehaviour
 
     public void ReturnToMainMenu()
     {
-        Time.timeScale = 1f;
+        timeManager.SetPaused(false);
         if (!sceneManager.LoadScene("MainMenu"))
         {
             Debug.LogError($"{nameof(EndMenuUI)}: return to MainMenu was rejected.", this);
         }
-    }
-
-    public void ToMenu()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenuScene");
     }
 }
