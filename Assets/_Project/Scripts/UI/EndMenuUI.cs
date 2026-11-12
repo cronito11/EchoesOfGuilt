@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using VContainer;
@@ -8,6 +9,7 @@ public class EndMenuUI : MonoBehaviour
 {
     [SerializeField] private GameObject endMenuPanel;
     [SerializeField] private Button retryButton;
+    [SerializeField] private Button menuButton;
     [SerializeField] private TMP_Text bossCompletionText;
     [SerializeField] private TMP_Text timeBonusText;
     [SerializeField] private TMP_Text fragmentPointsText;
@@ -43,6 +45,29 @@ public class EndMenuUI : MonoBehaviour
             Debug.LogError($"{nameof(EndMenuUI)} requires a retry button.", this);
         else
             retryButton.onClick.AddListener(Retry);
+
+        if (menuButton == null)
+            Debug.LogError($"{nameof(EndMenuUI)} requires a menu button.", this);
+        else
+            menuButton.onClick.AddListener(ToMenu);
+    }
+
+    private void Update()
+    {
+        if (retryButton == null || menuButton == null)
+            return;
+
+        var retryButtonText = retryButton.GetComponentInChildren<TMP_Text>();
+        var menuButtonText = menuButton.GetComponentInChildren<TMP_Text>();
+        retryButtonText.color = EventSystem.current != null &&
+            EventSystem.current.currentSelectedGameObject == retryButton.gameObject
+            ? Color.black
+            : Color.white;
+
+        menuButtonText.color = EventSystem.current != null &&
+            EventSystem.current.currentSelectedGameObject == menuButton.gameObject
+            ? Color.black
+            : Color.white;
     }
 
     private void OnEnable()
@@ -86,6 +111,7 @@ public class EndMenuUI : MonoBehaviour
         encounterTimer.Stop();
         UpdateScore(isWin);
         endMenuPanel.SetActive(true);
+        EventSystem.current?.SetSelectedGameObject(retryButton.gameObject);
         Time.timeScale = 0f;
     }
 
@@ -117,5 +143,11 @@ public class EndMenuUI : MonoBehaviour
         {
             Debug.LogError($"{nameof(EndMenuUI)}: return to MainMenu was rejected.", this);
         }
+    }
+
+    public void ToMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenuScene");
     }
 }

@@ -2916,7 +2916,7 @@ GameObject:
   - component: {fileID: 4416032908691836199}
   - component: {fileID: 1191078899498079258}
   m_Layer: 5
-  m_Name: Button
+  m_Name: ReTryBtn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3142,6 +3142,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   endMenuPanel: {fileID: 4090050165261981840}
   retryButton: {fileID: 1191078899498079258}
+  menuButton: {fileID: 7206040845871053651}
   bossCompletionText: {fileID: 6262506737025107907}
   timeBonusText: {fileID: 8973652278972904001}
   fragmentPointsText: {fileID: 2067743646416958198}
@@ -3229,7 +3230,7 @@ GameObject:
   - component: {fileID: 1208848188183122734}
   - component: {fileID: 7206040845871053651}
   m_Layer: 5
-  m_Name: Button (1)
+  m_Name: MenuBtn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
