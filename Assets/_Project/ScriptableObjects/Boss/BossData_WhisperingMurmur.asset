@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8db17befe13a43da820b7823be674acb, type: 3}
   m_Name: BossData_WhisperingMurmur
   m_EditorClassIdentifier: Assembly-CSharp::BossData
-  maxHealth: 1000
+  maxHealth: 100
   introDuration: 2
   phaseTransitionDuration: 2
   invulnerableDuringTransition: 1
