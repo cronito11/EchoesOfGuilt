@@ -5,6 +5,7 @@ using VContainer;
 
 public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysicsTick, ISanityModifiable, IHealable
 {
+    public event Action Died;
     public Faction Faction => Faction.Player;
     public CharacterStatsConfig Config => config;
     [SerializeField] private CharacterStatsConfig config;
@@ -137,6 +138,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         panicController.StopPanicSystem();
 
         Debug.Log("Player has died.");
+        Died?.Invoke();
     }
 
     #region Sanity

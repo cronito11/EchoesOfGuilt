@@ -53,7 +53,6 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     {
         Debug.Log($"{name} has died.");
         scoreService.AddBossClearScore();
-        encounterTimer.Stop();
         Died?.Invoke();
     }
 
