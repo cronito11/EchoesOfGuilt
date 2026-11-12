@@ -17,6 +17,10 @@ public class MainScope : LifetimeScope
                 builder.RegisterComponent(spawner);
         builder.RegisterComponentInHierarchy<EncounterTimer>();
         builder.RegisterComponentInHierarchy<EndMenuUI>();
+
+        var messageBox = FindAnyObjectByType<MessageBox>();
+        if (messageBox != null)
+            builder.RegisterComponent(messageBox).As<IHudMessageService>();
         builder.RegisterInstance(challengeCatalog);
 
         builder.Register<PanicChallengeFactory>(Lifetime.Scoped)

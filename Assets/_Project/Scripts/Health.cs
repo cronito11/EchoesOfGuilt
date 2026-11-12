@@ -7,6 +7,7 @@ public sealed class Health
     public bool IsDead => Current <= 0f;
 
     public event Action OnDeath;
+    public event Action<float> OnChanged;
 
     public Health(float maximum)
         : this(maximum, maximum)
@@ -29,6 +30,7 @@ public sealed class Health
 
         Current = Math.Clamp(Current + amount, 0f, Maximum);
         UnityEngine.Debug.Log($"Health changed by {amount}. Current health: {Current}/{Maximum}");
+        OnChanged?.Invoke(Current);
 
         if (IsDead)
             OnDeath?.Invoke();
@@ -40,6 +42,7 @@ public sealed class Health
             return;
 
         Current = Math.Clamp(amount, 0f, Maximum);
+        OnChanged?.Invoke(Current);
     }
 
     public void Revive()
