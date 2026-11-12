@@ -6471,17 +6471,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3278033655840287423, guid: 8451af68045c3fd47b71a4d09aa77920, type: 3}
   m_PrefabInstance: {fileID: 1519026506}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1519026517 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4385105948792671943, guid: 8451af68045c3fd47b71a4d09aa77920, type: 3}
-  m_PrefabInstance: {fileID: 1519026506}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1519026507}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f142804c160d2b140b8b4c40a0d0169b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
 --- !u!1 &1520411974
 GameObject:
   m_ObjectHideFlags: 0
@@ -6869,7 +6858,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2f3cdd8a8dd942429b84eea20c2ad96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHud
-  player: {fileID: 1519026517}
+  player: {fileID: 1519026508}
   healthBar: {fileID: 2000460496}
   sanityBar: {fileID: 1237108932}
   lowSanityThreshold: 0.3
