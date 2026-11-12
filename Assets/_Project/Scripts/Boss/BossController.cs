@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
@@ -38,6 +39,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     public BossPhaseData CurrentPhase =>
         data != null && data.phases != null && phaseIndex < data.phases.Length ? data.phases[phaseIndex] : null;
     public BossAttackRun CurrentAttack { get; set; }
+    public int PhaseIndex => phaseIndex;
+    public event Action<int> PhaseChanged;
 
     [Inject]
     public void Construct(TimeManager timeManager, IObjectPoolService pool, PickupSpawner pickupSpawner)
@@ -50,7 +53,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     private void Start()
     {
         if (data == null || health == null || data.phases == null || data.phases.Length == 0)
-            throw new System.InvalidOperationException($"{nameof(BossController)} requires boss data, health, and phases.");
+            throw new InvalidOperationException($"{nameof(BossController)} requires boss data, health, and phases.");
         if (telegraphPrefab == null)
             Debug.LogWarning($"{nameof(BossController)} has no telegraph prefab; attack warnings will not be shown.", this);
         SetShieldVisible(false);
@@ -104,6 +107,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         if (next == phaseIndex) return;
         phaseIndex = next;
         pickupSpawner?.OnBossPhaseChanged(phaseIndex);
+        PhaseChanged?.Invoke(phaseIndex);
         // Block further hits immediately: the transition state only enters on the next Tick, and other
         // projectiles landing this frame would otherwise carry damage past the threshold (or skip a phase).
         health.IsInvulnerable = data.invulnerableDuringTransition;

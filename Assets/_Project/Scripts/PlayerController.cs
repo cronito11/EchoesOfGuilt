@@ -8,6 +8,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     public event Action Died;
     public Faction Faction => Faction.Player;
     public CharacterStatsConfig Config => config;
+    public Health Health => health;
+    public Sanity Sanity => sanity;
+    public float DashCooldownNormalized =>
+        effectiveStats.DashCooldown <= 0f ? 0f : dashCooldownTimer / effectiveStats.DashCooldown;
     [SerializeField] private CharacterStatsConfig config;
 
     private Stats baseStats;
