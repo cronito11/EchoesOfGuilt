@@ -2583,7 +2583,6 @@ GameObject:
   - component: {fileID: 1956944049970840161}
   - component: {fileID: 2086137957036963180}
   - component: {fileID: 1253306779631610663}
-  - component: {fileID: 4329404863242463396}
   m_Layer: 10
   m_Name: VFX_RumourWave_Hit
   m_TagString: Untagged
@@ -4908,17 +4907,3 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
---- !u!114 &4329404863242463396
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8749171455783415503}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8769f937e9afa374589a316f1cfc0c15, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GlitchTargetOnSpawn
-  duration: 0.4
-  strength: 1

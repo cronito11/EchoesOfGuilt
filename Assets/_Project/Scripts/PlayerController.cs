@@ -37,6 +37,12 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
     private PanicController panicController;
 
+    [Header("Sanity Loss Glitch")]
+    [Tooltip("Plays when sanity is lost from a hit or pickup (not the passive drain). Auto-found on this object if empty.")]
+    [SerializeField] private HitGlitchEffect sanityGlitch;
+    [SerializeField, Min(0.01f)] private float sanityGlitchDuration = 0.4f;
+    [SerializeField, Range(0f, 1f)] private float sanityGlitchStrength = 1f;
+
     //Crouching
     [Header("Crouching")]
     [SerializeField, Min(0f)]
@@ -57,6 +63,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        if (sanityGlitch == null)
+            sanityGlitch = GetComponent<HitGlitchEffect>();
         rb.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionZ;
         rb.useGravity = false;
         rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
@@ -168,7 +176,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
         ReadInput();
 
-        DrainSanity(effectiveStats.SanityDrainPerSecond * deltaTime);
+        // Passive drain goes straight to Sanity so it doesn't trigger the hit glitch every frame.
+        var passiveDrain = effectiveStats.SanityDrainPerSecond * deltaTime;
+        if (passiveDrain > 0f)
+            sanity.Add(-passiveDrain);
 
         invulnerabilityTime = Mathf.Max(
             0f,
@@ -304,6 +315,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         if (amount <= 0)
             return;
         sanity.Add(-amount);
+        if (sanityGlitch != null)
+            sanityGlitch.Play(sanityGlitchDuration, sanityGlitchStrength);
     }
     public void RecoverSanity(float amount)
     {

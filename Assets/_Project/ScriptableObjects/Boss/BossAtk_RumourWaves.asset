@@ -16,5 +16,6 @@ MonoBehaviour:
   telegraphDuration: 1.5
   attackDuration: 5
   recoveryDuration: 2
+  animationIndex: 2
   wave: {fileID: 11400000, guid: 901c6b4902fedd3448beb8400d16a394, type: 2}
   laneCount: 3

@@ -4,6 +4,7 @@ public interface IBossContext
 {
     BossData Data { get; }
     BossHealth Health { get; }
+    BossAnimator Anim { get; }
     Transform Player { get; }
     // Transform FirePoint { get; }
     Vector3 ArenaCenter { get; }
