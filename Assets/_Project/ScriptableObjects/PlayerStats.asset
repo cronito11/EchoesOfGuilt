@@ -17,7 +17,7 @@ MonoBehaviour:
     MaxSanity: 100
     AttackDamage: 2
     SanityDrainPerSecond: 0.5
-    HealthRecoveryPerSecond: 0
+    HealthRecoveryPerSecond: 1
     InvulnerabilityDuration: 0
     MoveSpeed: 10
     GroundAcceleration: 100
@@ -32,7 +32,7 @@ MonoBehaviour:
     DashSpeed: 20
     DashDuration: 0.15
     DashCooldown: 0.6
-    sanityReward: 0
+    sanityReward: 5
   InputActions:
     MoveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     JumpAction: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -139,8 +139,6 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
         rb.linearVelocity = Vector3.zero;
 
-        panicController.StopPanicSystem();
-
         Debug.Log("Player has died.");
         Died?.Invoke();
     }
