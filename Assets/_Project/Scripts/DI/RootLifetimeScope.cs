@@ -11,6 +11,7 @@ public class RootLifetimeScope : LifetimeScope
     protected override void Configure(IContainerBuilder builder)
     {
         builder.Register<GameManager>(Lifetime.Singleton);
+        builder.RegisterComponentInHierarchy<GameSceneManager>().As<IGameSceneManager>();
 
         builder.RegisterInstance(scoringConfig);
         builder.Register<ScoringManager>(Lifetime.Singleton)

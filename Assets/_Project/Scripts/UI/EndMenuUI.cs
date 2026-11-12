@@ -24,12 +24,14 @@ public class EndMenuUI : MonoBehaviour
     private IScoreReader scoring;
     private EncounterTimer encounterTimer;
     private bool isOpen;
+    private IGameSceneManager sceneManager;
 
     [Inject]
-    public void Construct(IScoreReader scoring, EncounterTimer encounterTimer)
+    public void Construct(IScoreReader scoring, EncounterTimer encounterTimer, IGameSceneManager sceneManager)
     {
         this.scoring = scoring;
         this.encounterTimer = encounterTimer;
+        this.sceneManager = sceneManager;
     }
 
     private void Awake()
@@ -128,7 +130,19 @@ public class EndMenuUI : MonoBehaviour
     public void Retry()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("Level1Scene");
+        if (!sceneManager.LoadScene("Level1Scene"))
+        {
+            Debug.LogError($"{nameof(EndMenuUI)}: return to Level1Scene was rejected.", this);
+        }
+    }
+
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        if (!sceneManager.LoadScene("MainMenu"))
+        {
+            Debug.LogError($"{nameof(EndMenuUI)}: return to MainMenu was rejected.", this);
+        }
     }
 
     public void ToMenu()

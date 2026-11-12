@@ -1,0 +1,325 @@
+fileFormatVersion: 2
+guid: 281ba1c203d700f4393b7c83a21efce2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4821858610369910970
+    second: Seven hand-painted UI panels and swipes-1_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Seven hand-painted UI panels and swipes-1_0
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 481
+        width: 946
+        height: 365
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6472eb32421551db0800000000000000
+      internalID: -4821858610369910970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Seven hand-painted UI panels and swipes-1_1
+      rect:
+        serializedVersion: 2
+        x: 1175
+        y: 290
+        width: 450
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea6ac745a4e2e9646bba7e88456d3f51
+      internalID: -1500924218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Seven hand-painted UI panels and swipes-1_2
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 9
+        width: 669
+        height: 117
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b0fa209035d2b048822007ca45097b7
+      internalID: -1132733745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Seven hand-painted UI panels and swipes-1_3
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 144
+        width: 686
+        height: 123
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 100, y: 41, z: 127, w: 39}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a1e593c5b73eb9489febaaa536b8959
+      internalID: 1868266777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Seven hand-painted UI panels and swipes-1_4
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 9
+        width: 686
+        height: 114
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cbec5fd067b5bd449d1f0eb222bcf71
+      internalID: -1597784185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Seven hand-painted UI panels and swipes-1_18
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 296
+        width: 936
+        height: 170
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a83359e62b1b20a48929e4a61983fab0
+      internalID: -1571958823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Seven hand-painted UI panels and swipes-1_28
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 144
+        width: 666
+        height: 123
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f819e67b0d0004b4b9556c897021aa0a
+      internalID: 943091195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 243e1f9120b10884d8ffdbd5f6b320da
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Seven hand-painted UI panels and swipes-1_0: -4821858610369910970
+      Seven hand-painted UI panels and swipes-1_1: -1500924218
+      Seven hand-painted UI panels and swipes-1_10: 1594600344
+      Seven hand-painted UI panels and swipes-1_11: -1393517073
+      Seven hand-painted UI panels and swipes-1_12: 1256423695
+      Seven hand-painted UI panels and swipes-1_13: 1964622758
+      Seven hand-painted UI panels and swipes-1_14: 2130982200
+      Seven hand-painted UI panels and swipes-1_15: 1411048865
+      Seven hand-painted UI panels and swipes-1_16: -1823746642
+      Seven hand-painted UI panels and swipes-1_17: -113977742
+      Seven hand-painted UI panels and swipes-1_18: -1571958823
+      Seven hand-painted UI panels and swipes-1_19: -358738890
+      Seven hand-painted UI panels and swipes-1_2: -1132733745
+      Seven hand-painted UI panels and swipes-1_20: 379862142
+      Seven hand-painted UI panels and swipes-1_21: 1045848540
+      Seven hand-painted UI panels and swipes-1_22: -1771848747
+      Seven hand-painted UI panels and swipes-1_23: 815483712
+      Seven hand-painted UI panels and swipes-1_24: -1107590794
+      Seven hand-painted UI panels and swipes-1_25: -1166340027
+      Seven hand-painted UI panels and swipes-1_26: 1549613822
+      Seven hand-painted UI panels and swipes-1_27: 813637451
+      Seven hand-painted UI panels and swipes-1_28: 943091195
+      Seven hand-painted UI panels and swipes-1_29: -2144138999
+      Seven hand-painted UI panels and swipes-1_3: 1868266777
+      Seven hand-painted UI panels and swipes-1_30: 1206157745
+      Seven hand-painted UI panels and swipes-1_31: -1863493879
+      Seven hand-painted UI panels and swipes-1_32: 1334214448
+      Seven hand-painted UI panels and swipes-1_33: 2000634125
+      Seven hand-painted UI panels and swipes-1_4: -1597784185
+      Seven hand-painted UI panels and swipes-1_5: 328128763
+      Seven hand-painted UI panels and swipes-1_6: -1957567085
+      Seven hand-painted UI panels and swipes-1_7: 1216815370
+      Seven hand-painted UI panels and swipes-1_8: -1804715402
+      Seven hand-painted UI panels and swipes-1_9: 2127525423
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
