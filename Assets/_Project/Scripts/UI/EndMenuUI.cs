@@ -19,6 +19,7 @@ public class EndMenuUI : MonoBehaviour
     [SerializeField] private TMP_Text totalScoreText;
     [SerializeField] private TMP_Text encounterTimeText;
     [SerializeField] private TMP_Text ResultText;
+    [SerializeField] private TMP_Text levelNameText;
     [SerializeField] private PlayerController player;
     [SerializeField] private BossHealth boss;
     [Header("Player Death")]
@@ -31,6 +32,7 @@ public class EndMenuUI : MonoBehaviour
     private EncounterTimer encounterTimer;
     private TimeManager timeManager;
     private PanicController panicController;
+    private LevelCatalog levelCatalog;
     private bool isOpen;
     private bool playerDying;
     private IGameSceneManager sceneManager;
@@ -40,13 +42,15 @@ public class EndMenuUI : MonoBehaviour
         EncounterTimer encounterTimer,
         IGameSceneManager sceneManager,
         TimeManager timeManager,
-        PanicController panicController)
+        PanicController panicController,
+        LevelCatalog levelCatalog)
     {
         this.scoring = scoring;
         this.encounterTimer = encounterTimer;
         this.sceneManager = sceneManager;
         this.timeManager = timeManager;
         this.panicController = panicController;
+        this.levelCatalog = levelCatalog;
     }
 
     private void Awake()
@@ -151,6 +155,9 @@ public class EndMenuUI : MonoBehaviour
     {
         if (scoring == null)
             Debug.LogError($"{nameof(EndMenuUI)} could not receive {nameof(IScoreReader)}.", this);
+
+        if (levelNameText != null && levelCatalog != null)
+            levelNameText.text = levelCatalog.GetDisplayName(SceneManager.GetActiveScene().name);
     }
 
     private void Open(bool isWin)
@@ -182,9 +189,11 @@ public class EndMenuUI : MonoBehaviour
     public void Retry()
     {
         timeManager.SetPaused(false);
-        if (!sceneManager.LoadScene("Level1Scene"))
+        if (!sceneManager.LoadScene(SceneManager.GetActiveScene().name))
         {
-            Debug.LogError($"{nameof(EndMenuUI)}: return to Level1Scene was rejected.", this);
+            Debug.LogError(
+                $"{nameof(EndMenuUI)}: retry scene '{SceneManager.GetActiveScene().name}' was rejected.",
+                this);
         }
     }
 

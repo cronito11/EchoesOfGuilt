@@ -316,6 +316,7 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects: []
   scoringConfig: {fileID: 11400000, guid: c30903abe102bdc49bd3901d4040e363, type: 2}
+  levelCatalog: {fileID: 11400000, guid: 42d608304d3f6f940bc881afeece1f9c, type: 2}
 --- !u!1 &3998960917439349125
 GameObject:
   m_ObjectHideFlags: 0
