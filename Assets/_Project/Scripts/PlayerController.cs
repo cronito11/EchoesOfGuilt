@@ -6,10 +6,19 @@ using VContainer;
 public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysicsTick, ISanityModifiable, IHealable
 {
     public event Action Died;
+    public event Action Damaged;
     public Faction Faction => Faction.Player;
     public CharacterStatsConfig Config => config;
     public Health Health => health;
     public Sanity Sanity => sanity;
+    public float MoveSpeedNormalized =>
+        rb == null || effectiveStats.MoveSpeed <= 0f ? 0f : Mathf.Clamp01(Mathf.Abs(rb.linearVelocity.x) / effectiveStats.MoveSpeed);
+    public float VerticalVelocity => rb == null ? 0f : rb.linearVelocity.y;
+    public bool IsGrounded => isGrounded;
+    public bool IsDashing => dashTimer > 0f;
+    public float FacingDirection => facingDirection;
+    public bool IsDead => health != null && health.IsDead;
+    public PanicController Panic => panicController;
     public float DashCooldownNormalized =>
         effectiveStats.DashCooldown <= 0f ? 0f : dashCooldownTimer / effectiveStats.DashCooldown;
     [SerializeField] private CharacterStatsConfig config;
@@ -162,6 +171,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         recoveryInterrupted = true;
 
         health.Add(-amount);
+        if (!health.IsDead)
+            Damaged?.Invoke();
     }
 
     public void Heal(float amount)

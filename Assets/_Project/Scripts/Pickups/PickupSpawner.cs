@@ -5,6 +5,8 @@ using VContainer;
 public class PickupSpawner : MonoBehaviour, IFrameTick
 {
     [SerializeField] private float planeZ;
+    [Tooltip("Stops spawning when this player dies.")]
+    [SerializeField] private PlayerController player;
 
     [Header("Timed Drops")]
     [SerializeField] private DropTable timedTable;
@@ -22,6 +24,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     private TimeManager timeManager;
 
     private float timer;
+    private bool stopped;
 
     [Inject]
     public void Construct(IObjectPoolService pool, TimeManager timeManager)
@@ -33,13 +36,21 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     private void Start()
     {
         timeManager.RegisterFrame(this);
+        if (player != null)
+            player.Died += StopSpawning;
+        else
+            Debug.LogWarning($"{nameof(PickupSpawner)} has no Player assigned; pickups will keep spawning after the player dies.", this);
     }
 
     private void OnDestroy()
     {
         if (timeManager != null)
             timeManager.UnregisterFrame(this);
+        if (player != null)
+            player.Died -= StopSpawning;
     }
+
+    public void StopSpawning() => stopped = true;
 
     public PickupBase Spawn(PickupBase prefab, Vector3 position)
     {
@@ -56,7 +67,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
 
     public void Tick(float deltaTime)
     {
-        if (interval <= 0f)
+        if (stopped || interval <= 0f)
             return;
 
         timer += deltaTime;
@@ -76,7 +87,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     // TODO: subscribe to boss phase event once Boss exists
     public void OnBossPhaseChanged(int phase)
     {
-        if (phaseRewards == null || phase < 0 || phase >= phaseRewards.Length)
+        if (stopped || phaseRewards == null || phase < 0 || phase >= phaseRewards.Length)
             return;
 
         // TODO: drop at boss position instead of arena center
