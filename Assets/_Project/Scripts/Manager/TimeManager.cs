@@ -62,6 +62,11 @@ public class TimeManager : MonoBehaviour
         ApplyScale();
     }
 
+    private void Awake()
+    {
+        ApplyScale();
+    }
+
     private void Update()
     {
         float unscaledDeltaTime = Time.unscaledDeltaTime;

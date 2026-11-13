@@ -22,6 +22,7 @@ public class MainScope : LifetimeScope
             builder.RegisterComponent(pickupSpawner);
         builder.RegisterComponentInHierarchy<EncounterTimer>();
         builder.RegisterComponentInHierarchy<EndMenuUI>();
+        builder.RegisterComponentInHierarchy<PauseMenu>();
 
         builder.RegisterEntryPoint(resolver => new EncounterFlow(
                 player,
