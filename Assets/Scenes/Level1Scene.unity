@@ -9275,6 +9275,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7305482669470145052, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
+      propertyPath: pauseAction
+      value: 
+      objectReference: {fileID: 7004967240753416234, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     - target: {fileID: 7441339845597556150, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_Name
       value: Settings
