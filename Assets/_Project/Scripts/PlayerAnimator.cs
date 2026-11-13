@@ -17,6 +17,7 @@ public sealed class PlayerAnimator : MonoBehaviour
 
     public event System.Action DeathAnimationFinished;
     public bool HasAnimator => animator != null;
+    public DeathSequenceTiming DeathTiming => deathTiming;
 
     [Tooltip("The model's Animator. Auto-found in children if empty.")]
     [SerializeField] private Animator animator;
@@ -27,6 +28,8 @@ public sealed class PlayerAnimator : MonoBehaviour
     [SerializeField, Min(0f)] private float turnTime = 0.1f;
     [Tooltip("How long the shooting pose is held after a shot.")]
     [SerializeField, Min(0f)] private float shootHoldTime = 0.3f;
+    [Tooltip("How long the end menu waits for the player's death animation.")]
+    [SerializeField] private DeathSequenceTiming deathTiming = DeathSequenceTiming.Default;
 
     private PlayerController player;
     private PlayerShooter shooter;

@@ -15,7 +15,10 @@ MonoBehaviour:
   entries:
   - sceneName: Level1Scene
     displayName: 'Level1: The Whispering Murmur'
+    bossData: {fileID: 11400000, guid: 8ec3f50c37396b942aa3a1430d335dad, type: 2}
   - sceneName: Level2Scene
     displayName: 'Level2: The Chained Protector'
+    bossData: {fileID: 0}
   - sceneName: Level3Scene
     displayName: 'Level3: The Mirror'
+    bossData: {fileID: 0}
