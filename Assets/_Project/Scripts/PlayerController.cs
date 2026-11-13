@@ -22,6 +22,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     public float DashCooldownNormalized =>
         effectiveStats.DashCooldown <= 0f ? 0f : dashCooldownTimer / effectiveStats.DashCooldown;
     [SerializeField] private CharacterStatsConfig config;
+    [SerializeField] private ParticleSystem sanityParticleReference;
+    [SerializeField] private float sanityParticleMaxEmissionRate = 100f;
 
     private Stats baseStats;
     private Stats effectiveStats;
@@ -156,6 +158,16 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     private void HandleSanityChanged(float current)
     {
         panicController.SetSanity(current, sanity.Maximum);
+        if (sanityParticleReference != null)
+        {
+            var emission = sanityParticleReference.emission;
+            float sanityRatio = sanity.Maximum > 0f
+            ? Mathf.Clamp01((float)current / sanity.Maximum)
+            : 0f;
+
+            emission.rateOverTime =
+                (1f - sanityRatio) * sanityParticleMaxEmissionRate;
+        }
     }
     #endregion
 
