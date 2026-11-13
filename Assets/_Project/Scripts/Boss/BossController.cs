@@ -28,7 +28,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     private int phaseIndex;
     private bool defeated;
     private bool standingDown;
-    private PlayerController playerController;
+    private IEncounterEvents encounterEvents;
 
     public BossData Data => data;
     public BossHealth Health => health;
@@ -45,11 +45,13 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     public event Action<int> PhaseChanged;
 
     [Inject]
-    public void Construct(TimeManager timeManager, IObjectPoolService pool, PickupSpawner pickupSpawner)
+    public void Construct(TimeManager timeManager, IObjectPoolService pool, PickupSpawner pickupSpawner,
+        IEncounterEvents encounterEvents)
     {
         this.timeManager = timeManager;
         this.pool = pool;
         this.pickupSpawner = pickupSpawner;
+        this.encounterEvents = encounterEvents;
     }
 
     private void Start()
@@ -61,9 +63,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         SetShieldVisible(false);
         health.Damaged += OnDamaged;
         health.Died += OnDied;
-        playerController = player != null ? player.GetComponent<PlayerController>() : null;
-        if (playerController != null)
-            playerController.Died += OnPlayerDied;
+        encounterEvents.PlayerDefeated += OnPlayerDied;
         timeManager.RegisterFrame(this);
         // State changes apply on the next Tick, so protect the boss now rather than a frame later.
         health.IsInvulnerable = true;
@@ -78,8 +78,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             health.Damaged -= OnDamaged;
             health.Died -= OnDied;
         }
-        if (playerController != null)
-            playerController.Died -= OnPlayerDied;
+        if (encounterEvents != null)
+            encounterEvents.PlayerDefeated -= OnPlayerDied;
     }
 
     public void Tick(float deltaTime)

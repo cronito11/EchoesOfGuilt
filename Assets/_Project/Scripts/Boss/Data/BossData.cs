@@ -8,4 +8,6 @@ public sealed class BossData : ScriptableObject
     public float phaseTransitionDuration = 1f;
     public bool invulnerableDuringTransition = true;
     public BossPhaseData[] phases;
+    [Tooltip("How long the end menu waits for this boss's death animation.")]
+    public DeathSequenceTiming deathTiming = DeathSequenceTiming.Default;
 }

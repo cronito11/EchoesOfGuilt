@@ -5,8 +5,6 @@ using VContainer;
 public class PickupSpawner : MonoBehaviour, IFrameTick
 {
     [SerializeField] private float planeZ;
-    [Tooltip("Stops spawning when this player dies.")]
-    [SerializeField] private PlayerController player;
 
     [Header("Timed Drops")]
     [SerializeField] private DropTable timedTable;
@@ -22,32 +20,35 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
 
     private IObjectPoolService pool;
     private TimeManager timeManager;
+    private IEncounterEvents encounterEvents;
 
     private float timer;
     private bool stopped;
 
     [Inject]
-    public void Construct(IObjectPoolService pool, TimeManager timeManager)
+    public void Construct(IObjectPoolService pool, TimeManager timeManager, IEncounterEvents encounterEvents)
     {
         this.pool = pool;
         this.timeManager = timeManager;
+        this.encounterEvents = encounterEvents;
     }
 
     private void Start()
     {
         timeManager.RegisterFrame(this);
-        if (player != null)
-            player.Died += StopSpawning;
-        else
-            Debug.LogWarning($"{nameof(PickupSpawner)} has no Player assigned; pickups will keep spawning after the player dies.", this);
+        encounterEvents.PlayerDefeated += StopSpawning;
+        encounterEvents.BossDefeated += StopSpawning;
     }
 
     private void OnDestroy()
     {
         if (timeManager != null)
             timeManager.UnregisterFrame(this);
-        if (player != null)
-            player.Died -= StopSpawning;
+        if (encounterEvents != null)
+        {
+            encounterEvents.PlayerDefeated -= StopSpawning;
+            encounterEvents.BossDefeated -= StopSpawning;
+        }
     }
 
     public void StopSpawning() => stopped = true;

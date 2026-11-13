@@ -1,4 +1,3 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,36 +19,25 @@ public class EndMenuUI : MonoBehaviour
     [SerializeField] private TMP_Text encounterTimeText;
     [SerializeField] private TMP_Text ResultText;
     [SerializeField] private TMP_Text levelNameText;
-    [SerializeField] private PlayerController player;
-    [SerializeField] private BossHealth boss;
-    [Header("Player Death")]
-    [Tooltip("Extra pause after the death animation finishes before the menu appears.")]
-    [SerializeField, Min(0f)] private float deathMenuDelay = 0.5f;
-    [Tooltip("Safety limit: open the menu after this many seconds even if the death animation never reports finishing.")]
-    [SerializeField, Min(0f)] private float maxDeathWait = 8f;
 
     private IScoreReader scoring;
-    private EncounterTimer encounterTimer;
+    private IEncounterEvents encounterEvents;
     private TimeManager timeManager;
-    private PanicController panicController;
     private LevelCatalog levelCatalog;
     private bool isOpen;
-    private bool playerDying;
     private IGameSceneManager sceneManager;
 
     [Inject]
     public void Construct(IScoreReader scoring,
-        EncounterTimer encounterTimer,
+        IEncounterEvents encounterEvents,
         IGameSceneManager sceneManager,
         TimeManager timeManager,
-        PanicController panicController,
         LevelCatalog levelCatalog)
     {
         this.scoring = scoring;
-        this.encounterTimer = encounterTimer;
+        this.encounterEvents = encounterEvents;
         this.sceneManager = sceneManager;
         this.timeManager = timeManager;
-        this.panicController = panicController;
         this.levelCatalog = levelCatalog;
     }
 
@@ -89,68 +77,6 @@ public class EndMenuUI : MonoBehaviour
             : Color.white;
     }
 
-    private void OnEnable()
-    {
-        if (player != null)
-            player.Died += HandlePlayerDeath;
-        if (boss != null)
-            boss.Died += HandleBossDeath;
-    }
-
-    private void OnDisable()
-    {
-        if (player != null)
-            player.Died -= HandlePlayerDeath;
-        if (boss != null)
-            boss.Died -= HandleBossDeath;
-    }
-
-    private void HandlePlayerDeath()
-    {
-        if (playerDying || isOpen)
-            return;
-        playerDying = true;
-        // Freeze the score timer and stop panic popups right away; the menu waits for the death animation.
-        encounterTimer.Stop();
-        panicController.StopPanicSystem();
-
-        var playerAnimator = player.GetComponent<PlayerAnimator>();
-        if (playerAnimator == null || !playerAnimator.HasAnimator)
-        {
-            Open(false);
-            return;
-        }
-        StartCoroutine(OpenAfterDeathAnimation(playerAnimator));
-    }
-
-    private IEnumerator OpenAfterDeathAnimation(PlayerAnimator playerAnimator)
-    {
-        var finished = false;
-        void OnFinished() => finished = true;
-        playerAnimator.DeathAnimationFinished += OnFinished;
-
-        // Scaled time, so it stays in step with the Animator under TimeManager's time scale.
-        var waited = 0f;
-        while (!finished && waited < maxDeathWait)
-        {
-            waited += Time.deltaTime;
-            yield return null;
-        }
-        playerAnimator.DeathAnimationFinished -= OnFinished;
-
-        if (deathMenuDelay > 0f)
-            yield return new WaitForSeconds(deathMenuDelay);
-        Open(false);
-    }
-
-    private void HandleBossDeath()
-    {
-        // A player who already died stays lost, even if the boss dies during the death animation.
-        if (playerDying)
-            return;
-        Open(true);
-    }
-
     private void Start()
     {
         if (scoring == null)
@@ -158,20 +84,25 @@ public class EndMenuUI : MonoBehaviour
 
         if (levelNameText != null && levelCatalog != null)
             levelNameText.text = levelCatalog.GetDisplayName(SceneManager.GetActiveScene().name);
+
+        encounterEvents.Ended += Open;
     }
 
-    private void Open(bool isWin)
+    private void OnDestroy()
+    {
+        if (encounterEvents != null)
+            encounterEvents.Ended -= Open;
+    }
+
+    private void Open(EncounterOutcome outcome)
     {
         if (isOpen)
             return;
 
         isOpen = true;
-        panicController.StopPanicSystem();
-        encounterTimer.Stop();
-        UpdateScore(isWin);
+        UpdateScore(outcome == EncounterOutcome.Win);
         endMenuPanel.SetActive(true);
         EventSystem.current?.SetSelectedGameObject(retryButton.gameObject);
-        timeManager.SetPaused(true);
     }
 
     private void UpdateScore(bool isWin)
