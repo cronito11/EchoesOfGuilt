@@ -1,5 +1,19 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           HitGlitchEffect.cs
+ * Author:         Yu-Hsuan Chen
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-10
+ * Description:    Hit feedback that temporarily adds a glitch material to a character's renderers.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ *   2026-11-10  Yu-Hsuan Chen  Fix vfx error and warning
+ */
 using UnityEngine;
 
+/// <summary>Briefly adds a glitch material to the target's renderers when it is hit, then removes it again.</summary>
 public sealed class HitGlitchEffect : MonoBehaviour
 {
     private static readonly int GlitchAmountId = Shader.PropertyToID("_GlitchAmount");
@@ -19,6 +33,7 @@ public sealed class HitGlitchEffect : MonoBehaviour
     private float elapsed;
     private bool active;
 
+    /// <summary>Collects renderers automatically when none are assigned in the Inspector.</summary>
     private void Awake()
     {
         if (renderers == null || renderers.Length == 0)
@@ -26,6 +41,7 @@ public sealed class HitGlitchEffect : MonoBehaviour
         block = new MaterialPropertyBlock();
     }
 
+    /// <summary>Starts (or restarts) the glitch.</summary>
     public void Play(float duration, float strength)
     {
         if (glitchMaterial == null || renderers == null || renderers.Length == 0)
@@ -40,6 +56,7 @@ public sealed class HitGlitchEffect : MonoBehaviour
         Apply(intensity.Evaluate(0f) * this.strength);
     }
 
+    /// <summary>Advances the effect and evaluates the intensity curve; stops when the duration has passed.</summary>
     private void Update()
     {
         if (!active)
@@ -55,8 +72,10 @@ public sealed class HitGlitchEffect : MonoBehaviour
         Apply(intensity.Evaluate(t) * strength);
     }
 
+    /// <summary>Removes the glitch material when disabled (e.g. returned to a pool).</summary>
     private void OnDisable() => Stop();
 
+    /// <summary>Ends the effect and removes the glitch material slots.</summary>
     private void Stop()
     {
         if (!active)
@@ -65,6 +84,7 @@ public sealed class HitGlitchEffect : MonoBehaviour
         RemoveGlitchSlots();
     }
 
+    /// <summary>Adds the glitch material as an extra material slot on every renderer.</summary>
     private void AddGlitchSlots()
     {
         glitchSlots = new int[renderers.Length];
@@ -82,6 +102,7 @@ public sealed class HitGlitchEffect : MonoBehaviour
         }
     }
 
+    /// <summary>Removes the extra glitch material slot from every renderer.</summary>
     private void RemoveGlitchSlots()
     {
         if (glitchSlots == null)
@@ -106,6 +127,7 @@ public sealed class HitGlitchEffect : MonoBehaviour
         glitchSlots = null;
     }
 
+    /// <summary>Writes the current glitch amount to each renderer's glitch slot.</summary>
     private void Apply(float amount)
     {
         for (var i = 0; i < renderers.Length; i++)
@@ -119,6 +141,7 @@ public sealed class HitGlitchEffect : MonoBehaviour
         }
     }
 
+    /// <summary>Gets every MeshRenderer and SkinnedMeshRenderer under this object.</summary>
     private Renderer[] FindRenderers()
     {
         var meshes = GetComponentsInChildren<MeshRenderer>(true);

@@ -1,9 +1,23 @@
-﻿using TMPro;
+﻿/*
+ * Program:        Echoes of Guilt
+ * File:           RhythmPanicChallenge.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-11-07
+ * Description:    Panic mini-game: click when the shrinking ring lines up with the target, several times in a row.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ */
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Rhythm mini-game: click when the ring lines up with the target, several times in a row.</summary>
 public sealed class RhythmPanicChallenge : PanicChallenge
 {
+    /// <summary>Internal step of the challenge.</summary>
     private enum Phase
     {
         Timing,
@@ -11,6 +25,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         ResultFeedback
     }
 
+    // GUI: the indicator is the visual, the button is the click area, and progress text shows "hits / required".
     [Header("UI")]
     [SerializeField] private RhythmIndicator indicator;
     [SerializeField] private Button targetButton;
@@ -35,6 +50,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
     // RemainingTime comes from PanicChallenge and uses unscaled time.
     private float BeatElapsed => beatStartedAt - RemainingTime;
 
+    /// <summary>Validates setup, hooks the button and starts the first beat.</summary>
     protected override void OnBegin()
     {
         if (!ValidateSetup())
@@ -53,6 +69,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         BeginBeat();
     }
 
+    /// <summary>Checks references and that the timer is long enough for every beat.</summary>
     private bool ValidateSetup()
     {
         if (indicator == null || targetButton == null)
@@ -100,6 +117,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         return true;
     }
 
+    /// <summary>Starts a new beat: resets the ring and enables the button.</summary>
     private void BeginBeat()
     {
         phase = Phase.Timing;
@@ -109,6 +127,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         targetButton.interactable = true;
     }
 
+    /// <summary>Moves between beat, hit feedback and result feedback as time passes.</summary>
     private void HandleTimeChanged(float remaining)
     {
         switch (phase)
@@ -129,6 +148,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         }
     }
 
+    /// <summary>Shrinks the ring, shows Ready in the timing window, and fails if it is missed.</summary>
     private void UpdateBeat()
     {
         float elapsed = BeatElapsed;
@@ -152,6 +172,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
             indicator.SetState(nextState);
     }
 
+    /// <summary>Checks click timing: counts a hit if on time, otherwise fails.</summary>
     private void HandleClick()
     {
         if (!CanAcceptInput || phase != Phase.Timing)
@@ -181,6 +202,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         indicator.SetState(RhythmIndicatorState.Hit);
     }
 
+    /// <summary>Shows COMPLETE or MISSED and disables the button.</summary>
     private void ShowResult(bool success)
     {
         phase = Phase.ResultFeedback;
@@ -196,12 +218,14 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         );
     }
 
+    /// <summary>Updates the progress text.</summary>
     private void UpdateProgress()
     {
         if (progressText != null)
             progressText.text = $"{completedHits} / {requiredHits}";
     }
 
+    /// <summary>Unhooks the timer and button.</summary>
     protected override void OnStopped()
     {
         OnTimeChanged -= HandleTimeChanged;
@@ -213,6 +237,7 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         }
     }
 
+    /// <summary>Resets progress and visuals for reuse.</summary>
     protected override void OnReset()
     {
         completedHits = 0;

@@ -1,12 +1,35 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           EndMenuUI.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-12
+ * Description:    End-of-encounter menu: result, score breakdown, and Retry / Main Menu buttons.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-11  Chiayi Lin                  Add EndMenu
+ *   2026-11-11  Chiayi Lin                  Select Retry button when open EndMenu and change the text color
+ *   2026-11-11  Luis Eduardo Orjuela Rojas  Add main menu transition
+ *   2026-11-12  Chiayi Lin                  Stop mini game while game over, and setting health recover and sanity reward
+ *   2026-11-12  Yu-Hsuan Chen               Add player animations
+ *   2026-11-12  Chiayi Lin                  Add Level2Scene
+ *   2026-11-12  Yu-Hsuan Chen               Add Encounter scripts
+ */
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+// External code: VContainer (hadashiA, MIT) - injects score, encounter events, scene manager, TimeManager and
+// LevelCatalog.
 using VContainer;
 
+/// <summary>End menu: result, level name, score breakdown, time, and Retry / Main Menu buttons.</summary>
 public class EndMenuUI : MonoBehaviour
 {
+    // GUI layout: one panel with the result title, level name, a score table (one text per category), then two
+    // buttons.
     [SerializeField] private GameObject endMenuPanel;
     [SerializeField] private Button retryButton;
     [SerializeField] private Button menuButton;
@@ -27,6 +50,8 @@ public class EndMenuUI : MonoBehaviour
     private bool isOpen;
     private IGameSceneManager sceneManager;
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the services the menu needs.</summary>
     [Inject]
     public void Construct(IScoreReader scoring,
         IEncounterEvents encounterEvents,
@@ -41,6 +66,7 @@ public class EndMenuUI : MonoBehaviour
         this.levelCatalog = levelCatalog;
     }
 
+    /// <summary>Hides the panel and hooks up the buttons.</summary>
     private void Awake()
     {
         if (endMenuPanel == null)
@@ -59,6 +85,7 @@ public class EndMenuUI : MonoBehaviour
             menuButton.onClick.AddListener(ReturnToMainMenu);
     }
 
+    /// <summary>Highlights the selected button text so keyboard/gamepad navigation is clear.</summary>
     private void Update()
     {
         if (retryButton == null || menuButton == null)
@@ -66,6 +93,7 @@ public class EndMenuUI : MonoBehaviour
 
         var retryButtonText = retryButton.GetComponentInChildren<TMP_Text>();
         var menuButtonText = menuButton.GetComponentInChildren<TMP_Text>();
+        // GUI: the selected button's highlight is light, so its text turns black; the other button keeps white text.
         retryButtonText.color = EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject == retryButton.gameObject
             ? Color.black
@@ -77,6 +105,7 @@ public class EndMenuUI : MonoBehaviour
             : Color.white;
     }
 
+    /// <summary>Sets the level name and waits for the encounter to end.</summary>
     private void Start()
     {
         if (scoring == null)
@@ -88,12 +117,14 @@ public class EndMenuUI : MonoBehaviour
         encounterEvents.Ended += Open;
     }
 
+    /// <summary>Unsubscribes from the encounter event.</summary>
     private void OnDestroy()
     {
         if (encounterEvents != null)
             encounterEvents.Ended -= Open;
     }
 
+    /// <summary>Opens the menu once with the final score.</summary>
     private void Open(EncounterOutcome outcome)
     {
         if (isOpen)
@@ -102,9 +133,11 @@ public class EndMenuUI : MonoBehaviour
         isOpen = true;
         UpdateScore(outcome == EncounterOutcome.Win);
         endMenuPanel.SetActive(true);
+        // GUI: pre-select Retry so keyboard/gamepad players can confirm right away.
         EventSystem.current?.SetSelectedGameObject(retryButton.gameObject);
     }
 
+    /// <summary>Fills in the score breakdown and result title.</summary>
     private void UpdateScore(bool isWin)
     {
         bossCompletionText.text = scoring.BossCompletionPoints.ToString();
@@ -117,6 +150,7 @@ public class EndMenuUI : MonoBehaviour
         ResultText.text = isWin ? "YOU WIN!" : "YOU LOSE!";
     }
 
+    /// <summary>Unpauses and reloads the current level.</summary>
     public void Retry()
     {
         timeManager.SetPaused(false);
@@ -128,6 +162,7 @@ public class EndMenuUI : MonoBehaviour
         }
     }
 
+    /// <summary>Unpauses and loads the main menu.</summary>
     public void ReturnToMainMenu()
     {
         timeManager.SetPaused(false);

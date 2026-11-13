@@ -1,5 +1,19 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           BossTelegraph.cs
+ * Author:         Yu-Hsuan Chen
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-10
+ * Description:    Blinking warning area shown before a boss attack lands.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
+ *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ */
 using UnityEngine;
 
+/// <summary>Warning area that blinks faster as a boss attack gets closer.</summary>
 public class BossTelegraph : MonoBehaviour
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -26,6 +40,7 @@ public class BossTelegraph : MonoBehaviour
     private float phase;
     private bool searchedRenderer;
 
+    /// <summary>Shows the warning at a position and size.</summary>
     public void Show(Vector3 center, Vector3 size, float duration)
     {
         this.duration = Mathf.Max(0.01f, duration);
@@ -42,10 +57,13 @@ public class BossTelegraph : MonoBehaviour
             lockedFx.SetActive(false);
     }
 
+    /// <summary>Moves the warning (e.g. to follow the player).</summary>
     public void SetCenter(Vector3 center) => transform.position = center + new Vector3(0f, 0f, zOffset);
 
+    /// <summary>Changes the warning colour (e.g. when it locks).</summary>
     public void SetColor(Color newColor) => currentColor = newColor;
 
+    /// <summary>Switches from the tracking effect to the locked effect.</summary>
     public void SwapToLockedFx()
     {
         if (lockedFx == null)
@@ -55,6 +73,7 @@ public class BossTelegraph : MonoBehaviour
         Restart(lockedFx);
     }
 
+    /// <summary>Restarts an effect by toggling it off and on.</summary>
     private static void Restart(GameObject fx)
     {
         if (fx == null)
@@ -63,6 +82,7 @@ public class BossTelegraph : MonoBehaviour
         fx.SetActive(true);
     }
 
+    /// <summary>Updates the blink; it speeds up and brightens so the player can read the timing.</summary>
     public void Tick(float deltaTime)
     {
         elapsed += deltaTime;
@@ -72,6 +92,7 @@ public class BossTelegraph : MonoBehaviour
         Apply(Mathf.Lerp(minAlpha, maxAlpha, Mathf.Max(blink, progress * progress)));
     }
 
+    /// <summary>Writes the colour with the given alpha to the quad.</summary>
     private void Apply(float alpha)
     {
         // Only a quad (MeshRenderer) is tinted; particle renderers keep their own colours.

@@ -1,7 +1,24 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           BossHealth.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-11
+ * Description:    Boss health component: damage, invulnerability, events and boss-clear score.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-01  Chiayi Lin  Add attack
+ *   2026-11-01  Siying Li   Add Scoring
+ *   2026-11-07  Chiayi Lin  Add boss state machine
+ *   2026-11-11  Chiayi Lin  Add EndMenu
+ */
 using System;
 using UnityEngine;
+// External code: VContainer (hadashiA, MIT) - injects the score service and encounter timer.
 using VContainer;
 
+/// <summary>Boss health. Receives damage from player projectiles and awards the boss-clear score on death.</summary>
 public sealed class BossHealth : MonoBehaviour, IDamageable
 {
     [SerializeField] private BossData bossData;
@@ -18,6 +35,8 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     private IScoreService scoreService;
     private EncounterTimer encounterTimer;
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the score service and encounter timer.</summary>
     [Inject]
     public void Construct(IScoreService scoreService, EncounterTimer encounterTimer)
     {
@@ -25,6 +44,7 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
         this.encounterTimer = encounterTimer;
     }
 
+    /// <summary>Creates the health model from the boss data.</summary>
     private void Awake()
     {
         if (bossData == null)
@@ -34,12 +54,14 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
         health.OnDeath += HandleDeath;
     }
 
+    /// <summary>Unsubscribes from the death event.</summary>
     private void OnDestroy()
     {
         if (health != null)
             health.OnDeath -= HandleDeath;
     }
 
+    /// <summary>Applies damage unless invulnerable or already dead.</summary>
     public void TakeDamage(float amount)
     {
         if (IsInvulnerable || health == null || health.IsDead || amount <= 0f)
@@ -49,6 +71,7 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
         Damaged?.Invoke();
     }
 
+    /// <summary>Awards the boss-clear score and raises Died.</summary>
     private void HandleDeath()
     {
         Debug.Log($"{name} has died.");
@@ -56,6 +79,7 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
         Died?.Invoke();
     }
 
+    /// <summary>Debug helper (Inspector context menu): deals 25% of max health.</summary>
     [ContextMenu("Debug/Damage 25%")]
     private void DebugDamage()
         => TakeDamage(health == null ? 0f : health.Maximum * 0.25f);

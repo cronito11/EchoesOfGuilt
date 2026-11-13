@@ -1,9 +1,24 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           LevelCatalog.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-12
+ * Description:    ScriptableObject listing each level scene with its display name and boss.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-12  Chiayi Lin     Add Level2Scene
+ *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
+ */
 using System;
 using UnityEngine;
 
+/// <summary>Data asset listing the levels: scene name, display name and boss.</summary>
 [CreateAssetMenu(menuName = "Game/Level Catalog")]
 public sealed class LevelCatalog : ScriptableObject
 {
+    /// <summary>One level entry.</summary>
     [Serializable]
     public sealed class Entry
     {
@@ -15,6 +30,7 @@ public sealed class LevelCatalog : ScriptableObject
 
     [SerializeField] private Entry[] entries;
 
+    /// <summary>Gets the display name of a level.</summary>
     public string GetDisplayName(string sceneName)
     {
         var entry = FindEntry(sceneName);
@@ -25,12 +41,14 @@ public sealed class LevelCatalog : ScriptableObject
         return sceneName;
     }
 
+    /// <summary>Gets the boss death timing for a level.</summary>
     public DeathSequenceTiming GetBossDeathTiming(string sceneName)
     {
         var bossData = FindEntry(sceneName)?.bossData;
         return bossData != null ? bossData.deathTiming : DeathSequenceTiming.Default;
     }
 
+    /// <summary>Finds the entry for a scene.</summary>
     private Entry FindEntry(string sceneName)
     {
         if (entries == null)

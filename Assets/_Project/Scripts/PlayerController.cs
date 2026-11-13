@@ -1,8 +1,35 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PlayerController.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-11-12
+ * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-10-18  Luis Eduardo Orjuela Rojas  Add player controllers sanity, health, and time system
+ *   2026-11-01  Chiayi Lin                  Add attack
+ *   2026-11-01  Ernest Kukurudziak          base move
+ *   2026-11-01  Ernest Kukurudziak          jump
+ *   2026-11-05  Ernest Kukurudziak          change jumping, add dash
+ *   2026-11-07  Yu-Hsuan Chen               Add Level1 Volume Profile and some platforms. Also Continuous Collision mode on PlayerController
+ *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ *   2026-11-10  Yu-Hsuan Chen               Add Level1Boss telegraph and attack vfx
+ *   2026-11-11  Yu-Hsuan Chen               Add Boss model and animations
+ *   2026-11-11  Chiayi Lin                  Add EndMenu
+ *   2026-11-12  Siying Li                   Add HUD hp, sanity bars, message box
+ *   2026-11-12  Chiayi Lin                  Stop mini game while game over, and setting health recover and sanity reward
+ *   2026-11-12  Yu-Hsuan Chen               Add player animations
+ *   2026-11-12  Luis Eduardo Orjuela Rojas  Create Sanity Feedback
+ */
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+// External code: VContainer (hadashiA, MIT) - injects TimeManager and PanicController.
 using VContainer;
 
+/// <summary>Main player component: 2.5D movement, health, sanity, damage and crouch healing.</summary>
 public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysicsTick, ISanityModifiable, IHealable
 {
     public event Action Died;
@@ -22,6 +49,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     public float DashCooldownNormalized =>
         effectiveStats.DashCooldown <= 0f ? 0f : dashCooldownTimer / effectiveStats.DashCooldown;
     [SerializeField] private CharacterStatsConfig config;
+    // GUI: particle effect around the player that gets stronger as sanity drops (visual feedback for low sanity).
     [SerializeField] private ParticleSystem sanityParticleReference;
     [SerializeField] private float sanityParticleMaxEmissionRate = 100f;
 
@@ -53,13 +81,13 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
     private PanicController panicController;
 
+    // GUI: glitch shader feedback when sanity is lost from a hit or pickup.
     [Header("Sanity Loss Glitch")]
     [Tooltip("Plays when sanity is lost from a hit or pickup (not the passive drain). Auto-found on this object if empty.")]
     [SerializeField] private HitGlitchEffect sanityGlitch;
     [SerializeField, Min(0.01f)] private float sanityGlitchDuration = 0.4f;
     [SerializeField, Range(0f, 1f)] private float sanityGlitchStrength = 1f;
 
-    //Crouching
     [Header("Crouching")]
     [SerializeField, Min(0f)]
     private float stationarySpeedThreshold = 0.1f;
@@ -69,6 +97,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     public bool recoveryInterrupted;
 
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the services the player needs.</summary>
     [Inject]
     public void Construct(TimeManager timeManager, PanicController panicController)
     {
@@ -76,11 +106,13 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         this.panicController = panicController;
     }
 
+    /// <summary>Sets up the Rigidbody, the ground check, and the health and sanity models.</summary>
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
         if (sanityGlitch == null)
             sanityGlitch = GetComponent<HitGlitchEffect>();
+        // Lock rotation and Z so the player stays on the 2.5D plane; gravity is applied by this script.
         rb.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionZ;
         rb.useGravity = false;
         rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
@@ -94,9 +126,11 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         effectiveStats = baseStats;
 
         sanity = new Sanity(effectiveStats.MaxSanity);
+        // The player starts at half health and must crouch to heal.
         health = new Health(effectiveStats.MaxHealth, effectiveStats.MaxHealth * .5f);
     }
 
+    /// <summary>Enables the input actions.</summary>
     private void OnEnable()
     {
         if (inputActions.MoveAction != null) inputActions.MoveAction.action.Enable();
@@ -105,6 +139,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         if (inputActions.CrouchAction != null) inputActions.CrouchAction.action.Enable();
     }
 
+    /// <summary>Disables input (e.g. after death) and stops crouching.</summary>
     private void OnDisable()
     {//prevent movement after death
         if (inputActions.MoveAction != null) inputActions.MoveAction.action.Disable();
@@ -116,6 +151,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         isStationary = false;
     }
 
+    /// <summary>Registers ticks, subscribes to events and starts the panic system.</summary>
     private void Start()
     {
         timeManager.RegisterFrame(this);
@@ -129,6 +165,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
     }
 
+    /// <summary>Unregisters ticks and events.</summary>
     private void OnDestroy()
     {
         if (timeManager != null)
@@ -141,6 +178,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         panicController.OnPanicResolved -= HandlePanicResolved;
     }
 
+    /// <summary>Stops all movement and raises Died.</summary>
     private void HandleDeath()
     {
         moveInputX = 0f;
@@ -155,6 +193,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     }
 
     #region Sanity
+    /// <summary>Updates the panic chance and the low-sanity particles.</summary>
     private void HandleSanityChanged(float current)
     {
         panicController.SetSanity(current, sanity.Maximum);
@@ -173,6 +212,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
     public bool IsInvulnerable => false;
 
+    /// <summary>Takes damage unless dead or still in the hit invulnerability window.</summary>
     public void TakeDamage(float amount)
     {
         if (health.IsDead || invulnerabilityTime > 0f || amount <= 0f)
@@ -187,6 +227,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
             Damaged?.Invoke();
     }
 
+    /// <summary>Restores health.</summary>
     public void Heal(float amount)
     {
         if (amount <= 0)
@@ -196,6 +237,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
 
 
+    /// <summary>Reads input, applies passive sanity drain, counts down invulnerability and updates healing.</summary>
     public void Tick(float deltaTime)
     {
         if (!isActiveAndEnabled || health.IsDead)
@@ -216,6 +258,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         UpdateRecovery(deltaTime);
     }
 
+    /// <summary>Reads move, crouch, dash and jump input; crouching blocks moving and jumping.</summary>
     private void ReadInput()
     {
         moveInputX = inputActions.MoveAction != null
@@ -250,6 +293,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         }
     }
 
+    /// <summary>Physics step: ground check, timers, dash, then horizontal and vertical movement.</summary>
     public void FixedTick(float fixedDeltaTime)
     {
         if (!isActiveAndEnabled || health.IsDead)
@@ -278,6 +322,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     }
 
 
+    /// <summary>Starts a dash if requested and the cooldown is ready.</summary>
     private void TryStartDash()
     {
         bool wanted = dashRequested;
@@ -293,6 +338,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         dashCooldownTimer = effectiveStats.DashCooldown;
     }
 
+    /// <summary>Moves at dash speed with no gravity until the dash ends.</summary>
     private Vector3 HandleDash(Vector3 velocity, float dt)
     {
         dashTimer -= dt;
@@ -305,6 +351,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         return velocity;
     }
 
+    /// <summary>Accelerates towards the input speed (different rates on ground and in the air).</summary>
     private float HandleHorizontal(float vx, float dt)
     {
         float target = moveInputX * effectiveStats.MoveSpeed;
@@ -317,6 +364,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         return Mathf.MoveTowards(vx, target, rate * dt);
     }
 
+    /// <summary>Applies a buffered jump and gravity (stronger when falling, capped at max fall speed).</summary>
     private float HandleVertical(float vy, float dt)
     {
         if (jumpBufferTimer > 0f && isGrounded)
@@ -331,12 +379,14 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     }
 
 
+    /// <summary>Checks for ground with a small sphere at the feet.</summary>
     private void CheckGround()
     {
         if (groundCheck == null) return;
         isGrounded = Physics.CheckSphere(groundCheck.position, GroundCheckRadius, groundMask, QueryTriggerInteraction.Ignore);
     }
 
+    /// <summary>Drains sanity and plays the glitch effect.</summary>
     public void DrainSanity(float amount)
     {
         if (amount <= 0)
@@ -345,17 +395,20 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         if (sanityGlitch != null)
             sanityGlitch.Play(sanityGlitchDuration, sanityGlitchStrength);
     }
+    /// <summary>Restores sanity.</summary>
     public void RecoverSanity(float amount)
     {
         if (amount <= 0)
             return;
         sanity.Add(amount);
     }
+    /// <summary>Stops crouch healing until the player crouches again.</summary>
     public void InterruptRecovery()
     {
         recoveryInterrupted = true;
     }
 
+    /// <summary>Sets crouching; releasing crouch clears the interruption.</summary>
     public void SetCrouching(bool crouching)
     {
         isCrouching = crouching;
@@ -364,10 +417,12 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
             recoveryInterrupted = false;
     }
 
+    /// <summary>Sets the stationary flag.</summary>
     public void SetStationary(bool stationary)
     {
         isStationary = stationary;
     }
+    /// <summary>Heals over time while crouching, grounded, still and not interrupted.</summary>
     private void UpdateRecovery(float deltaTime)
     {
         isStationary =
@@ -387,6 +442,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         Heal(effectiveStats.HealthRecoveryPerSecond * deltaTime);
     }
 
+    /// <summary>Gives the sanity reward after a successful panic challenge.</summary>
     private void HandlePanicResolved(PanicResult result)
     {
         if (result == PanicResult.Success)

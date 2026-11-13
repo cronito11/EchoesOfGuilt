@@ -1,5 +1,19 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PlayerAnimator.cs
+ * Author:         Yu-Hsuan Chen
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-12
+ * Description:    Drives the player's Animator from PlayerController state (move, jump, dash, shoot, hit, death, panic).
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-12  Yu-Hsuan Chen  Add player animations
+ *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
+ */
 using UnityEngine;
 
+/// <summary>Drives the player Animator, turns the model to face its direction, and reports death end.</summary>
 [RequireComponent(typeof(PlayerController))]
 public sealed class PlayerAnimator : MonoBehaviour
 {
@@ -39,6 +53,7 @@ public sealed class PlayerAnimator : MonoBehaviour
     private float yawVelocity;
     private bool deathReported;
 
+    /// <summary>Finds the player, shooter, Animator and model.</summary>
     private void Awake()
     {
         player = GetComponent<PlayerController>();
@@ -48,6 +63,7 @@ public sealed class PlayerAnimator : MonoBehaviour
         currentYaw = facingYaw;
     }
 
+    /// <summary>Subscribes to damage, death, shooting and panic events.</summary>
     private void Start()
     {
         player.Damaged += OnDamaged;
@@ -61,6 +77,7 @@ public sealed class PlayerAnimator : MonoBehaviour
         }
     }
 
+    /// <summary>Unsubscribes from events.</summary>
     private void OnDestroy()
     {
         if (player != null)
@@ -76,6 +93,7 @@ public sealed class PlayerAnimator : MonoBehaviour
         }
     }
 
+    /// <summary>Updates Animator parameters, the shooting layer weight and the facing direction.</summary>
     private void Update()
     {
         if (animator == null) return;
@@ -85,6 +103,7 @@ public sealed class PlayerAnimator : MonoBehaviour
             return;
         }
 
+        // Damping (0.05 s) smooths the speed value so run/idle blending does not jitter.
         animator.SetFloat(SpeedId, player.MoveSpeedNormalized, 0.05f, Time.deltaTime);
         animator.SetBool(GroundedId, player.IsGrounded);
         animator.SetFloat(VerticalSpeedId, player.VerticalVelocity);
@@ -102,6 +121,7 @@ public sealed class PlayerAnimator : MonoBehaviour
         UpdateFacing();
     }
 
+    /// <summary>Raises DeathAnimationFinished once the Death state reaches its end.</summary>
     private void CheckDeathAnimationFinished()
     {
         if (deathReported || animator.IsInTransition(0)) return;
@@ -111,6 +131,7 @@ public sealed class PlayerAnimator : MonoBehaviour
         DeathAnimationFinished?.Invoke();
     }
 
+    /// <summary>Smoothly turns the model towards the facing direction.</summary>
     private void UpdateFacing()
     {
         if (model == null) return;
@@ -122,11 +143,13 @@ public sealed class PlayerAnimator : MonoBehaviour
         model.localRotation = Quaternion.Euler(euler.x, currentYaw, euler.z);
     }
 
+    /// <summary>Plays the hit reaction.</summary>
     private void OnDamaged()
     {
         if (animator != null) animator.SetTrigger(HitId);
     }
 
+    /// <summary>Clears other animations and plays death.</summary>
     private void OnDied()
     {
         if (animator == null) return;
@@ -137,7 +160,10 @@ public sealed class PlayerAnimator : MonoBehaviour
         animator.SetBool(DeadId, true);
     }
 
+    /// <summary>Remembers when the player last fired (keeps the shooting pose briefly).</summary>
     private void OnFired() => lastShotTime = Time.time;
+    /// <summary>Turns on the panic animation.</summary>
     private void OnPanicStarted() { if (animator != null) animator.SetBool(PanicId, true); }
+    /// <summary>Turns off the panic animation.</summary>
     private void OnPanicEnded() { if (animator != null) animator.SetBool(PanicId, false); }
 }

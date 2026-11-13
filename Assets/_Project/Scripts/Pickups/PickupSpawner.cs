@@ -1,7 +1,24 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PickupSpawner.cs
+ * Author:         Yu-Hsuan Chen
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-12
+ * Description:    Spawns pickups on a timer inside an area and as boss-phase rewards.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-10-31  Yu-Hsuan Chen  Add random drop table and pickups
+ *   2026-11-06  Yu-Hsuan Chen  Add Level1Scene and use ObjectPool for pickup
+ *   2026-11-12  Yu-Hsuan Chen  Add player animations
+ *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
+ */
 using System.Collections.Generic;
 using UnityEngine;
+// External code: VContainer (hadashiA, MIT) - injects the pool, TimeManager and encounter events.
 using VContainer;
 
+/// <summary>Spawns timed pickups in an area and boss-phase rewards until the encounter ends.</summary>
 public class PickupSpawner : MonoBehaviour, IFrameTick
 {
     [SerializeField] private float planeZ;
@@ -25,6 +42,8 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     private float timer;
     private bool stopped;
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the services this spawner needs.</summary>
     [Inject]
     public void Construct(IObjectPoolService pool, TimeManager timeManager, IEncounterEvents encounterEvents)
     {
@@ -33,6 +52,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
         this.encounterEvents = encounterEvents;
     }
 
+    /// <summary>Registers for ticks and stops spawning when the encounter ends.</summary>
     private void Start()
     {
         timeManager.RegisterFrame(this);
@@ -40,6 +60,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
         encounterEvents.BossDefeated += StopSpawning;
     }
 
+    /// <summary>Unregisters the tick and event handlers.</summary>
     private void OnDestroy()
     {
         if (timeManager != null)
@@ -51,8 +72,10 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
         }
     }
 
+    /// <summary>Stops all future spawns (used when the encounter ends).</summary>
     public void StopSpawning() => stopped = true;
 
+    /// <summary>Spawns a pickup on the gameplay plane.</summary>
     public PickupBase Spawn(PickupBase prefab, Vector3 position)
     {
         position.z = planeZ;
@@ -60,12 +83,14 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
         return pool.Spawn(prefab, position, prefab.transform.rotation);
     }
 
+    /// <summary>Rolls a drop table and spawns the result.</summary>
     public PickupBase SpawnFromTable(DropTable table, Vector3 position)
     {
         var prefab = table?.Roll();
         return prefab != null ? Spawn(prefab, position) : null;
     }
 
+    /// <summary>Spawns a timed drop every interval while below the active limit.</summary>
     public void Tick(float deltaTime)
     {
         if (stopped || interval <= 0f)
@@ -86,6 +111,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     }
 
     // TODO: subscribe to boss phase event once Boss exists
+    /// <summary>Spawns the reward for a boss phase.</summary>
     public void OnBossPhaseChanged(int phase)
     {
         if (stopped || phaseRewards == null || phase < 0 || phase >= phaseRewards.Length)
@@ -95,6 +121,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
         SpawnFromTable(phaseRewards[phase], areaCenter);
     }
 
+    /// <summary>Picks a random point inside the spawn area.</summary>
     private Vector3 RandomPointInArea()
     {
         var half = areaSize * 0.5f;
@@ -104,6 +131,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
             Random.Range(-half.z, half.z));
     }
 
+    /// <summary>Draws the spawn area in the Scene view when selected.</summary>
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

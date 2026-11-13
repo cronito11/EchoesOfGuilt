@@ -1,6 +1,21 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           FallingFistsAttackData.cs
+ * Author:         Yu-Hsuan Chen
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-10
+ * Description:    Boss attack: fists fall down a random arena column after a warning.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-07  Yu-Hsuan Chen  Try to add level1boss in Level1Scene and fix boss so bug
+ *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
+ *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ */
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Attack data for "Falling Fists": a fist falls down one random column of the arena.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Falling Fists")]
 public sealed class FallingFistsAttackData : BossAttackData
 {
@@ -12,10 +27,13 @@ public sealed class FallingFistsAttackData : BossAttackData
     [Min(0f)] public float impactVfxDuration = 0.8f;
     [Tooltip("After emission stops, longest time the impact may keep fading before it is cleared.")]
     [Min(0f)] public float impactVfxFadeTime = 0.5f;
+    /// <summary>Creates the runtime for this attack.</summary>
     public override BossAttackRun CreateRun(IBossContext context) => new Run(context, this);
 
+    /// <summary>Runtime of the Falling Fists attack.</summary>
     private sealed class Run : BossAttackRun
     {
+        /// <summary>A fist that is falling, with the time it will hit the ground.</summary>
         private struct PendingImpact
         {
             public ProjectileBase Hazard;
@@ -27,8 +45,10 @@ public sealed class FallingFistsAttackData : BossAttackData
         private readonly List<int> columns = new();
         private readonly List<PendingImpact> pending = new();
         private float elapsed;
+        /// <summary>Creates the run.</summary>
         public Run(IBossContext context, FallingFistsAttackData data) : base(context) => this.data = data;
 
+        /// <summary>Picks a random column and shows its warning.</summary>
         public override void BeginTelegraph()
         {
             columns.Clear();
@@ -40,6 +60,7 @@ public sealed class FallingFistsAttackData : BossAttackData
             }
         }
 
+        /// <summary>Spawns a fist at the top of each column, pointing down, and works out when it will land.</summary>
         public override void BeginAttack()
         {
             pending.Clear();
@@ -52,6 +73,7 @@ public sealed class FallingFistsAttackData : BossAttackData
             {
                 ColumnRect(column, out var center, out _);
                 var position = new Vector3(center.x, top, Context.ArenaCenter.z);
+                // Projectiles move along +X, so rotate +X to point down.
                 var hazard = Context.FireHazard(data.fist, position, Quaternion.FromToRotation(Vector3.right, Vector3.down));
                 if (data.fist.speed > 0f)
                     pending.Add(new PendingImpact
@@ -63,6 +85,7 @@ public sealed class FallingFistsAttackData : BossAttackData
             }
         }
 
+        /// <summary>Spawns impact VFX and removes each fist when it reaches the ground.</summary>
         public override void TickAttack(float deltaTime)
         {
             elapsed += deltaTime;
@@ -77,6 +100,7 @@ public sealed class FallingFistsAttackData : BossAttackData
             }
         }
 
+        /// <summary>Draws the selected columns in the Scene view.</summary>
         public override void DrawGizmos()
         {
             Gizmos.color = Color.yellow;
@@ -87,6 +111,7 @@ public sealed class FallingFistsAttackData : BossAttackData
             }
         }
 
+        /// <summary>Gets the centre and size of a column.</summary>
         private void ColumnRect(int column, out Vector3 center, out Vector3 size)
         {
             var count = Mathf.Max(1, data.columnCount);

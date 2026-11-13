@@ -1,10 +1,24 @@
-﻿using System.Collections.Generic;
+﻿/*
+ * Program:        Echoes of Guilt
+ * File:           SequencePanicChallenge.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-11-07
+ * Description:    Panic mini-game: press the symbol buttons in the order shown.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ */
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Sequence mini-game: press the symbol buttons in the order shown.</summary>
 public sealed class SequencePanicChallenge : PanicChallenge
 {
+    // GUI layout: the sequence row (top) shows what to press; the button row (bottom) has one button per symbol.
     [Header("Symbols")]
     [SerializeField] private List<Sprite> symbolOptions = new();
 
@@ -33,6 +47,7 @@ public sealed class SequencePanicChallenge : PanicChallenge
 
     private int completedSteps;
 
+    /// <summary>Validates setup, builds the buttons and a new random sequence.</summary>
     protected override void OnBegin()
     {
         if (!ValidateSetup())
@@ -52,6 +67,7 @@ public sealed class SequencePanicChallenge : PanicChallenge
             instructionText.text = "Select the symbols in order";
     }
 
+    /// <summary>Checks prefabs, roots and sprites.</summary>
     private bool ValidateSetup()
     {
         if (buttonPrefab == null ||
@@ -86,6 +102,7 @@ public sealed class SequencePanicChallenge : PanicChallenge
         return true;
     }
 
+    /// <summary>Creates (or reuses) one button per symbol and hooks their callbacks.</summary>
     private void CreateButtons()
     {
         // Reuse existing buttons when the challenge is pooled.
@@ -118,6 +135,7 @@ public sealed class SequencePanicChallenge : PanicChallenge
         }
     }
 
+    /// <summary>Creates (or reuses) the sequence images and picks random symbols.</summary>
     private void GenerateSequence()
     {
         while (sequenceImages.Count < sequenceLength)
@@ -146,6 +164,7 @@ public sealed class SequencePanicChallenge : PanicChallenge
         }
     }
 
+    /// <summary>Handles a button press: wrong symbol fails, the last correct symbol succeeds.</summary>
     public void SubmitStep(int symbolIndex)
     {
         if (!CanAcceptInput)
@@ -164,6 +183,7 @@ public sealed class SequencePanicChallenge : PanicChallenge
             Complete(true);
     }
 
+    /// <summary>Updates symbol colours and progress text.</summary>
     private void RefreshDisplay()
     {
         for (int i = 0; i < sequence.Count; i++)
@@ -181,12 +201,14 @@ public sealed class SequencePanicChallenge : PanicChallenge
             progressText.text = $"{completedSteps} / {sequence.Count}";
     }
 
+    /// <summary>Disables all buttons.</summary>
     protected override void OnStopped()
     {
         foreach (var button in buttons)
             button.Clear();
     }
 
+    /// <summary>Clears the sequence and hides the images for reuse.</summary>
     protected override void OnReset()
     {
         sequence.Clear();
