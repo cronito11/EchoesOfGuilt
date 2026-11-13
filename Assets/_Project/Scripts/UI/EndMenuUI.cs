@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,12 +21,18 @@ public class EndMenuUI : MonoBehaviour
     [SerializeField] private TMP_Text ResultText;
     [SerializeField] private PlayerController player;
     [SerializeField] private BossHealth boss;
+    [Header("Player Death")]
+    [Tooltip("Extra pause after the death animation finishes before the menu appears.")]
+    [SerializeField, Min(0f)] private float deathMenuDelay = 0.5f;
+    [Tooltip("Safety limit: open the menu after this many seconds even if the death animation never reports finishing.")]
+    [SerializeField, Min(0f)] private float maxDeathWait = 8f;
 
     private IScoreReader scoring;
     private EncounterTimer encounterTimer;
     private TimeManager timeManager;
     private PanicController panicController;
     private bool isOpen;
+    private bool playerDying;
     private IGameSceneManager sceneManager;
 
     [Inject]
@@ -96,11 +103,47 @@ public class EndMenuUI : MonoBehaviour
 
     private void HandlePlayerDeath()
     {
+        if (playerDying || isOpen)
+            return;
+        playerDying = true;
+        // Freeze the score timer and stop panic popups right away; the menu waits for the death animation.
+        encounterTimer.Stop();
+        panicController.StopPanicSystem();
+
+        var playerAnimator = player.GetComponent<PlayerAnimator>();
+        if (playerAnimator == null || !playerAnimator.HasAnimator)
+        {
+            Open(false);
+            return;
+        }
+        StartCoroutine(OpenAfterDeathAnimation(playerAnimator));
+    }
+
+    private IEnumerator OpenAfterDeathAnimation(PlayerAnimator playerAnimator)
+    {
+        var finished = false;
+        void OnFinished() => finished = true;
+        playerAnimator.DeathAnimationFinished += OnFinished;
+
+        // Scaled time, so it stays in step with the Animator under TimeManager's time scale.
+        var waited = 0f;
+        while (!finished && waited < maxDeathWait)
+        {
+            waited += Time.deltaTime;
+            yield return null;
+        }
+        playerAnimator.DeathAnimationFinished -= OnFinished;
+
+        if (deathMenuDelay > 0f)
+            yield return new WaitForSeconds(deathMenuDelay);
         Open(false);
     }
 
     private void HandleBossDeath()
     {
+        // A player who already died stays lost, even if the boss dies during the death animation.
+        if (playerDying)
+            return;
         Open(true);
     }
 

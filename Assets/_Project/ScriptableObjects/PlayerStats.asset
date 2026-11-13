@@ -24,7 +24,7 @@ MonoBehaviour:
     GroundDeceleration: 100
     AirAcceleration: 50
     AirDeceleration: 50
-    JumpForce: 15
+    JumpForce: 16
     JumpBufferTime: 0.2
     Gravity: 100
     FallGravityMultiplier: 1.8

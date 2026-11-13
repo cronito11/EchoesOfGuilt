@@ -17,6 +17,9 @@ public sealed class PlayerShooter : MonoBehaviour
     private float pressTime;
     private bool isPressed;
 
+    public bool IsCharging => isPressed;
+    public event System.Action Fired;
+
     public float ChargeProgress
     {
         get
@@ -91,6 +94,7 @@ public sealed class PlayerShooter : MonoBehaviour
             playerController?.InterruptRecovery();
             pool.FireProjectile(attack, firePoint.position, firePoint.rotation, faction);
             nextFireTime[attack] = Time.time + Mathf.Max(0f, attack.cooldown);
+            Fired?.Invoke();
         }
     }
 }
