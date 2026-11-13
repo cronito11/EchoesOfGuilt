@@ -20,26 +20,38 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
 
     private IObjectPoolService pool;
     private TimeManager timeManager;
+    private IEncounterEvents encounterEvents;
 
     private float timer;
+    private bool stopped;
 
     [Inject]
-    public void Construct(IObjectPoolService pool, TimeManager timeManager)
+    public void Construct(IObjectPoolService pool, TimeManager timeManager, IEncounterEvents encounterEvents)
     {
         this.pool = pool;
         this.timeManager = timeManager;
+        this.encounterEvents = encounterEvents;
     }
 
     private void Start()
     {
         timeManager.RegisterFrame(this);
+        encounterEvents.PlayerDefeated += StopSpawning;
+        encounterEvents.BossDefeated += StopSpawning;
     }
 
     private void OnDestroy()
     {
         if (timeManager != null)
             timeManager.UnregisterFrame(this);
+        if (encounterEvents != null)
+        {
+            encounterEvents.PlayerDefeated -= StopSpawning;
+            encounterEvents.BossDefeated -= StopSpawning;
+        }
     }
+
+    public void StopSpawning() => stopped = true;
 
     public PickupBase Spawn(PickupBase prefab, Vector3 position)
     {
@@ -56,7 +68,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
 
     public void Tick(float deltaTime)
     {
-        if (interval <= 0f)
+        if (stopped || interval <= 0f)
             return;
 
         timer += deltaTime;
@@ -76,7 +88,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     // TODO: subscribe to boss phase event once Boss exists
     public void OnBossPhaseChanged(int phase)
     {
-        if (phaseRewards == null || phase < 0 || phase >= phaseRewards.Length)
+        if (stopped || phaseRewards == null || phase < 0 || phase >= phaseRewards.Length)
             return;
 
         // TODO: drop at boss position instead of arena center

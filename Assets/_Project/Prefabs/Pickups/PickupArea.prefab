@@ -44,6 +44,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f8b93bc88cfcd044aa07517a9f0fd55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupSpawner
+  planeZ: 0
+  player: {fileID: 0}
   timedTable:
     entries:
     - Prefab: {fileID: 132427759033153116, guid: fc908c416c7ae1347a9ad461614eda6b, type: 3}
@@ -55,6 +57,6 @@ MonoBehaviour:
     dropChance: 1
   interval: 10
   maxTimedActive: 3
-  areaCenter: {x: 0, y: 5, z: 0}
-  areaSize: {x: 50, y: 10, z: 10}
+  areaCenter: {x: -1, y: 1.5, z: 0}
+  areaSize: {x: 6, y: 3, z: 2}
   phaseRewards: []

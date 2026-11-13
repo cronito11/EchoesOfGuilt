@@ -103,6 +103,21 @@ public sealed class BossPhaseTransitionState : BossTimedState
     }
 }
 
+// The player died: clear the arena and stop attacking. Invulnerable so late shots can't flip the result.
+public sealed class BossStandDownState : BossState
+{
+    public BossStandDownState(IBossContext context) : base(context) { }
+    public override void Enter()
+    {
+        Context.ClearHazards();
+        Context.ClearTelegraphs();
+        Context.CurrentAttack = null;
+        Context.Health.IsInvulnerable = true;
+        Context.SetShieldVisible(false);
+    }
+    public override void Tick(float deltaTime) { }
+}
+
 public sealed class BossDefeatedState : BossState
 {
     public BossDefeatedState(IBossContext context) : base(context) { }

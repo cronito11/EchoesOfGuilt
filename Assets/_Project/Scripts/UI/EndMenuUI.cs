@@ -18,20 +18,27 @@ public class EndMenuUI : MonoBehaviour
     [SerializeField] private TMP_Text totalScoreText;
     [SerializeField] private TMP_Text encounterTimeText;
     [SerializeField] private TMP_Text ResultText;
-    [SerializeField] private PlayerController player;
-    [SerializeField] private BossHealth boss;
+    [SerializeField] private TMP_Text levelNameText;
 
     private IScoreReader scoring;
-    private EncounterTimer encounterTimer;
+    private IEncounterEvents encounterEvents;
+    private TimeManager timeManager;
+    private LevelCatalog levelCatalog;
     private bool isOpen;
     private IGameSceneManager sceneManager;
 
     [Inject]
-    public void Construct(IScoreReader scoring, EncounterTimer encounterTimer, IGameSceneManager sceneManager)
+    public void Construct(IScoreReader scoring,
+        IEncounterEvents encounterEvents,
+        IGameSceneManager sceneManager,
+        TimeManager timeManager,
+        LevelCatalog levelCatalog)
     {
         this.scoring = scoring;
-        this.encounterTimer = encounterTimer;
+        this.encounterEvents = encounterEvents;
         this.sceneManager = sceneManager;
+        this.timeManager = timeManager;
+        this.levelCatalog = levelCatalog;
     }
 
     private void Awake()
@@ -49,7 +56,7 @@ public class EndMenuUI : MonoBehaviour
         if (menuButton == null)
             Debug.LogError($"{nameof(EndMenuUI)} requires a menu button.", this);
         else
-            menuButton.onClick.AddListener(ToMenu);
+            menuButton.onClick.AddListener(ReturnToMainMenu);
     }
 
     private void Update()
@@ -70,49 +77,32 @@ public class EndMenuUI : MonoBehaviour
             : Color.white;
     }
 
-    private void OnEnable()
-    {
-        if (player != null)
-            player.Died += HandlePlayerDeath;
-        if (boss != null)
-            boss.Died += HandleBossDeath;
-    }
-
-    private void OnDisable()
-    {
-        if (player != null)
-            player.Died -= HandlePlayerDeath;
-        if (boss != null)
-            boss.Died -= HandleBossDeath;
-    }
-
-    private void HandlePlayerDeath()
-    {
-        Open(false);
-    }
-
-    private void HandleBossDeath()
-    {
-        Open(true);
-    }
-
     private void Start()
     {
         if (scoring == null)
             Debug.LogError($"{nameof(EndMenuUI)} could not receive {nameof(IScoreReader)}.", this);
+
+        if (levelNameText != null && levelCatalog != null)
+            levelNameText.text = levelCatalog.GetDisplayName(SceneManager.GetActiveScene().name);
+
+        encounterEvents.Ended += Open;
     }
 
-    private void Open(bool isWin)
+    private void OnDestroy()
+    {
+        if (encounterEvents != null)
+            encounterEvents.Ended -= Open;
+    }
+
+    private void Open(EncounterOutcome outcome)
     {
         if (isOpen)
             return;
 
         isOpen = true;
-        encounterTimer.Stop();
-        UpdateScore(isWin);
+        UpdateScore(outcome == EncounterOutcome.Win);
         endMenuPanel.SetActive(true);
         EventSystem.current?.SetSelectedGameObject(retryButton.gameObject);
-        Time.timeScale = 0f;
     }
 
     private void UpdateScore(bool isWin)
@@ -129,25 +119,21 @@ public class EndMenuUI : MonoBehaviour
 
     public void Retry()
     {
-        Time.timeScale = 1f;
-        if (!sceneManager.LoadScene("Level1Scene"))
+        timeManager.SetPaused(false);
+        if (!sceneManager.LoadScene(SceneManager.GetActiveScene().name))
         {
-            Debug.LogError($"{nameof(EndMenuUI)}: return to Level1Scene was rejected.", this);
+            Debug.LogError(
+                $"{nameof(EndMenuUI)}: retry scene '{SceneManager.GetActiveScene().name}' was rejected.",
+                this);
         }
     }
 
     public void ReturnToMainMenu()
     {
-        Time.timeScale = 1f;
+        timeManager.SetPaused(false);
         if (!sceneManager.LoadScene("MainMenu"))
         {
             Debug.LogError($"{nameof(EndMenuUI)}: return to MainMenu was rejected.", this);
         }
-    }
-
-    public void ToMenu()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenuScene");
     }
 }

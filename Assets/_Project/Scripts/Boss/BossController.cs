@@ -27,6 +27,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     private IBossState pendingState;
     private int phaseIndex;
     private bool defeated;
+    private bool standingDown;
+    private IEncounterEvents encounterEvents;
 
     public BossData Data => data;
     public BossHealth Health => health;
@@ -43,11 +45,13 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     public event Action<int> PhaseChanged;
 
     [Inject]
-    public void Construct(TimeManager timeManager, IObjectPoolService pool, PickupSpawner pickupSpawner)
+    public void Construct(TimeManager timeManager, IObjectPoolService pool, PickupSpawner pickupSpawner,
+        IEncounterEvents encounterEvents)
     {
         this.timeManager = timeManager;
         this.pool = pool;
         this.pickupSpawner = pickupSpawner;
+        this.encounterEvents = encounterEvents;
     }
 
     private void Start()
@@ -59,6 +63,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         SetShieldVisible(false);
         health.Damaged += OnDamaged;
         health.Died += OnDied;
+        encounterEvents.PlayerDefeated += OnPlayerDied;
         timeManager.RegisterFrame(this);
         // State changes apply on the next Tick, so protect the boss now rather than a frame later.
         health.IsInvulnerable = true;
@@ -73,6 +78,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             health.Damaged -= OnDamaged;
             health.Died -= OnDied;
         }
+        if (encounterEvents != null)
+            encounterEvents.PlayerDefeated -= OnPlayerDied;
     }
 
     public void Tick(float deltaTime)
@@ -93,12 +100,13 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
 
     public void ChangeState(IBossState next)
     {
-        if (!defeated && next != null)
+        if (!defeated && !standingDown && next != null)
             pendingState = next;
     }
 
     private void OnDamaged()
     {
+        if (standingDown) return;
         var next = phaseIndex;
         for (var i = phaseIndex + 1; i < data.phases.Length; i++)
             if (health.NormalizedHealth <= data.phases[i].enterAtHealthRatio)
@@ -112,6 +120,14 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         // projectiles landing this frame would otherwise carry damage past the threshold (or skip a phase).
         health.IsInvulnerable = data.invulnerableDuringTransition;
         ChangeState(new BossPhaseTransitionState(this));
+    }
+
+    private void OnPlayerDied()
+    {
+        // Stop attacking while the player's death animation plays.
+        if (defeated || standingDown) return;
+        standingDown = true;
+        pendingState = new BossStandDownState(this);
     }
 
     private void OnDied()

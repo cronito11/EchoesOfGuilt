@@ -3086,7 +3086,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_TargetDisplay: 0
 --- !u!114 &1155524489778125668
 MonoBehaviour:
@@ -3151,6 +3151,7 @@ MonoBehaviour:
   totalScoreText: {fileID: 8315131757477026565}
   encounterTimeText: {fileID: 2046688347172188652}
   ResultText: {fileID: 2953937227762196735}
+  levelNameText: {fileID: 1184933157979823665}
   player: {fileID: 0}
   boss: {fileID: 0}
 --- !u!1 &7355487783490490832
@@ -3337,19 +3338,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1208848188183122734}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1235206263191538358}
-        m_TargetAssemblyTypeName: EndMenuUI, Assembly-CSharp
-        m_MethodName: ReturnToMainMenu
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &7702481402113069301
 GameObject:
   m_ObjectHideFlags: 0
