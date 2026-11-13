@@ -1,6 +1,22 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           Stats.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-11-07
+ * Description:    Serializable struct with all tunable player stats.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-10-18  Luis Eduardo Orjuela Rojas  Add player controllers sanity, health, and time system
+ *   2026-11-01  Ernest Kukurudziak          jump
+ *   2026-11-05  Ernest Kukurudziak          change jumping, add dash
+ *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ */
 using System;
 using UnityEngine;
 
+/// <summary>All tunable player values: health, sanity, movement, jump, dash and rewards.</summary>
 [Serializable]
 public struct Stats
 {
@@ -19,7 +35,7 @@ public struct Stats
     public float GroundDeceleration;
     public float AirAcceleration;
     public float AirDeceleration;
- 
+
     //jumping
     public float JumpForce;
     public float JumpBufferTime;//press jump slightly before landing and it will still work

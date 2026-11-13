@@ -1,15 +1,35 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           BossController.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-12
+ * Description:    Main boss MonoBehaviour: runs the state machine, phases, hazards, telegraphs and shield.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-07  Chiayi Lin     Add boss state machine
+ *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
+ *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
+ *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
+ *   2026-11-12  Siying Li      Add HUD hp, sanity bars, message box
+ *   2026-11-12  Yu-Hsuan Chen  Add player animations
+ *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
+ */
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+// External code: VContainer (hadashiA, MIT) - injects TimeManager, the pool, PickupSpawner and encounter events.
 using VContainer;
 
+/// <summary>Main boss component: runs the state machine, phases, hazards and telegraphs.</summary>
 public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
 {
     [SerializeField] private BossData data;
     [SerializeField] private BossHealth health;
     [Tooltip("Optional. Drives the boss model's Animator from the state machine.")]
     [SerializeField] private BossAnimator anim;
-    // [SerializeField] private Transform firePoint;
     [SerializeField] private Transform player;
     [SerializeField] private Vector3 arenaCenter;
     [SerializeField] private Vector3 arenaSize = new(10f, 5f, 0f);
@@ -24,6 +44,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     private IObjectPoolService pool;
     private PickupSpawner pickupSpawner;
     private IBossState state;
+    // Next state; applied at the start of the next Tick so states never change mid-update.
     private IBossState pendingState;
     private int phaseIndex;
     private bool defeated;
@@ -34,7 +55,6 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     public BossHealth Health => health;
     public BossAnimator Anim => anim;
     public Transform Player => player;
-    // public Transform FirePoint => firePoint;
     public Vector3 ArenaCenter => arenaCenter;
     public Vector3 ArenaSize => arenaSize;
     public IObjectPoolService Pool => pool;
@@ -44,6 +64,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     public int PhaseIndex => phaseIndex;
     public event Action<int> PhaseChanged;
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the services the boss needs.</summary>
     [Inject]
     public void Construct(TimeManager timeManager, IObjectPoolService pool, PickupSpawner pickupSpawner,
         IEncounterEvents encounterEvents)
@@ -54,6 +76,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         this.encounterEvents = encounterEvents;
     }
 
+    /// <summary>Validates setup, subscribes to events and starts the introduction state.</summary>
     private void Start()
     {
         if (data == null || health == null || data.phases == null || data.phases.Length == 0)
@@ -70,6 +93,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         ChangeState(new BossIntroductionState(this));
     }
 
+    /// <summary>Unsubscribes from events and the tick manager.</summary>
     private void OnDestroy()
     {
         if (timeManager != null) timeManager.UnregisterFrame(this);
@@ -82,6 +106,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             encounterEvents.PlayerDefeated -= OnPlayerDied;
     }
 
+    /// <summary>Applies any pending state change, ticks the current state and the telegraphs.</summary>
     public void Tick(float deltaTime)
     {
         if (pendingState != null)
@@ -98,12 +123,14 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         currentStatusDebug = state?.GetType().Name;
     }
 
+    /// <summary>Queues a state change for the next tick; ignored once defeated or standing down.</summary>
     public void ChangeState(IBossState next)
     {
         if (!defeated && !standingDown && next != null)
             pendingState = next;
     }
 
+    /// <summary>Plays the hit reaction and enters a new phase when health passes its threshold.</summary>
     private void OnDamaged()
     {
         if (standingDown) return;
@@ -122,6 +149,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         ChangeState(new BossPhaseTransitionState(this));
     }
 
+    /// <summary>Makes the boss stand down when the player dies.</summary>
     private void OnPlayerDied()
     {
         // Stop attacking while the player's death animation plays.
@@ -130,6 +158,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         pendingState = new BossStandDownState(this);
     }
 
+    /// <summary>Starts the defeated state when the boss dies.</summary>
     private void OnDied()
     {
         defeated = true;
@@ -137,6 +166,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         pendingState = new BossDefeatedState(this);
     }
 
+    /// <summary>Fires a hazard projectile and keeps track of it.</summary>
     public ProjectileBase FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation)
     {
         hazards.RemoveAll(h => h == null || !h.gameObject.activeSelf);
@@ -147,6 +177,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         return hazard;
     }
 
+    /// <summary>Despawns one hazard.</summary>
     public void DespawnHazard(ProjectileBase hazard)
     {
         if (hazard == null)
@@ -156,6 +187,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             pool.Despawn(hazard);
     }
 
+    /// <summary>Despawns all active hazards.</summary>
     public void ClearHazards()
     {
         foreach (var hazard in hazards)
@@ -164,6 +196,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         hazards.Clear();
     }
 
+    /// <summary>Shows a warning area from the pool.</summary>
     public BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration, BossTelegraph prefab = null)
     {
         var source = prefab != null ? prefab : telegraphPrefab;
@@ -175,6 +208,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         return telegraph;
     }
 
+    /// <summary>Despawns all telegraphs.</summary>
     public void ClearTelegraphs()
     {
         foreach (var telegraph in telegraphs)
@@ -183,12 +217,14 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         telegraphs.Clear();
     }
 
+    /// <summary>Shows or hides the invulnerability shield.</summary>
     public void SetShieldVisible(bool visible)
     {
         if (invulnerableShield != null)
             invulnerableShield.SetActive(visible);
     }
 
+    /// <summary>Draws the arena box and the current attack's gizmos in the Scene view.</summary>
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.cyan;

@@ -1,5 +1,20 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PublicExposureAttackData.cs
+ * Author:         Yu-Hsuan Chen
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-10
+ * Description:    Boss attack: a capture frame tracks the player, locks in place, then strikes.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-07  Yu-Hsuan Chen  Try to add level1boss in Level1Scene and fix boss so bug
+ *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
+ *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ */
 using UnityEngine;
 
+/// <summary>"Public Exposure" attack: a warning tracks the player, locks, then a hazard lands there.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Public Exposure")]
 public sealed class PublicExposureAttackData : BossAttackData
 {
@@ -14,8 +29,10 @@ public sealed class PublicExposureAttackData : BossAttackData
     [Min(0f)] public float impactVfxDuration = 0.2f;
     [Tooltip("After emission stops, longest time the impact may keep fading before it is cleared.")]
     [Min(0f)] public float impactVfxFadeTime = 0.3f;
+    /// <summary>Creates the runtime for this attack.</summary>
     public override BossAttackRun CreateRun(IBossContext context) => new Run(context, this);
 
+    /// <summary>Runtime of the Public Exposure attack.</summary>
     private sealed class Run : BossAttackRun
     {
         private readonly PublicExposureAttackData data;
@@ -23,14 +40,17 @@ public sealed class PublicExposureAttackData : BossAttackData
         private float elapsed;
         private bool locked;
         private BossTelegraph telegraph;
+        /// <summary>Creates the run.</summary>
         public Run(IBossContext context, PublicExposureAttackData data) : base(context) => this.data = data;
 
+        /// <summary>Shows the warning at the player position.</summary>
         public override void BeginTelegraph()
         {
             lockedPosition = Context.Player != null ? Context.Player.position : Context.ArenaCenter;
             telegraph = Context.ShowTelegraph(lockedPosition, data.areaSize, data.telegraphDuration, data.telegraphOverride);
         }
 
+        /// <summary>Tracks the player, then locks the warning so the player knows to dodge.</summary>
         public override void TickTelegraph(float deltaTime)
         {
             elapsed += deltaTime;
@@ -52,6 +72,7 @@ public sealed class PublicExposureAttackData : BossAttackData
             }
         }
 
+        /// <summary>Spawns the impact VFX and the frame hazard at the locked position.</summary>
         public override void BeginAttack()
         {
             telegraph = null;
@@ -62,6 +83,7 @@ public sealed class PublicExposureAttackData : BossAttackData
                 hazard.transform.localScale = data.areaSize;
         }
 
+        /// <summary>Draws the locked area in the Scene view.</summary>
         public override void DrawGizmos()
         {
             Gizmos.color = Color.magenta;

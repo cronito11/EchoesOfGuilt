@@ -1,21 +1,38 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           ObjectPoolManager.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-01
+ * Description:    Pool manager that keeps one UnityEngine.Pool.ObjectPool per prefab.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-01  Chiayi Lin  Add attack
+ */
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
+// External code: VContainer (hadashiA, MIT) is used so pooled instances get their dependencies injected on creation.
 using VContainer;
 using VContainer.Unity;
 
+/// <summary>Keeps one ObjectPool per prefab and remembers which pool each instance belongs to.</summary>
 public sealed class ObjectPoolManager : MonoBehaviour, IObjectPoolService
 {
     private readonly Dictionary<Component, ObjectPool<Component>> pools = new();
     private readonly Dictionary<Component, ObjectPool<Component>> instancePools = new();
     private IObjectResolver resolver;
 
+    // VContainer calls this method after the component is created, giving it the DI container.
+    /// <summary>Receives the DI container used to instantiate pooled objects.</summary>
     [Inject]
     public void Construct(IObjectResolver resolver)
     {
         this.resolver = resolver;
     }
 
+    /// <summary>Takes an instance of the prefab from its pool, creating the pool on first use.</summary>
     public T Spawn<T>(T prefab, Vector3 position, Quaternion rotation) where T : Component
     {
         if (prefab == null)
@@ -34,6 +51,7 @@ public sealed class ObjectPoolManager : MonoBehaviour, IObjectPoolService
         return (T)instance;
     }
 
+    /// <summary>Returns an instance to its pool; unknown objects are destroyed with a warning.</summary>
     public void Despawn(Component instance)
     {
         if (instance == null)
@@ -49,12 +67,14 @@ public sealed class ObjectPoolManager : MonoBehaviour, IObjectPoolService
         Destroy(instance.gameObject);
     }
 
+    /// <summary>Creates a new pool for a prefab.</summary>
     private ObjectPool<Component> CreatePool(Component prefab)
     {
         var poolCallbacks = new PoolCallbacks(this, prefab);
         return poolCallbacks.Pool;
     }
 
+    /// <summary>Holds the callbacks for one prefab's pool, so each pool knows which prefab it creates.</summary>
     private sealed class PoolCallbacks
     {
         private readonly ObjectPoolManager manager;
@@ -62,6 +82,7 @@ public sealed class ObjectPoolManager : MonoBehaviour, IObjectPoolService
 
         public ObjectPool<Component> Pool { get; }
 
+        /// <summary>Builds the pool and wires up the create/get/release callbacks.</summary>
         public PoolCallbacks(ObjectPoolManager manager, Component prefab)
         {
             this.manager = manager;
@@ -69,13 +90,16 @@ public sealed class ObjectPoolManager : MonoBehaviour, IObjectPoolService
             Pool = new ObjectPool<Component>(Create, OnGet, OnRelease);
         }
 
+        /// <summary>Creates a new instance through VContainer so its [Inject] methods run.</summary>
         private Component Create()
         {
+            // resolver.Instantiate (VContainer) = Instantiate + dependency injection
             var instance = manager.resolver.Instantiate(prefab, manager.transform);
             manager.instancePools.Add(instance, Pool);
             return instance;
         }
 
+        /// <summary>Activates the instance and notifies its IPoolable components.</summary>
         private void OnGet(Component instance)
         {
             instance.transform.SetParent(manager.transform);
@@ -85,6 +109,7 @@ public sealed class ObjectPoolManager : MonoBehaviour, IObjectPoolService
                 poolable.OnSpawned();
         }
 
+        /// <summary>Notifies IPoolable components and deactivates the instance.</summary>
         private void OnRelease(Component instance)
         {
             foreach (var poolable in instance.GetComponentsInChildren<IPoolable>(true))

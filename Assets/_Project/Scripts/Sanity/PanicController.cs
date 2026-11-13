@@ -1,7 +1,22 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PanicController.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-11-12
+ * Description:    Panic attack system: random triggers by sanity, slow-motion buildup, mini-game and recovery.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ *   2026-11-12  Luis Eduardo Orjuela Rojas  Create Sanity Feedback
+ */
 using System;
 using UnityEngine;
+// External code: VContainer (hadashiA, MIT) - injects TimeManager and the challenge factory.
 using VContainer;
 
+/// <summary>Steps of a panic attack.</summary>
 public enum PanicState
 {
     Waiting,
@@ -11,6 +26,7 @@ public enum PanicState
     Cooldown
 }
 
+/// <summary>How a panic attack ended.</summary>
 public enum PanicResult
 {
     Success,
@@ -18,6 +34,7 @@ public enum PanicResult
     Unavoidable
 }
 
+/// <summary>Runs panic attacks: more often at low sanity; slows time and shows a mini-game.</summary>
 public class PanicController : MonoBehaviour, IUnscaledFrameTick
 {
     [Header("Panic Probability")]
@@ -30,6 +47,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     [SerializeField, Min(0.1f)]
     private float cooldownDuration = 3f;
 
+    // GUI: screen-space particles that build up during a panic to show the character losing control.
     [Header("Panic Particles")]
     [SerializeField]
     private ParticleSystem panicParticles;
@@ -70,6 +88,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     [SerializeField, Min(0.1f)]
     private float unavoidableDuration = 1.5f;
 
+    // GUI: mini-game prefabs are created under this panel on the HUD canvas.
     [Header("Challenges")]
     [SerializeField]
     private Transform challengeRoot;
@@ -115,6 +134,8 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     private bool isUnavoidable;
     private bool particlesPausedBySystem;
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the services this controller needs.</summary>
     [Inject]
     public void Construct(
         TimeManager timeManager,
@@ -124,27 +145,32 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         this.challengeFactory = challengeFactory;
     }
 
+    /// <summary>Sets up the particle system.</summary>
     private void Awake()
     {
         ConfigureParticles();
     }
 
+    /// <summary>Registers for unscaled ticks (panic must run while time is slowed).</summary>
     private void Start()
     {
         timeManager.RegisterUnscaled(this);
     }
 
+    /// <summary>Stops any panic when disabled.</summary>
     private void OnDisable()
     {
         StopPanicSystem();
     }
 
+    /// <summary>Unregisters from the time manager.</summary>
     private void OnDestroy()
     {
         if (timeManager != null)
             timeManager.UnregisterUnscaled(this);
     }
 
+    /// <summary>Keeps the slowdown start inside the buildup time when values change in the Inspector.</summary>
     private void OnValidate()
     {
         buildupDuration = Mathf.Max(0.1f, buildupDuration);
@@ -156,6 +182,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         );
     }
 
+    /// <summary>Sets the particles to unscaled time and looping, with no emission at start.</summary>
     private void ConfigureParticles()
     {
         if (panicParticles == null)
@@ -176,6 +203,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         );
     }
 
+    /// <summary>Starts the panic system (waits for random triggers).</summary>
     public void StartPanicSystem()
     {
         if (IsRunning)
@@ -187,6 +215,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         IsRunning = true;
     }
 
+    /// <summary>Stops the panic system and restores normal speed if a panic was running.</summary>
     public void StopPanicSystem()
     {
         bool wasActive =
@@ -211,6 +240,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         }
     }
 
+    /// <summary>Updates the sanity used for the panic chance.</summary>
     public void SetSanity(float current, float maximum)
     {
         sanityRatio = maximum > 0f
@@ -218,11 +248,13 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             : 0f;
     }
 
+    /// <summary>Sets the chance of unavoidable panics.</summary>
     public void SetUnavoidableChance(float chance)
     {
         unavoidableChance = Mathf.Clamp01(chance);
     }
 
+    /// <summary>Runs the current panic step each frame; does nothing while paused.</summary>
     public void UnscaledTick(float deltaTime)
     {
         if (!IsRunning || !isActiveAndEnabled)
@@ -268,6 +300,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         }
     }
 
+    /// <summary>Rolls for a random panic this frame based on sanity.</summary>
     private void UpdateScheduling(float deltaTime)
     {
         float rate = Mathf.Lerp(
@@ -276,6 +309,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             sanityRatio
         );
 
+        // Converts a per-second rate into a per-frame chance that does not depend on frame rate.
         float probability =
             1f - Mathf.Exp(-rate * deltaTime);
 
@@ -283,6 +317,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             TryTriggerPanic();
     }
 
+    /// <summary>Starts a panic now if possible.</summary>
     public bool TryTriggerPanic()
     {
         if (!IsRunning ||
@@ -310,6 +345,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         return true;
     }
 
+    /// <summary>Increases particles and slows time during the buildup, then starts the mini-game.</summary>
     private void UpdateBuildup(float deltaTime)
     {
         phaseElapsed += deltaTime;
@@ -365,6 +401,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         }
     }
 
+    /// <summary>Shows a mini-game (or the red lock for unavoidable panics).</summary>
     private void BeginChallenge()
     {
         State = PanicState.Challenge;
@@ -406,6 +443,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         activeChallenge.Begin();
     }
 
+    /// <summary>Picks a random allowed mini-game type.</summary>
     private PanicChallengeType GetRandomChallengeType()
     {
         if (availableChallenges == null ||
@@ -422,6 +460,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         return availableChallenges[index];
     }
 
+    /// <summary>Resolves the panic with the mini-game result.</summary>
     public void CompleteChallenge(bool success)
     {
         if (!IsRunning ||
@@ -439,11 +478,13 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         );
     }
 
+    /// <summary>Handles the mini-game's completion event.</summary>
     private void HandleChallengeCompleted(bool success)
     {
         CompleteChallenge(success);
     }
 
+    /// <summary>Removes the mini-game, reports the result and starts the recovery.</summary>
     private void Resolve(PanicResult result)
     {
         State = PanicState.Restoring;
@@ -461,6 +502,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             FinishRecovery();
     }
 
+    /// <summary>Brings time scale back up and particles down over restoreDuration.</summary>
     private void UpdateRecovery(float deltaTime)
     {
         phaseElapsed += deltaTime;
@@ -490,6 +532,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             FinishRecovery();
     }
 
+    /// <summary>Restores normal speed, stops particles and starts the cooldown.</summary>
     private void FinishRecovery()
     {
         timeManager.SetScale(1f);
@@ -510,6 +553,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         OnPanicEnded?.Invoke();
     }
 
+    /// <summary>Clears and starts the panic particles.</summary>
     private void StartParticles()
     {
         if (panicParticles == null)
@@ -526,6 +570,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         panicParticles.Play(true);
     }
 
+    /// <summary>Sets the particle emission rate.</summary>
     private void SetEmission(float rate)
     {
         if (panicParticles == null)
@@ -535,6 +580,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         emission.rateOverTime = Mathf.Max(0f, rate);
     }
 
+    /// <summary>Stops and clears all panic particles.</summary>
     private void ClearParticles()
     {
         particlesPausedBySystem = false;
@@ -550,6 +596,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         );
     }
 
+    /// <summary>Pauses the particles while the game is paused and resumes them after.</summary>
     private void UpdateParticlePause(bool paused)
     {
         if (panicParticles == null)
@@ -574,6 +621,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         }
     }
 
+    /// <summary>Evaluates a curve safely, falling back to linear.</summary>
     private static float EvaluateCurve(
         AnimationCurve curve,
         float progress)
@@ -586,6 +634,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         return Mathf.Clamp01(curve.Evaluate(progress));
     }
 
+    /// <summary>Unhooks and releases the active mini-game.</summary>
     private void ReleaseChallenge()
     {
         if (activeChallenge == null)

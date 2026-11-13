@@ -1,8 +1,28 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           ProjectileBase.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-10
+ * Description:    Base class for pooled projectiles: movement tick, hit detection, damage and despawning.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-01  Chiayi Lin     Add attack
+ *   2026-11-05  Chiayi Lin     Fix Projectile reuse bug
+ *   2026-11-07  Chiayi Lin     Add boss state machine
+ *   2026-11-07  Yu-Hsuan Chen  Try to add level1boss in Level1Scene and fix boss so bug
+ *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
+ *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ *   2026-11-10  Yu-Hsuan Chen  Fix vfx error and warning
+ */
 using System.Collections.Generic;
 using UnityEngine;
+// External code: VContainer (hadashiA, MIT) - [Inject] gives each pooled projectile its TimeManager and pool.
 using VContainer;
 
 [RequireComponent(typeof(Rigidbody), typeof(Collider))]
+/// <summary>Base class for pooled projectiles: lifetime, hits, damage and hit VFX; subclasses move it.</summary>
 public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
 {
     [SerializeField] private LayerMask obstacleMask;
@@ -30,6 +50,8 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
     private int hitCount;
     private bool isActive;
 
+    // VContainer calls this method when the pool creates the projectile.
+    /// <summary>Receives the services this projectile needs.</summary>
     [Inject]
     public void Construct(TimeManager timeManager, IObjectPoolService pool)
     {
@@ -37,6 +59,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         this.pool = pool;
     }
 
+    /// <summary>Copies attack stats and resets state for a new shot.</summary>
     public virtual void Launch(ProjectileAttackData data, Faction caster)
     {
         Damage = data.damage;
@@ -59,12 +82,14 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         isActive = true;
     }
 
+    /// <summary>Starts receiving physics ticks when taken from the pool.</summary>
     public void OnSpawned()
     {
         isActive = true;
         timeManager.RegisterPhysics(this);
     }
 
+    /// <summary>Stops physics ticks and clears hit state when returned to the pool.</summary>
     public void OnDespawned()
     {
         timeManager.UnregisterPhysics(this);
@@ -73,6 +98,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         isActive = false;
     }
 
+    /// <summary>Counts down lifetime and moves the projectile.</summary>
     public void FixedTick(float fixedDeltaTime)
     {
         if (!isActive)
@@ -88,8 +114,10 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         Move(fixedDeltaTime);
     }
 
+    /// <summary>Moves the projectile for one physics step; implemented by subclasses.</summary>
     protected abstract void Move(float deltaTime);
 
+    /// <summary>Despawns on obstacles, damages hostile targets, and despawns when penetration runs out.</summary>
     private void OnTriggerEnter(Collider other)
     {
         if (!isActive)
@@ -124,10 +152,12 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
             Despawn();
     }
 
+    /// <summary>Hook for subclasses to add extra behaviour on a hit.</summary>
     protected virtual void OnHit(IDamageable target, Collider hitCollider)
     {
     }
 
+    /// <summary>Spawns the optional hit effect on the target.</summary>
     private void SpawnHitEffect(Collider hitCollider)
     {
         if (hitEffectPrefab == null)
@@ -138,6 +168,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         TimedVfx.Spawn(hitEffectPrefab, hitCollider.bounds.center, Quaternion.identity, hitEffectLifetime, parent);
     }
 
+    /// <summary>Returns the projectile to the pool (only once).</summary>
     protected void Despawn()
     {
         if (!isActive)

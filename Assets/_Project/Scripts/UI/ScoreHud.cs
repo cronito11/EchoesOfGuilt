@@ -1,7 +1,21 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           ScoreHud.cs
+ * Author:         Siying Li
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-11-12
+ * Description:    HUD score counter that counts up smoothly to the new total.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-12  Siying Li  Add HUD hp, sanity bars, message box
+ */
 using TMPro;
 using UnityEngine;
+// External code: VContainer (hadashiA, MIT) - injects TimeManager and the score reader.
 using VContainer;
 
+/// <summary>HUD score counter that counts up smoothly to the new total.</summary>
 public class ScoreHud : MonoBehaviour, IFrameTick
 {
     [SerializeField] private TMP_Text scoreText;
@@ -14,6 +28,8 @@ public class ScoreHud : MonoBehaviour, IFrameTick
     private float displayed;
     private float countSpeed;
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the services the HUD needs.</summary>
     [Inject]
     public void Construct(TimeManager timeManager, IScoreReader score)
     {
@@ -21,6 +37,7 @@ public class ScoreHud : MonoBehaviour, IFrameTick
         this.score = score;
     }
 
+    /// <summary>Subscribes to score changes and shows the current score.</summary>
     private void Start()
     {
         score.OnScoreChanged += HandleScoreChanged;
@@ -30,6 +47,7 @@ public class ScoreHud : MonoBehaviour, IFrameTick
         Render();
     }
 
+    /// <summary>Unsubscribes from events.</summary>
     private void OnDestroy()
     {
         if (timeManager != null)
@@ -38,6 +56,7 @@ public class ScoreHud : MonoBehaviour, IFrameTick
             score.OnScoreChanged -= HandleScoreChanged;
     }
 
+    /// <summary>Moves the shown number towards the real total.</summary>
     public void Tick(float deltaTime)
     {
         if (Mathf.Approximately(displayed, score.TotalScore))
@@ -50,9 +69,11 @@ public class ScoreHud : MonoBehaviour, IFrameTick
         Render();
     }
 
+    /// <summary>Sets the count speed so the animation always takes countDuration.</summary>
     private void HandleScoreChanged()
         => countSpeed = Mathf.Abs(score.TotalScore - displayed) / countDuration;
 
+    /// <summary>Writes the shown number to the text.</summary>
     private void Render()
         => scoreText.text = string.Format(format, Mathf.RoundToInt(displayed));
 }

@@ -1,8 +1,25 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PlayerShooter.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-12
+ * Description:    Player shooting: tap for a normal shot, hold for a charged shot, with per-attack cooldowns.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-01  Chiayi Lin                  Add attack
+ *   2026-11-05  Ernest Kukurudziak          change jumping, add dash
+ *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ *   2026-11-12  Yu-Hsuan Chen               Add player animations
+ */
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+// External code: VContainer (hadashiA, MIT) - injects the object pool.
 using VContainer;
 
+/// <summary>Player shooting: tap for a normal shot, hold and release for a charged shot.</summary>
 public sealed class PlayerShooter : MonoBehaviour
 {
     [SerializeField] private WeaponData weapon;
@@ -30,12 +47,15 @@ public sealed class PlayerShooter : MonoBehaviour
         }
     }
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the object pool.</summary>
     [Inject]
     public void Construct(IObjectPoolService pool)
     {
         this.pool = pool;
     }
 
+    /// <summary>Gets the shoot action from the player config.</summary>
     void Awake()
     {
         playerController = GetComponent<PlayerController>();
@@ -45,6 +65,7 @@ public sealed class PlayerShooter : MonoBehaviour
         }
     }
 
+    /// <summary>Subscribes to the shoot action.</summary>
     private void OnEnable()
     {
         if (attackAction == null)
@@ -55,6 +76,7 @@ public sealed class PlayerShooter : MonoBehaviour
         attackAction.action.Enable();
     }
 
+    /// <summary>Unsubscribes from the shoot action.</summary>
     private void OnDisable()
     {
         if (attackAction == null)
@@ -66,6 +88,7 @@ public sealed class PlayerShooter : MonoBehaviour
         isPressed = false;
     }
 
+    /// <summary>Starts charging when the button is pressed.</summary>
     private void OnPress(InputAction.CallbackContext context)
     {
         playerController?.InterruptRecovery();
@@ -74,6 +97,7 @@ public sealed class PlayerShooter : MonoBehaviour
         isPressed = true;
     }
 
+    /// <summary>Fires a normal or charged shot on release, if its cooldown is ready.</summary>
     private void OnRelease(InputAction.CallbackContext context)
     {
         if (!isPressed)

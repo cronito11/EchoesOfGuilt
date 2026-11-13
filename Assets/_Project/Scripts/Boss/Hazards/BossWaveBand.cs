@@ -1,5 +1,18 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           BossWaveBand.cs
+ * Author:         Yu-Hsuan Chen
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-07
+ * Description:    Wave hazard that resizes its hitbox and particles to fit a lane height.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
+ */
 using UnityEngine;
 
+/// <summary>Rumour wave hazard that resizes its hitbox and particles to the lane height.</summary>
 public sealed class BossWaveBand : MonoBehaviour, IPoolable
 {
     [SerializeField] private CapsuleCollider hitbox;
@@ -16,8 +29,10 @@ public sealed class BossWaveBand : MonoBehaviour, IPoolable
     private int[] baseMaxParticles;
     private bool pendingPlay;
 
+    /// <summary>Saves the original emission values.</summary>
     private void Awake() => CacheBaseValues();
 
+    /// <summary>Resizes the hitbox and particle emitters to the given height.</summary>
     public void SetHeight(float height)
     {
         height = Mathf.Max(0.1f, height);
@@ -33,6 +48,7 @@ public sealed class BossWaveBand : MonoBehaviour, IPoolable
             return;
 
         CacheBaseValues();
+        // Taller waves emit more particles so the density looks the same.
         var densityScale = height / referenceHeight;
         for (var i = 0; i < edgeEmitters.Length; i++)
         {
@@ -48,6 +64,7 @@ public sealed class BossWaveBand : MonoBehaviour, IPoolable
         }
     }
 
+    /// <summary>Clears old particles and schedules a fresh play.</summary>
     public void OnSpawned()
     {
         if (rootFx == null)
@@ -56,6 +73,7 @@ public sealed class BossWaveBand : MonoBehaviour, IPoolable
         pendingPlay = true;
     }
 
+    /// <summary>Stops and clears the particles when returned to the pool.</summary>
     public void OnDespawned()
     {
         pendingPlay = false;
@@ -63,6 +81,7 @@ public sealed class BossWaveBand : MonoBehaviour, IPoolable
             rootFx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 
+    /// <summary>Plays the particles after the pool has moved the wave into position.</summary>
     private void LateUpdate()
     {
         if (!pendingPlay)
@@ -71,6 +90,7 @@ public sealed class BossWaveBand : MonoBehaviour, IPoolable
         rootFx.Play(true);
     }
 
+    /// <summary>Stores the original emission rate and max particles of each emitter (only once).</summary>
     private void CacheBaseValues()
     {
         if (baseRates != null || edgeEmitters == null)

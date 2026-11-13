@@ -1,11 +1,26 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PauseMenu.cs
+ * Author:         Ernest Kukurudziak
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-11-12
+ * Description:    Pause menu toggled by the Pause input: resume, settings, restart and main menu.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-12  Ernest Kukurudziak  added Pause Menu
+ */
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+// External code: VContainer (hadashiA, MIT) - injects TimeManager and the scene manager.
 using VContainer;
 
+/// <summary>Pause menu: pauses the game, hides the HUD, and offers Resume, Settings, Restart and Main Menu.</summary>
 public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
 {
+    // GUI: the pause panel holds the main buttons; the settings panel opens on top of it.
     [Header("Panels")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject settingsPanel;
@@ -16,6 +31,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
     [Header("Input")]
     [SerializeField] private InputActionReference pauseAction;
 
+    // GUI: first button selected when each panel opens, for keyboard/gamepad navigation.
     [Header("Navigation")]
     [SerializeField] private GameObject firstSelected;     
     [SerializeField] private GameObject settingsFirstSelected;
@@ -25,10 +41,13 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
     private TimeManager timeManager;
     private IGameSceneManager sceneManager;
     private GameObject[] hudObjects;
+    // GUI: CanvasGroup used to disable the pause buttons while settings are open.
     private CanvasGroup pauseGroup;
     private bool isOpen;
     private bool isSettingsOpen;
 
+    // VContainer calls this after creation.
+    /// <summary>Receives the services the menu needs.</summary>
     [Inject]
     public void Construct(TimeManager timeManager, IGameSceneManager sceneManager)
     {
@@ -36,6 +55,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
         this.sceneManager = sceneManager;
     }
 
+    /// <summary>Hides both panels and adds a CanvasGroup to the pause panel if needed.</summary>
     private void Awake()
     {
         SetActive(pausePanel, false);
@@ -45,18 +65,21 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
             pauseGroup = pausePanel.AddComponent<CanvasGroup>();
     }
 
+    /// <summary>Enables the pause input.</summary>
     private void OnEnable()
     {
         if (pauseAction != null)
             pauseAction.action.Enable();
     }
 
+    /// <summary>Disables the pause input.</summary>
     private void OnDisable()
     {
         if (pauseAction != null)
             pauseAction.action.Disable();
     }
 
+    /// <summary>Finds the HUD objects (tagged "HUD") and registers for unscaled ticks.</summary>
     private void Start()
     {
         hudObjects = GameObject.FindGameObjectsWithTag(HudTag);
@@ -64,12 +87,14 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
         timeManager.RegisterUnscaled(this);
     }
 
+    /// <summary>Unregisters from the time manager.</summary>
     private void OnDestroy()
     {
         if (timeManager != null)
             timeManager.UnregisterUnscaled(this);
     }
 
+    /// <summary>Checks the pause input every frame, even while paused.</summary>
     public void UnscaledTick(float deltaTime)
     {
         if (pauseAction == null)
@@ -79,6 +104,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
             Toggle();
     }
 
+    /// <summary>Pause button: opens the menu, closes settings if open, or resumes.</summary>
     private void Toggle()
     {
         if (!isOpen)
@@ -93,6 +119,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
 
 
 
+    /// <summary>Pauses the game, shows the panel, hides the HUD and selects the first button.</summary>
     private void Pause()
     {
         if (isOpen || sceneManager.IsTransitioning)
@@ -105,6 +132,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
 
         Select(firstSelected);
     }
+    /// <summary>Closes the menu, shows the HUD again and resumes the game.</summary>
     public void Resume()
     {
         if (!isOpen)
@@ -125,6 +153,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
 
 
 
+    /// <summary>Opens settings on top of the pause panel and locks the pause buttons.</summary>
     public void OpenSettings()
     {
         if (!isOpen || isSettingsOpen)
@@ -135,6 +164,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
         SetActive(settingsPanel, true);
         Select(settingsFirstSelected);
     }
+    /// <summary>Closes settings and goes back to the pause buttons.</summary>
     public void CloseSettings()
     {
         if (!isOpen || !isSettingsOpen)
@@ -148,6 +178,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
 
 
 
+    /// <summary>Enables or disables the pause panel's buttons.</summary>
     private void SetPauseButtonsInteractable(bool value)
     {
         if (pauseGroup != null)
@@ -156,6 +187,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
 
 
 
+    /// <summary>Restarts the current level.</summary>
     public void RestartBoss()
     {
         if (!isOpen || isSettingsOpen)
@@ -163,6 +195,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
 
         sceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
+    /// <summary>Returns to the main menu.</summary>
     public void ReturnToMainMenu()
     {
         if (!isOpen || isSettingsOpen)
@@ -173,12 +206,14 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
 
 
 
+    /// <summary>Selects a UI object for keyboard/gamepad navigation.</summary>
     private static void Select(GameObject target)
     {
         if (target != null)
             EventSystem.current?.SetSelectedGameObject(target);
     }
 
+    /// <summary>Shows or hides all HUD objects so the pause menu is not covered.</summary>
     private void SetHudVisible(bool visible)
     {
         if (hudObjects == null)
@@ -188,6 +223,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
             SetActive(hud, visible);
     }
 
+    /// <summary>Activates or deactivates an object if it exists.</summary>
     private static void SetActive(GameObject target, bool value)
     {
         if (target != null)
