@@ -17,6 +17,7 @@ public class MainScope : LifetimeScope
                 builder.RegisterComponent(spawner);
         builder.RegisterComponentInHierarchy<EncounterTimer>();
         builder.RegisterComponentInHierarchy<EndMenuUI>();
+        builder.RegisterComponentInHierarchy<PauseMenu>();
 
         var messageBox = FindAnyObjectByType<MessageBox>();
         if (messageBox != null)
