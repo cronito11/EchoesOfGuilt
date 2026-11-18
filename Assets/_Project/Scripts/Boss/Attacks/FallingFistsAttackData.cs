@@ -3,7 +3,7 @@
  * File:           FallingFistsAttackData.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-10
+ * Date Modified:  2026-11-16
  * Description:    Boss attack: fists fall down a random arena column after a warning.
  * External Code:  None
  *
@@ -11,6 +11,7 @@
  *   2026-11-07  Yu-Hsuan Chen  Try to add level1boss in Level1Scene and fix boss so bug
  *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ *   2026-11-16  Yu-Hsuan Chen  Use shared ArenaLayout and RandomPick
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -51,8 +52,7 @@ public sealed class FallingFistsAttackData : BossAttackData
         /// <summary>Picks a random column and shows its warning.</summary>
         public override void BeginTelegraph()
         {
-            columns.Clear();
-            columns.Add(Random.Range(0, Mathf.Max(1, data.columnCount)));
+            RandomPick.Distinct(data.columnCount, 1, columns);
             foreach (var column in columns)
             {
                 ColumnRect(column, out var center, out var size);
@@ -67,8 +67,8 @@ public sealed class FallingFistsAttackData : BossAttackData
             elapsed = 0f;
             if (data.fist == null) return;
 
-            var top = Context.ArenaCenter.y + Context.ArenaSize.y * 0.5f;
-            var ground = Context.ArenaCenter.y - Context.ArenaSize.y * 0.5f;
+            var top = ArenaLayout.Top(Context.ArenaCenter, Context.ArenaSize);
+            var ground = ArenaLayout.Bottom(Context.ArenaCenter, Context.ArenaSize);
             foreach (var column in columns)
             {
                 ColumnRect(column, out var center, out _);
@@ -113,11 +113,7 @@ public sealed class FallingFistsAttackData : BossAttackData
 
         /// <summary>Gets the centre and size of a column.</summary>
         private void ColumnRect(int column, out Vector3 center, out Vector3 size)
-        {
-            var count = Mathf.Max(1, data.columnCount);
-            var x = Context.ArenaCenter.x - Context.ArenaSize.x * 0.5f + Context.ArenaSize.x * (column + 0.5f) / count;
-            center = new Vector3(x, Context.ArenaCenter.y, Context.ArenaCenter.z);
-            size = new Vector3(data.columnWidth, Context.ArenaSize.y, 0.1f);
-        }
+            => ArenaLayout.Column(Context.ArenaCenter, Context.ArenaSize, column, data.columnCount, data.columnWidth,
+                out center, out size);
     }
 }

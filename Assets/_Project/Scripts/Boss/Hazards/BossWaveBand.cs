@@ -3,17 +3,18 @@
  * File:           BossWaveBand.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-07
+ * Date Modified:  2026-11-16
  * Description:    Wave hazard that resizes its hitbox and particles to fit a lane height.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
+ *   2026-11-16  Yu-Hsuan Chen  Implement IResizableHazard
  */
 using UnityEngine;
 
 /// <summary>Rumour wave hazard that resizes its hitbox and particles to the lane height.</summary>
-public sealed class BossWaveBand : MonoBehaviour, IPoolable
+public sealed class BossWaveBand : MonoBehaviour, IPoolable, IResizableHazard
 {
     [SerializeField] private CapsuleCollider hitbox;
     [Tooltip("Parent particle system; playing it plays every child layer.")]
@@ -31,6 +32,9 @@ public sealed class BossWaveBand : MonoBehaviour, IPoolable
 
     /// <summary>Saves the original emission values.</summary>
     private void Awake() => CacheBaseValues();
+
+    /// <summary>Fits the wave to a lane; only the height matters because the wave travels along the lane.</summary>
+    public void SetSize(Vector3 size) => SetHeight(size.y);
 
     /// <summary>Resizes the hitbox and particle emitters to the given height.</summary>
     public void SetHeight(float height)

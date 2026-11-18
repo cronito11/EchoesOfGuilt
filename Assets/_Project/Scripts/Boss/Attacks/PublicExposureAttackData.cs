@@ -3,7 +3,7 @@
  * File:           PublicExposureAttackData.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-10
+ * Date Modified:  2026-11-16
  * Description:    Boss attack: a capture frame tracks the player, locks in place, then strikes.
  * External Code:  None
  *
@@ -11,6 +11,7 @@
  *   2026-11-07  Yu-Hsuan Chen  Try to add level1boss in Level1Scene and fix boss so bug
  *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ *   2026-11-16  Yu-Hsuan Chen  Use shared hazard sizing
  */
 using UnityEngine;
 
@@ -79,8 +80,7 @@ public sealed class PublicExposureAttackData : BossAttackData
             TimedVfx.Spawn(data.impactVfx, lockedPosition, Quaternion.identity, data.impactVfxDuration, null, data.impactVfxFadeTime);
             if (data.frame == null) return;
             var hazard = Context.FireHazard(data.frame, lockedPosition, Quaternion.identity);
-            if (hazard != null)
-                hazard.transform.localScale = data.areaSize;
+            hazard.ApplySize(data.areaSize); // no resizer on this prefab, so it scales like before
         }
 
         /// <summary>Draws the locked area in the Scene view.</summary>

@@ -3,7 +3,7 @@
  * File:           ProjectileBase.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-10
+ * Date Modified:  2026-11-16
  * Description:    Base class for pooled projectiles: movement tick, hit detection, damage and despawning.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -15,6 +15,7 @@
  *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-10  Yu-Hsuan Chen  Fix vfx error and warning
+ *   2026-11-16  Yu-Hsuan Chen  Add despawnWhenBlocked so hazards can pass through invulnerable targets
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -26,6 +27,9 @@ using VContainer;
 public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
 {
     [SerializeField] private LayerMask obstacleMask;
+    [Tooltip("Despawn when hitting an invulnerable target (e.g. bullets on the boss shield). Turn off for hazards " +
+             "the player dodges through, such as the protective shield wall.")]
+    [SerializeField] private bool despawnWhenBlocked = true;
 
     [Header("Hit Feedback")]
     [Tooltip("Optional one-shot effect spawned on whatever this projectile damages (e.g. a distortion burst).")]
@@ -134,10 +138,13 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
             !FactionRules.IsHostile(CasterFaction, target.Faction))
             return;
 
-        // Blocked (e.g. the boss behind its shield): no damage and no hit feedback, the projectile just stops.
+        // Blocked (e.g. the boss behind its shield): no damage and no hit feedback. The projectile stops, unless
+        // it is a dodge-through hazard. Trigger enter fires once, so a target that stays inside after its
+        // invulnerability ends is not hit by this projectile: the dodge succeeded.
         if (target.IsInvulnerable)
         {
-            Despawn();
+            if (despawnWhenBlocked)
+                Despawn();
             return;
         }
 

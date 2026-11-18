@@ -3,7 +3,7 @@
  * File:           RumourWavesAttackData.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-10
+ * Date Modified:  2026-11-16
  * Description:    Boss attack: a wave sweeps across one random horizontal lane of the arena.
  * External Code:  None
  *
@@ -12,6 +12,7 @@
  *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
  *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ *   2026-11-16  Yu-Hsuan Chen  Use shared ArenaLayout and RandomPick
  */
 using UnityEngine;
 
@@ -35,7 +36,7 @@ public sealed class RumourWavesAttackData : BossAttackData
         /// <summary>Picks a random lane and shows its warning.</summary>
         public override void BeginTelegraph()
         {
-            lane = Random.Range(0, Mathf.Max(1, data.laneCount));
+            lane = RandomPick.Index(data.laneCount);
             LaneRect(out var center, out var size);
             Context.ShowTelegraph(center, size, data.telegraphDuration, data.telegraphOverride);
         }
@@ -45,11 +46,10 @@ public sealed class RumourWavesAttackData : BossAttackData
         {
             if (data.wave == null) return;
             LaneRect(out var center, out var size);
-            var position = new Vector3(Context.ArenaCenter.x - Context.ArenaSize.x * 0.5f, center.y, Context.ArenaCenter.z);
+            var position = new Vector3(ArenaLayout.Left(Context.ArenaCenter, Context.ArenaSize), center.y, Context.ArenaCenter.z);
             var hazard = Context.FireHazard(data.wave, position, Quaternion.identity);
             // Stretch the wave to cover the whole lane so the hitbox matches the telegraph.
-            if (hazard != null && hazard.TryGetComponent(out BossWaveBand band))
-                band.SetHeight(size.y);
+            hazard.ApplySize(size);
         }
 
         /// <summary>Draws the chosen lane in the Scene view.</summary>
@@ -62,11 +62,6 @@ public sealed class RumourWavesAttackData : BossAttackData
 
         /// <summary>Gets the centre and size of the current lane.</summary>
         private void LaneRect(out Vector3 center, out Vector3 size)
-        {
-            var count = Mathf.Max(1, data.laneCount);
-            var y = Context.ArenaCenter.y - Context.ArenaSize.y * 0.5f + Context.ArenaSize.y * (lane + 0.5f) / count;
-            center = new Vector3(Context.ArenaCenter.x, y, Context.ArenaCenter.z);
-            size = new Vector3(Context.ArenaSize.x, Context.ArenaSize.y / count, 0.1f);
-        }
+            => ArenaLayout.Lane(Context.ArenaCenter, Context.ArenaSize, lane, data.laneCount, out center, out size);
     }
 }

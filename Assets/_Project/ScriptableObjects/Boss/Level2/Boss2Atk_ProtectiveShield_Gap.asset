@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17c6d1fee96c7194f8bff93e35c6961b, type: 3}
+  m_Name: Boss2Atk_ProtectiveShield_Gap
+  m_EditorClassIdentifier: Assembly-CSharp::ProtectiveShieldAttackData
+  attackName: Protective Shield (Gap)
+  telegraphDuration: 1
+  attackDuration: 1
+  recoveryDuration: 1
+  animationIndex: 0
+  telegraphOverride: {fileID: 0}
+  shield: {fileID: 11400000, guid: fb1e33deb1da99047946402a3ce8ba1e, type: 2}
+  launchFromFarSide: 1
+  launchWarningWidth: 1
+  gapHeight: 1.5
+  gapEdgeMargin: 0.5
+  gapTelegraph: {fileID: 3811248554816854975, guid: 512e1836d7c8282498e1c67e430f8782, type: 3}
