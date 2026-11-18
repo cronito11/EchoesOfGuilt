@@ -6436,17 +6436,9 @@ PrefabInstance:
       value: Level2_Boss
       objectReference: {fileID: 0}
     - target: {fileID: 5223385521224976774, guid: d371209ecb5e7734eb7f34a6b2a11988, type: 3}
-      propertyPath: data
-      value: 
-      objectReference: {fileID: 11400000, guid: d3316aa3d0e00cd4c83e167b475f9de9, type: 2}
-    - target: {fileID: 5223385521224976774, guid: d371209ecb5e7734eb7f34a6b2a11988, type: 3}
       propertyPath: player
       value: 
       objectReference: {fileID: 1519026512}
-    - target: {fileID: 8148237306204949002, guid: d371209ecb5e7734eb7f34a6b2a11988, type: 3}
-      propertyPath: bossData
-      value: 
-      objectReference: {fileID: 11400000, guid: d3316aa3d0e00cd4c83e167b475f9de9, type: 2}
     - target: {fileID: 8931413844300188052, guid: d371209ecb5e7734eb7f34a6b2a11988, type: 3}
       propertyPath: m_LocalPosition.x
       value: 4.26
