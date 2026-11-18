@@ -3,7 +3,7 @@
  * File:           BossController.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-12
+ * Date Modified:  2026-11-16
  * Description:    Main boss MonoBehaviour: runs the state machine, phases, hazards, telegraphs and shield.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -16,6 +16,7 @@
  *   2026-11-12  Siying Li      Add HUD hp, sanity bars, message box
  *   2026-11-12  Yu-Hsuan Chen  Add player animations
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
+ *   2026-11-16  Yu-Hsuan Chen  Use the shared StateMachine and Track non-projectile hazards for Level2 boss attacks
  */
 using System;
 using System.Collections.Generic;
@@ -38,14 +39,14 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     [SerializeField] private GameObject invulnerableShield;
     [SerializeField] private string currentStatusDebug;
 
-    private readonly List<ProjectileBase> hazards = new();
+    // Every pooled hazard spawned by an attack (projectiles and other hazards), so they can all be cleared.
+    private readonly List<Component> hazards = new();
     private readonly List<BossTelegraph> telegraphs = new();
     private TimeManager timeManager;
     private IObjectPoolService pool;
     private PickupSpawner pickupSpawner;
-    private IBossState state;
-    // Next state; applied at the start of the next Tick so states never change mid-update.
-    private IBossState pendingState;
+    // Queued changes are applied at the start of the next Tick, so states never change mid-update.
+    private readonly StateMachine<IBossState> stateMachine = new();
     private int phaseIndex;
     private bool defeated;
     private bool standingDown;
@@ -109,25 +110,18 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     /// <summary>Applies any pending state change, ticks the current state and the telegraphs.</summary>
     public void Tick(float deltaTime)
     {
-        if (pendingState != null)
-        {
-            state?.Exit();
-            state = pendingState;
-            pendingState = null;
-            state.Enter();
-        }
-        state?.Tick(deltaTime);
+        stateMachine.Tick(deltaTime);
         for (var i = 0; i < telegraphs.Count; i++)
             if (telegraphs[i] != null)
                 telegraphs[i].Tick(deltaTime);
-        currentStatusDebug = state?.GetType().Name;
+        currentStatusDebug = stateMachine.Current?.GetType().Name;
     }
 
     /// <summary>Queues a state change for the next tick; ignored once defeated or standing down.</summary>
     public void ChangeState(IBossState next)
     {
-        if (!defeated && !standingDown && next != null)
-            pendingState = next;
+        if (!defeated && !standingDown)
+            stateMachine.ChangeState(next);
     }
 
     /// <summary>Plays the hit reaction and enters a new phase when health passes its threshold.</summary>
@@ -155,7 +149,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         // Stop attacking while the player's death animation plays.
         if (defeated || standingDown) return;
         standingDown = true;
-        pendingState = new BossStandDownState(this);
+        // Bypasses the ChangeState guard on purpose: this is the final state.
+        stateMachine.ChangeState(new BossStandDownState(this));
     }
 
     /// <summary>Starts the defeated state when the boss dies.</summary>
@@ -163,13 +158,14 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     {
         defeated = true;
         if (anim != null) anim.PlayDeath();
-        pendingState = new BossDefeatedState(this);
+        // Bypasses the ChangeState guard on purpose: this is the final state.
+        stateMachine.ChangeState(new BossDefeatedState(this));
     }
 
     /// <summary>Fires a hazard projectile and keeps track of it.</summary>
     public ProjectileBase FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation)
     {
-        hazards.RemoveAll(h => h == null || !h.gameObject.activeSelf);
+        PruneHazards();
         if (pool == null || attack == null)
             return null;
         var hazard = pool.FireProjectile(attack, position, rotation, Faction.Enemy);
@@ -177,8 +173,22 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         return hazard;
     }
 
+    /// <summary>Spawns a non-projectile hazard from the pool and keeps track of it.</summary>
+    public T SpawnHazard<T>(T prefab, Vector3 position, Quaternion rotation) where T : Component
+    {
+        PruneHazards();
+        if (pool == null || prefab == null)
+            return null;
+        var hazard = pool.Spawn(prefab, position, rotation);
+        hazards.Add(hazard);
+        return hazard;
+    }
+
+    /// <summary>Forgets hazards that already returned to the pool on their own (lifetime ended, hit, ...).</summary>
+    private void PruneHazards() => hazards.RemoveAll(h => h == null || !h.gameObject.activeSelf);
+
     /// <summary>Despawns one hazard.</summary>
-    public void DespawnHazard(ProjectileBase hazard)
+    public void DespawnHazard(Component hazard)
     {
         if (hazard == null)
             return;

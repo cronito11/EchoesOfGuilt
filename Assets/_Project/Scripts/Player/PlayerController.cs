@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PlayerController.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Luis Eduardo Orjuela Rojas
- * Date Modified:  2026-11-12
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-16
  * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -22,6 +22,7 @@
  *   2026-11-12  Chiayi Lin                  Stop mini game while game over, and setting health recover and sanity reward
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
  *   2026-11-12  Luis Eduardo Orjuela Rojas  Create Sanity Feedback
+ *   2026-11-16  Yu-Hsuan Chen               Add speed modifiers and dash invulnerability for Level2 boss
  */
 using System;
 using UnityEngine;
@@ -30,7 +31,8 @@ using UnityEngine.InputSystem;
 using VContainer;
 
 /// <summary>Main player component: 2.5D movement, health, sanity, damage and crouch healing.</summary>
-public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysicsTick, ISanityModifiable, IHealable
+public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysicsTick, ISanityModifiable, IHealable,
+    IMovementModifiable
 {
     public event Action Died;
     public event Action Damaged;
@@ -62,6 +64,9 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     private TimeManager timeManager;
 
     private float invulnerabilityTime = 0f;
+
+    // Slows applied by hazards (e.g. grasping shadows); scales the walking speed only, not the dash.
+    private readonly SpeedModifierStack speedModifiers = new();
 
     //movement
     private InputActions inputActions;
@@ -185,6 +190,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         dashRequested = false;
         dashTimer = 0f;
         jumpBufferTimer = 0f;
+        speedModifiers.Clear();
 
         rb.linearVelocity = Vector3.zero;
 
@@ -210,12 +216,14 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     }
     #endregion
 
-    public bool IsInvulnerable => false;
+    // Only the dash counts here: hazards that see this let the player pass through (see ProjectileBase).
+    // The short after-hit window below is separate, so normal projectiles still despawn on a just-hit player.
+    public bool IsInvulnerable => effectiveStats.DashGrantsInvulnerability && dashTimer > 0f;
 
-    /// <summary>Takes damage unless dead or still in the hit invulnerability window.</summary>
+    /// <summary>Takes damage unless dead, dashing with invulnerability, or still in the hit invulnerability window.</summary>
     public void TakeDamage(float amount)
     {
-        if (health.IsDead || invulnerabilityTime > 0f || amount <= 0f)
+        if (health.IsDead || IsInvulnerable || invulnerabilityTime > 0f || amount <= 0f)
             return;
 
         // Set these before health.Add(), which may invoke death listeners.
@@ -354,7 +362,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     /// <summary>Accelerates towards the input speed (different rates on ground and in the air).</summary>
     private float HandleHorizontal(float vx, float dt)
     {
-        float target = moveInputX * effectiveStats.MoveSpeed;
+        float target = moveInputX * effectiveStats.MoveSpeed * speedModifiers.Multiplier;
         bool hasInput = Mathf.Abs(moveInputX) > 0.01f;
 
         float rate = isGrounded
@@ -402,6 +410,12 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
             return;
         sanity.Add(amount);
     }
+    /// <summary>Applies a hazard's slow (see <see cref="SpeedModifierStack"/> for how slows combine).</summary>
+    public void AddSpeedModifier(object source, float multiplier) => speedModifiers.Set(source, multiplier);
+
+    /// <summary>Removes a hazard's slow.</summary>
+    public void RemoveSpeedModifier(object source) => speedModifiers.Remove(source);
+
     /// <summary>Stops crouch healing until the player crouches again.</summary>
     public void InterruptRecovery()
     {

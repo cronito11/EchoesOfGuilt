@@ -32,6 +32,7 @@ MonoBehaviour:
     DashSpeed: 10
     DashDuration: 0.15
     DashCooldown: 0.6
+    DashGrantsInvulnerability: 1
     sanityReward: 5
   InputActions:
     MoveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}

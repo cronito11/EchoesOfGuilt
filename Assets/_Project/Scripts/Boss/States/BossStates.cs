@@ -3,7 +3,7 @@
  * File:           BossStates.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-12
+ * Date Modified:  2026-11-16
  * Description:    Concrete boss states: intro, select, telegraph, attack, recovery, phase transition, stand-down, defeated.
  * External Code:  None
  *
@@ -13,6 +13,7 @@
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
  *   2026-11-12  Yu-Hsuan Chen  Add player animations
+ *   2026-11-16  Yu-Hsuan Chen  Clear attack-phase warnings on phase change and defeat
  */
 using UnityEngine;
 
@@ -133,6 +134,8 @@ public sealed class BossPhaseTransitionState : BossTimedState
     public override void Enter()
     {
         Context.ClearHazards();
+        // Some attacks keep warnings during their attack phase (e.g. staggered shadow columns).
+        Context.ClearTelegraphs();
         Context.CurrentAttack = null;
         Context.Health.IsInvulnerable = Context.Data.invulnerableDuringTransition;
         Context.SetShieldVisible(Context.Data.invulnerableDuringTransition);
@@ -175,6 +178,7 @@ public sealed class BossDefeatedState : BossState
     public override void Enter()
     {
         Context.ClearHazards();
+        Context.ClearTelegraphs();
         Context.CurrentAttack = null;
         Context.Health.IsInvulnerable = true;
         Context.SetShieldVisible(false); // invulnerable, but a shield on a dead boss would read wrong

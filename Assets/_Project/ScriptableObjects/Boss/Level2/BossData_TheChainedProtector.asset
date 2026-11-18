@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8db17befe13a43da820b7823be674acb, type: 3}
+  m_Name: BossData_TheChainedProtector
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  maxHealth: 100
+  introDuration: 1
+  phaseTransitionDuration: 1
+  invulnerableDuringTransition: 1
+  phases:
+  - enterAtHealthRatio: 1
+    attacks:
+    - attack: {fileID: 11400000, guid: 2a8d2c4c45e8d50448638372ff0739b0, type: 2}
+      weight: 1
+    - attack: {fileID: 11400000, guid: a0124e90fa8d46249b11d0dd778f12c9, type: 2}
+      weight: 1
+  - enterAtHealthRatio: 0.8
+    attacks:
+    - attack: {fileID: 11400000, guid: 2a8d2c4c45e8d50448638372ff0739b0, type: 2}
+      weight: 1
+    - attack: {fileID: 11400000, guid: a0124e90fa8d46249b11d0dd778f12c9, type: 2}
+      weight: 1
+    - attack: {fileID: 11400000, guid: e4e6b3529933ae246867eaa1a96e583c, type: 2}
+      weight: 1
+    - attack: {fileID: 11400000, guid: 8700a0db991a6ee459251a28681d8271, type: 2}
+      weight: 1
+  - enterAtHealthRatio: 0.3
+    attacks:
+    - attack: {fileID: 11400000, guid: 2a8d2c4c45e8d50448638372ff0739b0, type: 2}
+      weight: 1
+    - attack: {fileID: 11400000, guid: a0124e90fa8d46249b11d0dd778f12c9, type: 2}
+      weight: 1
+    - attack: {fileID: 11400000, guid: e4e6b3529933ae246867eaa1a96e583c, type: 2}
+      weight: 1
+    - attack: {fileID: 11400000, guid: e23f561a3c9d2e4409306ffd17b14216, type: 2}
+      weight: 1
+  deathTiming:
+    menuDelay: 0.5
+    maxWait: 8

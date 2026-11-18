@@ -6987,6 +6987,7 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 0
+  despawnWhenBlocked: 0
   hitEffectPrefab: {fileID: 0}
   attachHitEffectToTarget: 1
   hitEffectLifetime: 0
