@@ -3,7 +3,7 @@
  * File:           BossStates.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-18
  * Description:    Concrete boss states: intro, select, telegraph, attack, recovery, phase transition, stand-down, defeated.
  * External Code:  None
  *
@@ -14,6 +14,9 @@
  *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
  *   2026-11-12  Yu-Hsuan Chen  Add player animations
  *   2026-11-16  Yu-Hsuan Chen  Clear attack-phase warnings on phase change and defeat
+ *   2026-11-18  Yu-Hsuan Chen  Pass the telegraph time to the boss animation
+ *   2026-11-18  Yu-Hsuan Chen  Play the boss intro animation
+ *   2026-11-19  Yu-Hsuan Chen  Report the end of the intro so the encounter can start
  */
 using UnityEngine;
 
@@ -27,9 +30,14 @@ public sealed class BossIntroductionState : BossTimedState
     {
         Context.Health.IsInvulnerable = true;
         Context.SetShieldVisible(true);
+        if (Context.Anim != null) Context.Anim.PlayIntro();
     }
-    /// <summary>Moves on to choosing the first attack.</summary>
-    protected override void Complete() => Context.ChangeState(new BossSelectAttackState(Context));
+    /// <summary>Starts the encounter and moves on to choosing the first attack.</summary>
+    protected override void Complete()
+    {
+        Context.NotifyIntroFinished();
+        Context.ChangeState(new BossSelectAttackState(Context));
+    }
     /// <summary>Turns off invulnerability and the shield.</summary>
     public override void Exit()
     {
@@ -73,7 +81,7 @@ public sealed class BossTelegraphState : BossTimedState
     public override void Enter()
     {
         // The attack animation starts with the warning so the wind-up reads as the telegraph.
-        if (Context.Anim != null) Context.Anim.PlayAttack(data.animationIndex);
+        if (Context.Anim != null) Context.Anim.PlayAttack(data.animationIndex, data.telegraphDuration);
         run.BeginTelegraph();
     }
     /// <summary>Updates the telegraph and the timer.</summary>

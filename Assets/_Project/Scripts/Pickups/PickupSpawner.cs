@@ -3,7 +3,7 @@
  * File:           PickupSpawner.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-12
+ * Date Modified:  2026-11-19
  * Description:    Spawns pickups on a timer inside an area and as boss-phase rewards.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -12,6 +12,7 @@
  *   2026-11-06  Yu-Hsuan Chen  Add Level1Scene and use ObjectPool for pickup
  *   2026-11-12  Yu-Hsuan Chen  Add player animations
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
+ *   2026-11-19  Yu-Hsuan Chen  No timed drops until the fight starts
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -93,7 +94,8 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     /// <summary>Spawns a timed drop every interval while below the active limit.</summary>
     public void Tick(float deltaTime)
     {
-        if (stopped || interval <= 0f)
+        // Nothing spawns during the boss intro.
+        if (stopped || interval <= 0f || (encounterEvents != null && !encounterEvents.IsStarted))
             return;
 
         timer += deltaTime;

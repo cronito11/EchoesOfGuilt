@@ -3,7 +3,7 @@
  * File:           EyeSentinelController.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-18
+ * Date Modified:  2026-11-19
  * Description:    Eye Sentinel brain: runs its state machine and ticks its sensor, patrol and laser.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -11,6 +11,7 @@
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
+ *   2026-11-19  Yu-Hsuan Chen  Move to an entry point when activated
  */
 using System;
 using UnityEngine;
@@ -32,6 +33,8 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     [SerializeField] private LaserBeam laser;
     [Tooltip("Object turned toward the player. Empty = this object. The sensor should be on it or a child.")]
     [SerializeField] private Transform body;
+    [Tooltip("Where the eye moves to when activated (walk-forward animation), before waking up. Empty = wakes in place.")]
+    [SerializeField] private Transform entryPoint;
     [Tooltip("Start awake instead of waiting for Activate().")]
     [SerializeField] private bool startActive;
     [SerializeField] private string currentStatusDebug;
@@ -53,6 +56,12 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     public LaserBeam Laser => laser;
     /// <summary>True while the eye is active (not dormant).</summary>
     public bool IsAwake => awake;
+    /// <summary>True while moving to the entry point after activation.</summary>
+    public bool IsEntering { get; set; }
+    /// <summary>True while playing the wake-up taunt.</summary>
+    public bool IsWaking { get; set; }
+    /// <summary>Where the eye moves to when activated; null = wakes in place.</summary>
+    public Transform EntryPoint => entryPoint;
     /// <summary>True from the aim lock until the beam stops.</summary>
     public bool IsAttacking { get; set; }
     /// <summary>True while stunned by a hit. Starts the post-stun immunity when it ends.</summary>
@@ -74,7 +83,7 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     /// <summary>Hit by the player's shots.</summary>
     public Faction Faction => Faction.Enemy;
     /// <summary>Only an awake, un-stunned eye reacts to hits.</summary>
-    public bool IsInvulnerable => !awake || stunned || stunImmunityTimer > 0f;
+    public bool IsInvulnerable => !awake || IsEntering || stunned || stunImmunityTimer > 0f;
 
     // VContainer calls this after creation.
     /// <summary>Receives the services the eye needs.</summary>
@@ -116,9 +125,15 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     {
         if (awake || encounterOver) return;
         awake = true;
-        stateMachine.ChangeState(new EyeWakeState(this));
-        Woke?.Invoke();
+        // The state is only entered on the next tick; set its flag now so the Animator never sees
+        // "awake but neither entering nor waking" and skips straight to locomotion.
+        IsEntering = entryPoint != null;
+        IsWaking = entryPoint == null;
+        stateMachine.ChangeState(entryPoint != null ? new EyeEnterState(this) : new EyeWakeState(this));
     }
+
+    /// <summary>Raises <see cref="Woke"/> (called when the wake-up taunt starts).</summary>
+    public void NotifyWoke() => Woke?.Invoke();
 
     /// <summary>Puts the eye to sleep and turns the laser off.</summary>
     public void Deactivate()

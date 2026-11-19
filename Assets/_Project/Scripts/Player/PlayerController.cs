@@ -3,7 +3,7 @@
  * File:           PlayerController.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-19
  * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -23,11 +23,12 @@
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
  *   2026-11-12  Luis Eduardo Orjuela Rojas  Create Sanity Feedback
  *   2026-11-16  Yu-Hsuan Chen               Add speed modifiers and dash invulnerability for Level2 boss
+ *   2026-11-19  Yu-Hsuan Chen               No input or sanity drain until the fight starts (after the boss intro)
  */
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-// External code: VContainer (hadashiA, MIT) - injects TimeManager and PanicController.
+// External code: VContainer (hadashiA, MIT) - injects TimeManager, PanicController and the encounter events.
 using VContainer;
 
 /// <summary>Main player component: 2.5D movement, health, sanity, damage and crouch healing.</summary>
@@ -48,6 +49,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     public float FacingDirection => facingDirection;
     public bool IsDead => health != null && health.IsDead;
     public PanicController Panic => panicController;
+    /// <summary>False during the boss intro (and after death): the player can't act.</summary>
+    public bool CanAct => FightStarted && !IsDead;
     public float DashCooldownNormalized =>
         effectiveStats.DashCooldown <= 0f ? 0f : dashCooldownTimer / effectiveStats.DashCooldown;
     [SerializeField] private CharacterStatsConfig config;
@@ -85,6 +88,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     private float dashCooldownTimer;
 
     private PanicController panicController;
+    private IEncounterEvents encounterEvents;
+
+    /// <summary>False during the boss intro: the player can't act and sanity doesn't drain yet.</summary>
+    private bool FightStarted => encounterEvents == null || encounterEvents.IsStarted;
 
     // GUI: glitch shader feedback when sanity is lost from a hit or pickup.
     [Header("Sanity Loss Glitch")]
@@ -105,10 +112,11 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     // VContainer calls this after creation.
     /// <summary>Receives the services the player needs.</summary>
     [Inject]
-    public void Construct(TimeManager timeManager, PanicController panicController)
+    public void Construct(TimeManager timeManager, PanicController panicController, IEncounterEvents encounterEvents)
     {
         this.timeManager = timeManager;
         this.panicController = panicController;
+        this.encounterEvents = encounterEvents;
     }
 
     /// <summary>Sets up the Rigidbody, the ground check, and the health and sanity models.</summary>
@@ -156,7 +164,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         isStationary = false;
     }
 
-    /// <summary>Registers ticks, subscribes to events and starts the panic system.</summary>
+    /// <summary>Registers ticks and subscribes to events. EncounterFlow starts the panic system when the fight begins.</summary>
     private void Start()
     {
         timeManager.RegisterFrame(this);
@@ -165,7 +173,6 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         sanity.OnChanged += HandleSanityChanged;
 
         HandleSanityChanged(sanity.Current);
-        panicController.StartPanicSystem();
         panicController.OnPanicResolved += HandlePanicResolved;
 
     }
@@ -250,6 +257,16 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     {
         if (!isActiveAndEnabled || health.IsDead)
             return;
+
+        // Boss intro: stand still (gravity still runs in FixedTick), no drain or healing yet.
+        if (!FightStarted)
+        {
+            moveInputX = 0f;
+            dashRequested = false;
+            jumpBufferTimer = 0f;
+            SetCrouching(false);
+            return;
+        }
 
         ReadInput();
 

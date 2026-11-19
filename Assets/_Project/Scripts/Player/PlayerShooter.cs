@@ -3,7 +3,7 @@
  * File:           PlayerShooter.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-12
+ * Date Modified:  2026-11-19
  * Description:    Player shooting: tap for a normal shot, hold for a charged shot, with per-attack cooldowns.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -12,6 +12,7 @@
  *   2026-11-05  Ernest Kukurudziak          change jumping, add dash
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
+ *   2026-11-19  Yu-Hsuan Chen               No shooting during the boss intro
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -135,6 +136,9 @@ public sealed class PlayerShooter : MonoBehaviour
     /// <summary>Starts charging when the button is pressed.</summary>
     private void OnPress(InputAction.CallbackContext context)
     {
+        // No shooting during the boss intro.
+        if (playerController != null && !playerController.CanAct)
+            return;
         playerController?.InterruptRecovery();
 
         pressTime = Time.time;

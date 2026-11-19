@@ -3,7 +3,7 @@
  * File:           BossController.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-19
  * Description:    Main boss MonoBehaviour: runs the state machine, phases, hazards, telegraphs and shield.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -17,6 +17,8 @@
  *   2026-11-12  Yu-Hsuan Chen  Add player animations
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
  *   2026-11-16  Yu-Hsuan Chen  Use the shared StateMachine and Track non-projectile hazards for Level2 boss attacks
+ *   2026-11-19  Yu-Hsuan Chen  Shield opens once and holds instead of looping
+ *   2026-11-19  Yu-Hsuan Chen  Raise IntroFinished when the intro ends
  */
 using System;
 using System.Collections.Generic;
@@ -37,6 +39,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     [SerializeField] private BossTelegraph telegraphPrefab;
     [Tooltip("Child object shown while the boss is invulnerable (intro, phase transitions). Keep it inactive.")]
     [SerializeField] private GameObject invulnerableShield;
+    [Tooltip("Seconds after the shield appears before its particles freeze, so the open effect plays once. 0 = never freeze (loops).")]
+    [SerializeField, Min(0f)] private float shieldHoldAfter = 1f;
     [SerializeField] private string currentStatusDebug;
 
     // Every pooled hazard spawned by an attack (projectiles and other hazards), so they can all be cleared.
@@ -51,6 +55,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     private bool defeated;
     private bool standingDown;
     private IEncounterEvents encounterEvents;
+    private Coroutine shieldHold;
 
     public BossData Data => data;
     public BossHealth Health => health;
@@ -64,6 +69,10 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     public BossAttackRun CurrentAttack { get; set; }
     public int PhaseIndex => phaseIndex;
     public event Action<int> PhaseChanged;
+    /// <summary>Raised once when the intro ends and the boss starts attacking.</summary>
+    public event Action IntroFinished;
+    /// <summary>True once the intro has ended.</summary>
+    public bool IntroDone { get; private set; }
 
     // VContainer calls this after creation.
     /// <summary>Receives the services the boss needs.</summary>
@@ -227,11 +236,51 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         telegraphs.Clear();
     }
 
-    /// <summary>Shows or hides the invulnerability shield.</summary>
+    /// <summary>
+    /// Shows or hides the invulnerability shield. The shield's particles loop, so after it has opened once they are
+    /// frozen (see <see cref="shieldHoldAfter"/>) and it stays steady until hidden.
+    /// </summary>
     public void SetShieldVisible(bool visible)
     {
-        if (invulnerableShield != null)
-            invulnerableShield.SetActive(visible);
+        if (invulnerableShield == null)
+            return;
+        var wasVisible = invulnerableShield.activeSelf;
+        if (shieldHold != null)
+        {
+            StopCoroutine(shieldHold);
+            shieldHold = null;
+        }
+        invulnerableShield.SetActive(visible);
+        if (!visible || wasVisible)
+            return;
+
+        // Restart so a shield frozen earlier opens fresh, then hold it once open.
+        var systems = invulnerableShield.GetComponentsInChildren<ParticleSystem>();
+        foreach (var system in systems)
+        {
+            system.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            system.Play(false);
+        }
+        if (shieldHoldAfter > 0f && isActiveAndEnabled)
+            shieldHold = StartCoroutine(HoldShield(systems));
+    }
+
+    /// <summary>Marks the intro as over and raises <see cref="IntroFinished"/> (once).</summary>
+    public void NotifyIntroFinished()
+    {
+        if (IntroDone) return;
+        IntroDone = true;
+        IntroFinished?.Invoke();
+    }
+
+    /// <summary>Freezes the shield's particles once the open effect has played.</summary>
+    private System.Collections.IEnumerator HoldShield(ParticleSystem[] systems)
+    {
+        yield return new WaitForSeconds(shieldHoldAfter);
+        foreach (var system in systems)
+            if (system != null)
+                system.Pause(false);
+        shieldHold = null;
     }
 
     /// <summary>Draws the arena box and the current attack's gizmos in the Scene view.</summary>

@@ -3,12 +3,13 @@
  * File:           SentinelPhaseActivator.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-17
+ * Date Modified:  2026-11-19
  * Description:    Wakes Eye Sentinels when the boss reaches a set phase (and optionally puts them to sleep later).
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
+ *   2026-11-19  Yu-Hsuan Chen  Phase 0 eyes wake when the boss intro actually ends
  */
 using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - injects TimeManager so the wake-up delay follows the game's pause.
@@ -51,13 +52,20 @@ public sealed class SentinelPhaseActivator : MonoBehaviour, IFrameTick
         boss.PhaseChanged += OnPhaseChanged;
         timeManager.RegisterFrame(this);
         if (activateAtPhase == 0)
-            ScheduleWake(boss.Data.introDuration);
+        {
+            if (boss.IntroDone) ScheduleWake(0f);
+            else boss.IntroFinished += OnIntroFinished;
+        }
     }
 
     /// <summary>Unsubscribes.</summary>
     private void OnDestroy()
     {
-        if (boss != null) boss.PhaseChanged -= OnPhaseChanged;
+        if (boss != null)
+        {
+            boss.PhaseChanged -= OnPhaseChanged;
+            boss.IntroFinished -= OnIntroFinished;
+        }
         if (timeManager != null) timeManager.UnregisterFrame(this);
     }
 
@@ -89,6 +97,9 @@ public sealed class SentinelPhaseActivator : MonoBehaviour, IFrameTick
         if (phase >= activateAtPhase && wakeTimer < 0f)
             ScheduleWake(boss.Data.phaseTransitionDuration);
     }
+
+    /// <summary>Phase 0: the boss starts attacking now.</summary>
+    private void OnIntroFinished() => ScheduleWake(0f);
 
     /// <summary>Wakes the eyes after the boss's own wait plus the extra delay.</summary>
     private void ScheduleWake(float bossWait) => wakeTimer = Mathf.Max(0f, bossWait) + extraDelay;

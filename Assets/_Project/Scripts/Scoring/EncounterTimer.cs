@@ -2,13 +2,14 @@
  * Program:        Echoes of Guilt
  * File:           EncounterTimer.cs
  * Author:         Siying Li
- * Last Modified:  Siying Li
- * Date Modified:  2026-11-01
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-19
  * Description:    Measures how long the boss encounter takes and reports it to scoring.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
  *   2026-11-01  Siying Li  Add Scoring
+ *   2026-11-19  Yu-Hsuan Chen  Start timing when the fight begins (after the boss intro)
  */
 using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - injects TimeManager and ScoringManager.
@@ -33,12 +34,19 @@ public class EncounterTimer : MonoBehaviour, IFrameTick
         this.scoring = scoring;
     }
 
-    /// <summary>Resets the score and starts timing.</summary>
+    /// <summary>Registers for ticks; timing waits for <see cref="Begin"/>.</summary>
     private void Start()
     {
-        scoring.BeginEncounter();
-        running = true;
         timeManager.RegisterFrame(this);
+    }
+
+    /// <summary>Resets the score and starts timing. Called by EncounterFlow when the fight begins.</summary>
+    public void Begin()
+    {
+        if (running) return;
+        scoring.BeginEncounter();
+        Elapsed = 0f;
+        running = true;
     }
 
     /// <summary>Unregisters from the time manager.</summary>

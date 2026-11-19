@@ -3,7 +3,7 @@
  * File:           EyeSentinelData.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-18
+ * Date Modified:  2026-11-19
  * Description:    ScriptableObject holding the Eye Sentinel's attack timings and laser values.
  * External Code:  None
  *
@@ -11,6 +11,7 @@
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
+ *   2026-11-19  Yu-Hsuan Chen  Add the entry move speed
  */
 using UnityEngine;
 
@@ -46,6 +47,8 @@ public sealed class EyeSentinelData : ScriptableObject
     [Min(0f)] public float chaseDeadZone = 0.2f;
 
     [Header("Wake & stun")]
+    [Tooltip("Units per second the eye moves to its entry point when activated (if the controller has one).")]
+    [Min(0f)] public float entrySpeed = 2f;
     [Tooltip("Seconds the eye stays still playing its wake-up taunt before it starts patrolling.")]
     [Min(0f)] public float wakeDuration = 1.5f;
     [Tooltip("Seconds the eye is stunned (no sight, no laser) after the player hits it.")]
