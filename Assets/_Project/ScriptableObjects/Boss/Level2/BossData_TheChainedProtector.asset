@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossData_TheChainedProtector
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   maxHealth: 100
-  introDuration: 1
+  introDuration: 10.4
   phaseTransitionDuration: 1
   invulnerableDuringTransition: 1
   phases:

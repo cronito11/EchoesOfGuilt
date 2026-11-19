@@ -3,14 +3,15 @@
  * File:           EyeSentinelStates.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-18
- * Description:    Eye Sentinel states: Dormant, Wake, Patrol, Charge, Fire, Cooldown, Stunned.
+ * Date Modified:  2026-11-19
+ * Description:    Eye Sentinel states: Dormant, Enter, Wake, Patrol, Charge, Fire, Cooldown, Stunned.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
+ *   2026-11-19  Yu-Hsuan Chen  Add the entry move before the wake-up
  */
 using UnityEngine;
 
@@ -71,7 +72,37 @@ public sealed class EyeDormantState : EyeSentinelState
         Context.Sensor.ResetSensor();
         Context.IsAttacking = false;
         Context.IsStunned = false;
+        Context.IsEntering = false;
+        Context.IsWaking = false;
     }
+}
+
+/// <summary>Just activated: moves to the entry point (walk-forward animation), then wakes up.</summary>
+public sealed class EyeEnterState : EyeSentinelState
+{
+    private const float ArriveDistance = 0.02f;
+
+    /// <summary>Creates the state.</summary>
+    public EyeEnterState(IEyeSentinelContext context) : base(context) { }
+    /// <summary>Starts the walk with no sight or laser.</summary>
+    public override void Enter()
+    {
+        Context.Laser.Stop();
+        Context.Sensor.ResetSensor();
+        Context.IsEntering = true;
+    }
+    /// <summary>Moves toward the entry point; wakes up on arrival.</summary>
+    public override void Tick(float deltaTime)
+    {
+        var body = Context.MovedBody;
+        var target = Context.EntryPoint != null ? Context.EntryPoint.position : body.position;
+        var speed = Context.Data.entrySpeed;
+        body.position = speed > 0f ? Vector3.MoveTowards(body.position, target, speed * deltaTime) : target;
+        if ((body.position - target).sqrMagnitude <= ArriveDistance * ArriveDistance)
+            Context.ChangeState(new EyeWakeState(Context));
+    }
+    /// <summary>Ends the walk.</summary>
+    public override void Exit() => Context.IsEntering = false;
 }
 
 /// <summary>Just woken up: stays still for the wake-up taunt, then starts patrolling.</summary>
@@ -79,6 +110,14 @@ public sealed class EyeWakeState : EyeSentinelTimedState
 {
     /// <summary>Creates the state.</summary>
     public EyeWakeState(IEyeSentinelContext context) : base(context, context.Data.wakeDuration) { }
+    /// <summary>Starts the wake-up taunt.</summary>
+    public override void Enter()
+    {
+        Context.IsWaking = true;
+        Context.NotifyWoke();
+    }
+    /// <summary>Ends the taunt.</summary>
+    public override void Exit() => Context.IsWaking = false;
     /// <summary>Starts patrolling.</summary>
     protected override void Complete() => Context.ChangeState(new EyePatrolState(Context));
 }

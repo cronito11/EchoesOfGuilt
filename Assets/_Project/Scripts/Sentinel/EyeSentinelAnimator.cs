@@ -3,27 +3,29 @@
  * File:           EyeSentinelAnimator.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-18
+ * Date Modified:  2026-11-19
  * Description:    Drives the Eye Sentinel model's Animator from its controller's state.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
+ *   2026-11-19  Yu-Hsuan Chen  Drive the entry walk
  */
 using UnityEngine;
 
 /// <summary>
 /// Feeds AC_EyeSentinel (Tools > Echoes of Guilt > Build Eye Sentinel Animator) from
-/// <see cref="EyeSentinelController"/>: awake/asleep, sideways movement, attack and stun.
+/// <see cref="EyeSentinelController"/>: awake/asleep, entry walk, sideways movement, attack and stun.
 /// </summary>
 [RequireComponent(typeof(EyeSentinelController))]
 public sealed class EyeSentinelAnimator : MonoBehaviour
 {
     private static readonly int AwakeId = Animator.StringToHash("Awake");
-    private static readonly int WakeId = Animator.StringToHash("Wake");
+    private static readonly int WakingId = Animator.StringToHash("Waking");
     private static readonly int MoveXId = Animator.StringToHash("MoveX");
     private static readonly int AttackingId = Animator.StringToHash("Attacking");
     private static readonly int StunnedId = Animator.StringToHash("Stunned");
+    private static readonly int EnteringId = Animator.StringToHash("Entering");
 
     [Tooltip("The model's Animator. Auto-found in children if empty.")]
     [SerializeField] private Animator animator;
@@ -42,20 +44,8 @@ public sealed class EyeSentinelAnimator : MonoBehaviour
         if (animator == null) animator = GetComponentInChildren<Animator>();
     }
 
-    /// <summary>Listens for the wake-up.</summary>
-    private void Start()
-    {
-        lastPosition = sentinel.MovedBody.position;
-        sentinel.Woke += OnWoke;
-        // "Start Active" may have woken the eye before this Start ran.
-        if (sentinel.IsAwake) OnWoke();
-    }
-
-    /// <summary>Stops listening.</summary>
-    private void OnDestroy()
-    {
-        if (sentinel != null) sentinel.Woke -= OnWoke;
-    }
+    /// <summary>Remembers the starting position for the movement speed.</summary>
+    private void Start() => lastPosition = sentinel.MovedBody.position;
 
     /// <summary>Copies the controller's state into the Animator parameters.</summary>
     private void Update()
@@ -72,10 +62,7 @@ public sealed class EyeSentinelAnimator : MonoBehaviour
         animator.SetFloat(MoveXId, moveX, moveDamping, Time.deltaTime);
         animator.SetBool(AttackingId, sentinel.IsAttacking);
         animator.SetBool(StunnedId, sentinel.IsStunned);
-    }
-
-    private void OnWoke()
-    {
-        if (animator != null) animator.SetTrigger(WakeId);
+        animator.SetBool(EnteringId, sentinel.IsEntering);
+        animator.SetBool(WakingId, sentinel.IsWaking);
     }
 }

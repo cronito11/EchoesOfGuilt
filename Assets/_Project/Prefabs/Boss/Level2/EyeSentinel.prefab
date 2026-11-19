@@ -65,8 +65,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
   m_LocalPosition: {x: -0, y: 2.5, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 86982242425820563}
   m_Father: {fileID: 0}
@@ -109,6 +109,7 @@ MonoBehaviour:
   patrol: {fileID: 2481118819758902182}
   laser: {fileID: 2723584600662271274}
   body: {fileID: 0}
+  entryPoint: {fileID: 0}
   startActive: 0
   currentStatusDebug: 
 --- !u!114 &485644557565489641
@@ -131,7 +132,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   range: 8
-  viewAngle: 60
+  viewAngle: 90
   scanInterval: 0.1
   loseSightGrace: 0.5
 --- !u!114 &2481118819758902182

@@ -2,13 +2,14 @@
  * Program:        Echoes of Guilt
  * File:           ObjectPoolManager.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-01
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-18
  * Description:    Pool manager that keeps one UnityEngine.Pool.ObjectPool per prefab.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
- *   2026-11-01  Chiayi Lin  Add attack
+ *   2026-11-01  Chiayi Lin     Add attack
+ *   2026-11-18  Yu-Hsuan Chen  Activate pooled objects at their spawn position
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -46,8 +47,19 @@ public sealed class ObjectPoolManager : MonoBehaviour, IObjectPoolService
             pools.Add(prefab, pool);
         }
 
+        // Move first, then activate: an object activated at its old position (or the prefab's saved one) keeps
+        // that pose in its Rigidbody, and interpolation would draw it, and its triggers would sit, in the wrong place.
         var instance = pool.Get();
         instance.transform.SetPositionAndRotation(position, rotation);
+        instance.gameObject.SetActive(true);
+        if (instance.TryGetComponent(out Rigidbody body))
+        {
+            body.position = position;
+            body.rotation = rotation;
+        }
+
+        foreach (var poolable in instance.GetComponentsInChildren<IPoolable>(true))
+            poolable.OnSpawned();
         return (T)instance;
     }
 
@@ -99,14 +111,10 @@ public sealed class ObjectPoolManager : MonoBehaviour, IObjectPoolService
             return instance;
         }
 
-        /// <summary>Activates the instance and notifies its IPoolable components.</summary>
+        /// <summary>Re-parents the instance; Spawn positions and activates it afterwards.</summary>
         private void OnGet(Component instance)
         {
             instance.transform.SetParent(manager.transform);
-            instance.gameObject.SetActive(true);
-
-            foreach (var poolable in instance.GetComponentsInChildren<IPoolable>(true))
-                poolable.OnSpawned();
         }
 
         /// <summary>Notifies IPoolable components and deactivates the instance.</summary>

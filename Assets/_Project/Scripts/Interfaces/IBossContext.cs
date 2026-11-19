@@ -3,7 +3,7 @@
  * File:           IBossContext.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-19
  * Description:    Contract exposing the boss's shared data and services to its state machine states.
  * External Code:  None
  *
@@ -15,6 +15,7 @@
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
  *   2026-11-16  Yu-Hsuan Chen  Track non-projectile hazards for Level2 boss attacks
+ *   2026-11-19  Yu-Hsuan Chen  Report the end of the boss intro
  */
 using UnityEngine;
 
@@ -49,4 +50,6 @@ public interface IBossContext
     void ClearTelegraphs();
     /// <summary>Shows or hides the boss's shield visual.</summary>
     void SetShieldVisible(bool visible);
+    /// <summary>Called by the intro state when the intro is over (the fight starts).</summary>
+    void NotifyIntroFinished();
 }
