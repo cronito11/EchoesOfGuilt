@@ -2,19 +2,20 @@
  * Program:        Echoes of Guilt
  * File:           BossTelegraph.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-10
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-19
  * Description:    Blinking warning area shown before a boss attack lands.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
+ *   2026-11-19  Chiayi Lin     Fade the warning out on death and phase change
  */
 using UnityEngine;
 
 /// <summary>Warning area that blinks faster as a boss attack gets closer.</summary>
-public class BossTelegraph : MonoBehaviour
+public class BossTelegraph : MonoBehaviour, IFadeOutHandler
 {
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -39,6 +40,8 @@ public class BossTelegraph : MonoBehaviour
     private float elapsed;
     private float phase;
     private bool searchedRenderer;
+    private float lastAlpha;
+    private float fadeStartAlpha;
 
     /// <summary>Shows the warning at a position and size.</summary>
     public void Show(Vector3 center, Vector3 size, float duration)
@@ -92,9 +95,16 @@ public class BossTelegraph : MonoBehaviour
         Apply(Mathf.Lerp(minAlpha, maxAlpha, Mathf.Max(blink, progress * progress)));
     }
 
+    /// <summary>Starts fading from the current alpha (the blink stops: the owner no longer ticks it).</summary>
+    public void BeginFadeOut() => fadeStartAlpha = lastAlpha;
+
+    /// <summary>Fades the quad toward transparent; the child particle effects are faded by the fader.</summary>
+    public void TickFadeOut(float progress) => Apply(fadeStartAlpha * (1f - progress));
+
     /// <summary>Writes the colour with the given alpha to the quad.</summary>
     private void Apply(float alpha)
     {
+        lastAlpha = alpha;
         // Only a quad (MeshRenderer) is tinted; particle renderers keep their own colours.
         if (rend == null && !searchedRenderer)
         {

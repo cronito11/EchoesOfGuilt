@@ -2,7 +2,7 @@
  * Program:        Echoes of Guilt
  * File:           IBossContext.cs
  * Author:         Chiayi Lin
- * Last Modified:  Yu-Hsuan Chen
+ * Last Modified:  Chiayi Lin
  * Date Modified:  2026-11-19
  * Description:    Contract exposing the boss's shared data and services to its state machine states.
  * External Code:  None
@@ -16,6 +16,7 @@
  *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
  *   2026-11-16  Yu-Hsuan Chen  Track non-projectile hazards for Level2 boss attacks
  *   2026-11-19  Yu-Hsuan Chen  Report the end of the boss intro
+ *   2026-11-19  Chiayi Lin     Fade hazards and telegraphs out instead of removing them at once
  */
 using UnityEngine;
 
@@ -42,12 +43,12 @@ public interface IBossContext
     T SpawnHazard<T>(T prefab, Vector3 position, Quaternion rotation) where T : Component;
     /// <summary>Returns a hazard to the pool and stops tracking it.</summary>
     void DespawnHazard(Component hazard);
-    /// <summary>Despawns every active hazard (used on phase change or boss death).</summary>
+    /// <summary>Fades out every active hazard (used on phase change, boss death or player death).</summary>
     void ClearHazards();
     /// <summary>Shows a warning area before an attack lands.</summary>
     BossTelegraph ShowTelegraph(Vector3 center, Vector3 size, float duration, BossTelegraph prefab = null);
-    /// <summary>Removes all visible telegraphs.</summary>
-    void ClearTelegraphs();
+    /// <summary>Removes all visible telegraphs, at once or fading out.</summary>
+    void ClearTelegraphs(bool fade = false);
     /// <summary>Shows or hides the boss's shield visual.</summary>
     void SetShieldVisible(bool visible);
     /// <summary>Called by the intro state when the intro is over (the fight starts).</summary>

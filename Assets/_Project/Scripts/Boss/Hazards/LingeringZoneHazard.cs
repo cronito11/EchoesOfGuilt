@@ -2,13 +2,14 @@
  * Program:        Echoes of Guilt
  * File:           LingeringZoneHazard.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-19
  * Description:    Pooled hazard zone that slows and drains the sanity of hostile targets standing in it.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-11-19  Chiayi Lin     Stop draining and slowing while fading out
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,7 +22,7 @@ using VContainer;
 /// Needs a trigger collider (plus a kinematic Rigidbody so the pool can move it cheaply).
 /// </summary>
 [RequireComponent(typeof(Collider))]
-public sealed class LingeringZoneHazard : MonoBehaviour, IPoolable, IFrameTick
+public sealed class LingeringZoneHazard : MonoBehaviour, IPoolable, IFrameTick, IFadeOutHandler
 {
     [SerializeField] private Faction faction = Faction.Enemy;
 
@@ -68,6 +69,16 @@ public sealed class LingeringZoneHazard : MonoBehaviour, IPoolable, IFrameTick
         timeManager.UnregisterFrame(this);
         ReleaseAll();
     }
+
+    /// <summary>Stops draining and removes its slow; the fader turns the collider off, so no exit event fires.</summary>
+    public void BeginFadeOut()
+    {
+        isActive = false;
+        ReleaseAll();
+    }
+
+    /// <summary>Nothing to animate; the zone's particles are faded by the fader.</summary>
+    public void TickFadeOut(float progress) { }
 
     /// <summary>Counts down the lifetime and drains sanity from targets inside every tick interval.</summary>
     public void Tick(float deltaTime)
