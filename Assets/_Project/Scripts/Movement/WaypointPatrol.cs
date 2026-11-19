@@ -10,6 +10,7 @@
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
+ *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
  */
 using UnityEngine;
 
@@ -50,6 +51,8 @@ public sealed class WaypointPatrol : MonoBehaviour
     public bool HasRoute => points != null && points.Length > 0;
     /// <summary>The object this patrol moves.</summary>
     public Transform MovedBody => Body;
+    /// <summary>Patrol speed in units per second.</summary>
+    public float Speed => speed;
 
     /// <summary>Leftmost and rightmost waypoint X; false when there is no route.</summary>
     public bool TryGetRangeX(out float min, out float max)

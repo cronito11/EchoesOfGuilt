@@ -10,6 +10,7 @@
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
+ *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
  */
 using System;
 using UnityEngine;
@@ -19,10 +20,10 @@ using VContainer;
 /// <summary>
 /// A patrolling eye that fires a laser when it sees the player. It does not know about any boss:
 /// something else (e.g. <see cref="SentinelPhaseActivator"/>) calls <see cref="Activate"/>.
-/// It goes dormant for good when the player or the boss is defeated.
+/// It goes dormant for good when the player or the boss is defeated. It can't die: a player hit stuns it.
 /// Add this GameObject to the scene's MainScope "Auto Inject Game Objects" list.
 /// </summary>
-public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, IFrameTick
+public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, IFrameTick, IDamageable
 {
     [SerializeField] private EyeSentinelData data;
     [SerializeField] private VisionSensor sensor;
@@ -41,6 +42,8 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     private bool awake;
     private bool encounterOver;
     private Quaternion restRotation;
+    private bool stunned;
+    private float stunImmunityTimer;
 
     private Transform Body => body != null ? body : transform;
 
@@ -50,6 +53,28 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     public LaserBeam Laser => laser;
     /// <summary>True while the eye is active (not dormant).</summary>
     public bool IsAwake => awake;
+    /// <summary>True from the aim lock until the beam stops.</summary>
+    public bool IsAttacking { get; set; }
+    /// <summary>True while stunned by a hit. Starts the post-stun immunity when it ends.</summary>
+    public bool IsStunned
+    {
+        get => stunned;
+        set
+        {
+            if (stunned && !value && data != null)
+                stunImmunityTimer = data.stunImmunity;
+            stunned = value;
+        }
+    }
+    /// <summary>The transform that actually moves (the patrol's body, or this object).</summary>
+    public Transform MovedBody => patrol != null ? patrol.MovedBody : transform;
+    /// <summary>Raised when the eye wakes up (drives the wake-up animation).</summary>
+    public event Action Woke;
+
+    /// <summary>Hit by the player's shots.</summary>
+    public Faction Faction => Faction.Enemy;
+    /// <summary>Only an awake, un-stunned eye reacts to hits.</summary>
+    public bool IsInvulnerable => !awake || stunned || stunImmunityTimer > 0f;
 
     // VContainer calls this after creation.
     /// <summary>Receives the services the eye needs.</summary>
@@ -91,7 +116,8 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     {
         if (awake || encounterOver) return;
         awake = true;
-        stateMachine.ChangeState(new EyePatrolState(this));
+        stateMachine.ChangeState(new EyeWakeState(this));
+        Woke?.Invoke();
     }
 
     /// <summary>Puts the eye to sleep and turns the laser off.</summary>
@@ -105,6 +131,8 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     /// <summary>Ticks sight (while awake), the current state and the laser.</summary>
     public void Tick(float deltaTime)
     {
+        if (stunImmunityTimer > 0f)
+            stunImmunityTimer -= deltaTime;
         if (awake)
             sensor.Tick(deltaTime);
         stateMachine.Tick(deltaTime);
@@ -141,6 +169,16 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
             return;
         position.x = Mathf.MoveTowards(position.x, targetX, data.chaseSpeed * deltaTime);
         mover.position = position;
+    }
+
+    /// <summary>A player hit doesn't hurt the eye; it stuns it (see <see cref="EyeStunnedState"/>).</summary>
+    public void TakeDamage(float amount)
+    {
+        if (amount <= 0f || IsInvulnerable)
+            return;
+        stunned = true; // block further hits this frame; the state confirms it on Enter
+        laser.Stop();
+        ChangeState(new EyeStunnedState(this));
     }
 
     /// <summary>Queues a state change; ignored while dormant so a late change cannot wake the eye.</summary>
