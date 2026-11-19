@@ -2,7 +2,7 @@
  * Program:        Echoes of Guilt
  * File:           EyeSentinelController.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
+ * Last Modified:  Chiayi Lin
  * Date Modified:  2026-11-19
  * Description:    Eye Sentinel brain: runs its state machine and ticks its sensor, patrol and laser.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
@@ -12,6 +12,7 @@
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
  *   2026-11-19  Yu-Hsuan Chen  Move to an entry point when activated
+ *   2026-11-19  Chiayi Lin     Fade the laser out when the encounter ends
  */
 using System;
 using UnityEngine;
@@ -208,7 +209,7 @@ public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, 
     {
         encounterOver = true;
         Deactivate();
-        // Stop at once: the dormant state is only entered on the next tick.
-        laser.Stop();
+        // Stop hurting at once (the dormant state is only entered on the next tick), but fade the beam out.
+        laser.FadeOut();
     }
 }

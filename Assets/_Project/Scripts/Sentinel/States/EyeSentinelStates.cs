@@ -2,7 +2,7 @@
  * Program:        Echoes of Guilt
  * File:           EyeSentinelStates.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
+ * Last Modified:  Chiayi Lin
  * Date Modified:  2026-11-19
  * Description:    Eye Sentinel states: Dormant, Enter, Wake, Patrol, Charge, Fire, Cooldown, Stunned.
  * External Code:  None
@@ -12,6 +12,7 @@
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
  *   2026-11-19  Yu-Hsuan Chen  Add the entry move before the wake-up
+ *   2026-11-19  Chiayi Lin     Fade the laser out when going dormant
  */
 using UnityEngine;
 
@@ -65,10 +66,10 @@ public sealed class EyeDormantState : EyeSentinelState
 {
     /// <summary>Creates the state.</summary>
     public EyeDormantState(IEyeSentinelContext context) : base(context) { }
-    /// <summary>Turns the laser off and forgets the target.</summary>
+    /// <summary>Fades the laser out and forgets the target.</summary>
     public override void Enter()
     {
-        Context.Laser.Stop();
+        Context.Laser.FadeOut();
         Context.Sensor.ResetSensor();
         Context.IsAttacking = false;
         Context.IsStunned = false;
@@ -209,10 +210,11 @@ public sealed class EyeFireState : EyeSentinelTimedState
     public override void Enter() => Context.Laser.Fire();
     /// <summary>Rests after firing.</summary>
     protected override void Complete() => Context.ChangeState(new EyeCooldownState(Context));
-    /// <summary>Turns the beam off.</summary>
+    /// <summary>Turns the beam off, unless it is already fading out (the encounter ended mid-shot).</summary>
     public override void Exit()
     {
-        Context.Laser.Stop();
+        if (!Context.Laser.IsFading)
+            Context.Laser.Stop();
         Context.IsAttacking = false;
     }
 }

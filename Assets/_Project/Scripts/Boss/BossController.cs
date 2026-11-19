@@ -2,7 +2,7 @@
  * Program:        Echoes of Guilt
  * File:           BossController.cs
  * Author:         Chiayi Lin
- * Last Modified:  Yu-Hsuan Chen
+ * Last Modified:  Chiayi Lin
  * Date Modified:  2026-11-19
  * Description:    Main boss MonoBehaviour: runs the state machine, phases, hazards, telegraphs and shield.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
@@ -19,6 +19,8 @@
  *   2026-11-16  Yu-Hsuan Chen  Use the shared StateMachine and Track non-projectile hazards for Level2 boss attacks
  *   2026-11-19  Yu-Hsuan Chen  Shield opens once and holds instead of looping
  *   2026-11-19  Yu-Hsuan Chen  Raise IntroFinished when the intro ends
+ *   2026-11-19  Chiayi Lin     Fade hazards and telegraphs out instead of removing them at once
+ *   2026-11-19  Chiayi Lin     Start the fade on death / phase change, before the attack state clears its warnings
  */
 using System;
 using System.Collections.Generic;
@@ -41,6 +43,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     [SerializeField] private GameObject invulnerableShield;
     [Tooltip("Seconds after the shield appears before its particles freeze, so the open effect plays once. 0 = never freeze (loops).")]
     [SerializeField, Min(0f)] private float shieldHoldAfter = 1f;
+    [Tooltip("Seconds cleared hazards and warnings take to fade out (no damage meanwhile).")]
+    [SerializeField, Min(0.01f)] private float hazardFadeDuration = 0.6f;
     [SerializeField] private string currentStatusDebug;
 
     // Every pooled hazard spawned by an attack (projectiles and other hazards), so they can all be cleared.
@@ -56,6 +60,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     private bool standingDown;
     private IEncounterEvents encounterEvents;
     private Coroutine shieldHold;
+    // Cleared hazards and telegraphs fade out here before going back to the pool.
+    private PooledFadeOut fader;
 
     public BossData Data => data;
     public BossHealth Health => health;
@@ -94,6 +100,8 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         if (telegraphPrefab == null)
             Debug.LogWarning($"{nameof(BossController)} has no telegraph prefab; attack warnings will not be shown.", this);
         SetShieldVisible(false);
+        if (pool != null)
+            fader = new PooledFadeOut(pool, hazardFadeDuration);
         health.Damaged += OnDamaged;
         health.Died += OnDied;
         encounterEvents.PlayerDefeated += OnPlayerDied;
@@ -123,6 +131,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         for (var i = 0; i < telegraphs.Count; i++)
             if (telegraphs[i] != null)
                 telegraphs[i].Tick(deltaTime);
+        fader?.Tick(deltaTime);
         currentStatusDebug = stateMachine.Current?.GetType().Name;
     }
 
@@ -149,7 +158,19 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         // Block further hits immediately: the transition state only enters on the next Tick, and other
         // projectiles landing this frame would otherwise carry damage past the threshold (or skip a phase).
         health.IsInvulnerable = data.invulnerableDuringTransition;
+        if (!defeated)
+            FadeOutAttacks();
         ChangeState(new BossPhaseTransitionState(this));
+    }
+
+    /// <summary>
+    /// Starts fading every hazard and warning out right now. It must run before the next state is entered:
+    /// the attack state's Exit clears its warnings at once, which would skip the fade.
+    /// </summary>
+    private void FadeOutAttacks()
+    {
+        ClearHazards();
+        ClearTelegraphs(true);
     }
 
     /// <summary>Makes the boss stand down when the player dies.</summary>
@@ -158,6 +179,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         // Stop attacking while the player's death animation plays.
         if (defeated || standingDown) return;
         standingDown = true;
+        FadeOutAttacks();
         // Bypasses the ChangeState guard on purpose: this is the final state.
         stateMachine.ChangeState(new BossStandDownState(this));
     }
@@ -166,6 +188,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     private void OnDied()
     {
         defeated = true;
+        FadeOutAttacks();
         if (anim != null) anim.PlayDeath();
         // Bypasses the ChangeState guard on purpose: this is the final state.
         stateMachine.ChangeState(new BossDefeatedState(this));
@@ -206,12 +229,12 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             pool.Despawn(hazard);
     }
 
-    /// <summary>Despawns all active hazards.</summary>
+    /// <summary>Fades out all active hazards: they stop hurting at once and return to the pool when faded.</summary>
     public void ClearHazards()
     {
         foreach (var hazard in hazards)
             if (hazard != null && hazard.gameObject.activeSelf)
-                pool.Despawn(hazard);
+                Remove(hazard, true);
         hazards.Clear();
     }
 
@@ -227,13 +250,22 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         return telegraph;
     }
 
-    /// <summary>Despawns all telegraphs.</summary>
-    public void ClearTelegraphs()
+    /// <summary>Removes all telegraphs, at once or with a fade (e.g. on death or a phase change).</summary>
+    public void ClearTelegraphs(bool fade = false)
     {
         foreach (var telegraph in telegraphs)
             if (telegraph != null && telegraph.gameObject.activeSelf)
-                pool.Despawn(telegraph);
+                Remove(telegraph, fade);
         telegraphs.Clear();
+    }
+
+    /// <summary>Returns a pooled object at once, or hands it to the fader.</summary>
+    private void Remove(Component instance, bool fade)
+    {
+        if (fade && fader != null)
+            fader.Begin(instance);
+        else
+            pool.Despawn(instance);
     }
 
     /// <summary>

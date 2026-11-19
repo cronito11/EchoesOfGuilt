@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           BossStates.cs
  * Author:         Chiayi Lin
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-18
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-19
  * Description:    Concrete boss states: intro, select, telegraph, attack, recovery, phase transition, stand-down, defeated.
  * External Code:  None
  *
@@ -17,6 +17,7 @@
  *   2026-11-18  Yu-Hsuan Chen  Pass the telegraph time to the boss animation
  *   2026-11-18  Yu-Hsuan Chen  Play the boss intro animation
  *   2026-11-19  Yu-Hsuan Chen  Report the end of the intro so the encounter can start
+ *   2026-11-19  Chiayi Lin     Fade warnings out on phase change, stand-down and defeat
  */
 using UnityEngine;
 
@@ -145,7 +146,7 @@ public sealed class BossPhaseTransitionState : BossTimedState
     {
         Context.ClearHazards();
         // Some attacks keep warnings during their attack phase (e.g. staggered shadow columns).
-        Context.ClearTelegraphs();
+        Context.ClearTelegraphs(true);
         Context.CurrentAttack = null;
         Context.Health.IsInvulnerable = Context.Data.invulnerableDuringTransition;
         Context.SetShieldVisible(Context.Data.invulnerableDuringTransition);
@@ -170,7 +171,7 @@ public sealed class BossStandDownState : BossState
     public override void Enter()
     {
         Context.ClearHazards();
-        Context.ClearTelegraphs();
+        Context.ClearTelegraphs(true);
         Context.CurrentAttack = null;
         Context.Health.IsInvulnerable = true;
         Context.SetShieldVisible(false);
@@ -188,7 +189,7 @@ public sealed class BossDefeatedState : BossState
     public override void Enter()
     {
         Context.ClearHazards();
-        Context.ClearTelegraphs();
+        Context.ClearTelegraphs(true);
         Context.CurrentAttack = null;
         Context.Health.IsInvulnerable = true;
         Context.SetShieldVisible(false); // invulnerable, but a shield on a dead boss would read wrong

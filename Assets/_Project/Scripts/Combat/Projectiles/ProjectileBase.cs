@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           ProjectileBase.cs
  * Author:         Chiayi Lin
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-19
  * Description:    Base class for pooled projectiles: movement tick, hit detection, damage and despawning.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -16,6 +16,7 @@
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-10  Yu-Hsuan Chen  Fix vfx error and warning
  *   2026-11-16  Yu-Hsuan Chen  Add despawnWhenBlocked so hazards can pass through invulnerable targets
+ *   2026-11-19  Chiayi Lin     Stop moving and hitting while fading out
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -24,7 +25,7 @@ using VContainer;
 
 [RequireComponent(typeof(Rigidbody), typeof(Collider))]
 /// <summary>Base class for pooled projectiles: lifetime, hits, damage and hit VFX; subclasses move it.</summary>
-public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
+public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable, IFadeOutHandler
 {
     [SerializeField] private LayerMask obstacleMask;
     [Tooltip("Despawn when hitting an invulnerable target (e.g. bullets on the boss shield). Turn off for hazards " +
@@ -101,6 +102,20 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         hitCount = 0;
         isActive = false;
     }
+
+    /// <summary>Stops moving, hitting and counting lifetime; the fader returns it to the pool afterwards.</summary>
+    public void BeginFadeOut()
+    {
+        isActive = false;
+        if (body != null && !body.isKinematic)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+    }
+
+    /// <summary>Nothing to animate; the projectile's particles are faded by the fader.</summary>
+    public void TickFadeOut(float progress) { }
 
     /// <summary>Counts down lifetime and moves the projectile.</summary>
     public void FixedTick(float fixedDeltaTime)

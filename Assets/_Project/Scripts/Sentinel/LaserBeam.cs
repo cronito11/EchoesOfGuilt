@@ -2,13 +2,16 @@
  * Program:        Echoes of Guilt
  * File:           LaserBeam.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-17
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-19
  * Description:    A raycast laser drawn with a LineRenderer: charges (aim line), fires (damage), stops.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
+ *   2026-11-19  Chiayi Lin     Add optional fire VFX that replaces the thick line while firing
+ *   2026-11-19  Chiayi Lin     Add FadeOut so the beam fades instead of vanishing when the encounter ends
+ *   2026-11-19  Chiayi Lin     Fade the fire VFX's particle alpha instead of only stopping emission
  */
 using UnityEngine;
 
@@ -23,7 +26,8 @@ public sealed class LaserBeam : MonoBehaviour
     {
         Off,
         Charging,
-        Firing
+        Firing,
+        Fading
     }
 
     [SerializeField] private LineRenderer line;
@@ -34,8 +38,18 @@ public sealed class LaserBeam : MonoBehaviour
     [SerializeField] private LayerMask hitMask;
     [SerializeField] private Color chargeColor = new(1f, 0.3f, 0.3f, 0.5f);
     [SerializeField] private Color fireColor = new(1f, 0.1f, 0.1f, 1f);
+    [Header("Fire VFX (optional)")]
+    [Tooltip("Plays while firing instead of the thick line (the charge line stays). Empty = use the line.")]
+    [SerializeField] private ParticleSystem fireVfx;
+    [Tooltip("The VFX's local axis the bolt travels along (vfx_Lightning_02 strikes along -Y).")]
+    [SerializeField] private Vector3 fireVfxAxis = Vector3.down;
+    [Tooltip("Seconds FadeOut takes to fade the line away (no damage meanwhile).")]
+    [SerializeField, Min(0.01f)] private float fadeOutDuration = 0.6f;
 
     private LaserSettings settings = LaserSettings.Default;
+    private ParticleFade vfxFade;
+    private float fadeElapsed;
+    private Color fadeStartColor;
     private BeamMode mode;
     private Vector3 direction = Vector3.right;
     private IDamageable lastTarget;
@@ -44,6 +58,8 @@ public sealed class LaserBeam : MonoBehaviour
     /// <summary>World position the beam starts from.</summary>
     public Vector3 Origin => origin != null ? origin.position : transform.position;
     public bool IsFiring => mode == BeamMode.Firing;
+    /// <summary>True while <see cref="FadeOut"/> is fading the beam away.</summary>
+    public bool IsFading => mode == BeamMode.Fading;
 
     /// <summary>Finds the line if it was not assigned and hides the beam until it is used.</summary>
     private void Awake()
@@ -52,7 +68,10 @@ public sealed class LaserBeam : MonoBehaviour
             line = GetComponent<LineRenderer>();
         if (line == null)
             Debug.LogWarning($"{nameof(LaserBeam)} has no LineRenderer; the beam still hits but is invisible.", this);
+        if (fireVfx != null)
+            vfxFade = new ParticleFade(fireVfx.GetComponentsInChildren<ParticleSystem>(true));
         SetVisible(false);
+        StopVfx();
     }
 
     /// <summary>Shows the thin aiming line.</summary>
@@ -79,6 +98,15 @@ public sealed class LaserBeam : MonoBehaviour
         mode = BeamMode.Firing;
         lastTarget = null;
         hitTimer = 0f;
+        if (fireVfx != null)
+        {
+            // The VFX replaces the thick line; the hit test in Tick is unchanged.
+            SetVisible(false);
+            OrientVfx();
+            vfxFade?.Restore(); // a fade cut short by firing again must not leave the bolt see-through
+            fireVfx.Play(true);
+            return;
+        }
         SetStyle(settings.fireWidth, fireColor);
         SetVisible(true);
     }
@@ -89,6 +117,21 @@ public sealed class LaserBeam : MonoBehaviour
         mode = BeamMode.Off;
         lastTarget = null;
         SetVisible(false);
+        StopVfx();
+    }
+
+    /// <summary>
+    /// Stops hurting at once and fades out over <see cref="fadeOutDuration"/>: the line's alpha goes down and
+    /// the VFX keeps playing while its particles fade. Charging or firing again cancels the fade.
+    /// </summary>
+    public void FadeOut()
+    {
+        if (mode == BeamMode.Off || mode == BeamMode.Fading)
+            return;
+        mode = BeamMode.Fading;
+        lastTarget = null;
+        fadeElapsed = 0f;
+        fadeStartColor = line != null ? line.startColor : Color.clear;
     }
 
     /// <summary>Casts the beam, updates the line and applies damage while firing.</summary>
@@ -96,12 +139,17 @@ public sealed class LaserBeam : MonoBehaviour
     {
         if (mode == BeamMode.Off)
             return;
+        if (mode == BeamMode.Fading)
+        {
+            TickFade(deltaTime);
+            return;
+        }
 
         var start = Origin;
         var hasHit = Physics.Raycast(start, direction, out var hit, settings.range, hitMask,
             QueryTriggerInteraction.Ignore);
         var end = hasHit ? hit.point : start + direction * settings.range;
-        if (line != null)
+        if (line != null && line.enabled)
         {
             line.SetPosition(0, start);
             line.SetPosition(1, end);
@@ -109,6 +157,8 @@ public sealed class LaserBeam : MonoBehaviour
 
         if (mode != BeamMode.Firing)
             return;
+        if (fireVfx != null)
+            OrientVfx();
         var target = hasHit ? hit.collider.GetComponentInParent<IDamageable>() : null;
         ApplyHit(target, deltaTime);
     }
@@ -137,6 +187,42 @@ public sealed class LaserBeam : MonoBehaviour
             target.TakeDamage(settings.damage);
         if (settings.sanityDamage > 0f && target is ISanityModifiable sanity)
             sanity.DrainSanity(settings.sanityDamage);
+    }
+
+    /// <summary>Fades the line's alpha to zero (it stays where it was), then turns the beam off.</summary>
+    private void TickFade(float deltaTime)
+    {
+        fadeElapsed += deltaTime;
+        var progress = Mathf.Clamp01(fadeElapsed / fadeOutDuration);
+        if (line != null)
+        {
+            var color = fadeStartColor;
+            color.a *= 1f - progress;
+            line.startColor = color;
+            line.endColor = color;
+        }
+        vfxFade?.SetAlpha(1f - progress);
+        if (progress < 1f)
+            return;
+        mode = BeamMode.Off;
+        SetVisible(false);
+        StopVfx();
+    }
+
+    /// <summary>Puts the fire VFX at the beam origin with its bolt axis along the beam direction.</summary>
+    private void OrientVfx()
+    {
+        var vfxTransform = fireVfx.transform;
+        vfxTransform.position = Origin;
+        vfxTransform.rotation = Quaternion.FromToRotation(fireVfxAxis, direction);
+    }
+
+    /// <summary>Stops the fire VFX and clears its particles at once.</summary>
+    private void StopVfx()
+    {
+        if (fireVfx != null)
+            fireVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        vfxFade?.Restore();
     }
 
     /// <summary>Sets the line's width and colour.</summary>
