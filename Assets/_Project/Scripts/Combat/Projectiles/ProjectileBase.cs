@@ -155,9 +155,15 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable
         SpawnHitEffect(other);
         OnHit(target, other);
         hitCount++;
-        if (hitCount > PenetrationCount)
+        if (DespawnWhenPenetrationRunsOut && hitCount > PenetrationCount)
             Despawn();
     }
+
+    /// <summary>
+    /// Whether the projectile is removed once it has hit more targets than its penetration count.
+    /// Area hazards override this so they last their whole lifetime (each target is still hit only once).
+    /// </summary>
+    protected virtual bool DespawnWhenPenetrationRunsOut => true;
 
     /// <summary>Hook for subclasses to add extra behaviour on a hit.</summary>
     protected virtual void OnHit(IDamageable target, Collider hitCollider)

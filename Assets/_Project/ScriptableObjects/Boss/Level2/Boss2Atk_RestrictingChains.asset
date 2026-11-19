@@ -21,3 +21,10 @@ MonoBehaviour:
   chain: {fileID: 11400000, guid: 06e14a5e6cae11f43a4535f6e91a3c64, type: 2}
   safeRatio: 0.33333334
   safeZoneTelegraph: {fileID: 3811248554816854975, guid: 512e1836d7c8282498e1c67e430f8782, type: 3}
+  groundMarker: {fileID: 0}
+  groundMarkerHeight: 0.3
+  groundMarkerYOffset: 0
+  groundMarkerVfx: {fileID: 3744133877081091469, guid: 7c58b6dc7446f4a4683b2862f14c22e6, type: 3}
+  groundMarkerVfxDiameter: 3
+  groundMarkerVfxDepthScale: 1
+  groundMarkerVfxFadeTime: 0.2

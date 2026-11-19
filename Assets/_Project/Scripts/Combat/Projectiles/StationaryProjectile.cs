@@ -20,4 +20,7 @@ public sealed class StationaryProjectile : ProjectileBase
     protected override void Move(float deltaTime)
     {
     }
+
+    /// <summary>Area strikes stay (with their effects) until their lifetime ends, even after hitting the player.</summary>
+    protected override bool DespawnWhenPenetrationRunsOut => false;
 }

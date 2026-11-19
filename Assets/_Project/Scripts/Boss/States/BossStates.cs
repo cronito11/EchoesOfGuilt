@@ -112,6 +112,8 @@ public sealed class BossActiveAttackState : BossTimedState
     /// <summary>Switches to recovery.</summary>
     protected override void Complete()
         => Context.ChangeState(new BossRecoveryState(Context, data.recoveryDuration));
+    /// <summary>Removes warnings shown during the attack (e.g. floor markers) as soon as it ends.</summary>
+    public override void Exit() => Context.ClearTelegraphs();
 }
 
 /// <summary>Recovery: short pause after an attack, giving the player a window to fight back.</summary>
