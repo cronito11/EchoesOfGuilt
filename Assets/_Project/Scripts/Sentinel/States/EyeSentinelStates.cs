@@ -4,12 +4,13 @@
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
  * Date Modified:  2026-11-18
- * Description:    Eye Sentinel states: Dormant, Patrol, Charge, Fire, Cooldown.
+ * Description:    Eye Sentinel states: Dormant, Wake, Patrol, Charge, Fire, Cooldown, Stunned.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
+ *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
  */
 using UnityEngine;
 
@@ -68,7 +69,37 @@ public sealed class EyeDormantState : EyeSentinelState
     {
         Context.Laser.Stop();
         Context.Sensor.ResetSensor();
+        Context.IsAttacking = false;
+        Context.IsStunned = false;
     }
+}
+
+/// <summary>Just woken up: stays still for the wake-up taunt, then starts patrolling.</summary>
+public sealed class EyeWakeState : EyeSentinelTimedState
+{
+    /// <summary>Creates the state.</summary>
+    public EyeWakeState(IEyeSentinelContext context) : base(context, context.Data.wakeDuration) { }
+    /// <summary>Starts patrolling.</summary>
+    protected override void Complete() => Context.ChangeState(new EyePatrolState(Context));
+}
+
+/// <summary>Hit by the player: no sight and no laser for a while, then back to patrolling.</summary>
+public sealed class EyeStunnedState : EyeSentinelTimedState
+{
+    /// <summary>Creates the state.</summary>
+    public EyeStunnedState(IEyeSentinelContext context) : base(context, context.Data.stunDuration) { }
+    /// <summary>Cancels any attack and forgets the target.</summary>
+    public override void Enter()
+    {
+        Context.Laser.Stop();
+        Context.Sensor.ResetSensor();
+        Context.IsAttacking = false;
+        Context.IsStunned = true;
+    }
+    /// <summary>Resumes patrolling.</summary>
+    protected override void Complete() => Context.ChangeState(new EyePatrolState(Context));
+    /// <summary>Clears the stun flag.</summary>
+    public override void Exit() => Context.IsStunned = false;
 }
 
 /// <summary>Walks the route until the player is seen.</summary>
@@ -77,7 +108,11 @@ public sealed class EyePatrolState : EyeSentinelState
     /// <summary>Creates the state.</summary>
     public EyePatrolState(IEyeSentinelContext context) : base(context) { }
     /// <summary>Makes sure the laser is off.</summary>
-    public override void Enter() => Context.Laser.Stop();
+    public override void Enter()
+    {
+        Context.Laser.Stop();
+        Context.IsAttacking = false;
+    }
     /// <summary>Starts charging when a target is seen, otherwise keeps patrolling.</summary>
     public override void Tick(float deltaTime)
     {
@@ -108,7 +143,10 @@ public sealed class EyeChargeState : EyeSentinelTimedState
     protected override void OnTick(float deltaTime)
     {
         if (Elapsed > Context.Data.TrackDuration)
-            return; // locked: the player can now dodge
+        {
+            Context.IsAttacking = true; // locked: the player can now dodge; the attack animation starts
+            return;
+        }
         if (!Context.Sensor.HasTarget && Context.Data.cancelChargeWhenLost)
         {
             Leave(new EyePatrolState(Context));
@@ -133,7 +171,11 @@ public sealed class EyeFireState : EyeSentinelTimedState
     /// <summary>Rests after firing.</summary>
     protected override void Complete() => Context.ChangeState(new EyeCooldownState(Context));
     /// <summary>Turns the beam off.</summary>
-    public override void Exit() => Context.Laser.Stop();
+    public override void Exit()
+    {
+        Context.Laser.Stop();
+        Context.IsAttacking = false;
+    }
 }
 
 /// <summary>Rests, then attacks again if the player is still seen, or goes back to patrolling.</summary>

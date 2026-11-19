@@ -10,6 +10,7 @@
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
+ *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
  */
 using UnityEngine;
 
@@ -43,6 +44,14 @@ public sealed class EyeSentinelData : ScriptableObject
     [Min(0f)] public float chaseSpeed = 1.5f;
     [Tooltip("Horizontal distance from the player at which the eye stops drifting (avoids jitter).")]
     [Min(0f)] public float chaseDeadZone = 0.2f;
+
+    [Header("Wake & stun")]
+    [Tooltip("Seconds the eye stays still playing its wake-up taunt before it starts patrolling.")]
+    [Min(0f)] public float wakeDuration = 1.5f;
+    [Tooltip("Seconds the eye is stunned (no sight, no laser) after the player hits it.")]
+    [Min(0f)] public float stunDuration = 2.5f;
+    [Tooltip("Seconds after a stun ends during which hits are ignored, so it can't be stun-locked.")]
+    [Min(0f)] public float stunImmunity = 1f;
 
     [Header("Laser")]
     public LaserSettings laser = LaserSettings.Default;

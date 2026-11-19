@@ -10,6 +10,7 @@
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
  *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel chase
+ *   2026-11-18  Yu-Hsuan Chen  Add Eye Sentinel animation and stun
  */
 using UnityEngine;
 
@@ -23,6 +24,10 @@ public interface IEyeSentinelContext
     ITargetSensor Sensor { get; }
     WaypointPatrol Patrol { get; }
     LaserBeam Laser { get; }
+    /// <summary>True from the moment the aim locks until the beam stops (drives the attack animation).</summary>
+    bool IsAttacking { get; set; }
+    /// <summary>True while the eye is stunned by a hit.</summary>
+    bool IsStunned { get; set; }
 
     /// <summary>Turns the eye toward a world point at the data's turn speed.</summary>
     void FaceTowards(Vector3 point, float deltaTime);
