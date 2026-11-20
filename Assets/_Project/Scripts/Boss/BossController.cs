@@ -21,6 +21,7 @@
  *   2026-11-19  Yu-Hsuan Chen  Raise IntroFinished when the intro ends
  *   2026-11-19  Chiayi Lin     Fade hazards and telegraphs out instead of removing them at once
  *   2026-11-19  Chiayi Lin     Start the fade on death / phase change, before the attack state clears its warnings
+ *   2026-11-19  Yu-Hsuan Chen  Intro start event, remaining time and skip for the intro cinematic
  */
 using System;
 using System.Collections.Generic;
@@ -75,10 +76,16 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     public BossAttackRun CurrentAttack { get; set; }
     public int PhaseIndex => phaseIndex;
     public event Action<int> PhaseChanged;
+    /// <summary>Raised when the intro begins (the boss starts its entrance).</summary>
+    public event Action IntroStarted;
     /// <summary>Raised once when the intro ends and the boss starts attacking.</summary>
     public event Action IntroFinished;
     /// <summary>True once the intro has ended.</summary>
     public bool IntroDone { get; private set; }
+    /// <summary>True while the intro state is running.</summary>
+    public bool InIntro => !IntroDone && stateMachine.Current is BossIntroductionState;
+    /// <summary>Seconds left in the intro (0 when not in the intro).</summary>
+    public float IntroRemaining => InIntro ? ((BossIntroductionState)stateMachine.Current).Remaining : 0f;
 
     // VContainer calls this after creation.
     /// <summary>Receives the services the boss needs.</summary>
@@ -295,6 +302,17 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         }
         if (shieldHoldAfter > 0f && isActiveAndEnabled)
             shieldHold = StartCoroutine(HoldShield(systems));
+    }
+
+    /// <summary>Raises <see cref="IntroStarted"/>.</summary>
+    public void NotifyIntroStarted() => IntroStarted?.Invoke();
+
+    /// <summary>Skips the rest of the intro: jumps the entrance animation to its end and starts the fight.</summary>
+    public void SkipIntro()
+    {
+        if (!InIntro) return;
+        if (anim != null) anim.SkipIntro();
+        ((BossIntroductionState)stateMachine.Current).Finish();
     }
 
     /// <summary>Marks the intro as over and raises <see cref="IntroFinished"/> (once).</summary>

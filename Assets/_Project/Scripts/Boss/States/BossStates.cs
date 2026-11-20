@@ -18,6 +18,7 @@
  *   2026-11-18  Yu-Hsuan Chen  Play the boss intro animation
  *   2026-11-19  Yu-Hsuan Chen  Report the end of the intro so the encounter can start
  *   2026-11-19  Chiayi Lin     Fade warnings out on phase change, stand-down and defeat
+ *   2026-11-19  Yu-Hsuan Chen  Report the start of the intro for the intro cinematic
  */
 using UnityEngine;
 
@@ -32,6 +33,7 @@ public sealed class BossIntroductionState : BossTimedState
         Context.Health.IsInvulnerable = true;
         Context.SetShieldVisible(true);
         if (Context.Anim != null) Context.Anim.PlayIntro();
+        Context.NotifyIntroStarted();
     }
     /// <summary>Starts the encounter and moves on to choosing the first attack.</summary>
     protected override void Complete()

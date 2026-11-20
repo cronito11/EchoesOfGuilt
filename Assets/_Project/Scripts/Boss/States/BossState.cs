@@ -2,13 +2,14 @@
  * Program:        Echoes of Guilt
  * File:           BossState.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-07
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-11-19
  * Description:    Base classes for boss states, including a state that ends after a set time.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-07  Chiayi Lin  Add boss state machine
+ *   2026-11-19  Yu-Hsuan Chen  Timed states can be finished early (intro skip)
  */
 using UnityEngine;
 
@@ -30,6 +31,9 @@ public abstract class BossState : IBossState
 public abstract class BossTimedState : BossState
 {
     private float remaining;
+    private bool completed;
+    /// <summary>Seconds left before the state completes.</summary>
+    public float Remaining => Mathf.Max(0f, remaining);
     /// <summary>Creates the timed state.</summary>
     protected BossTimedState(IBossContext context, float duration) : base(context)
         => remaining = Mathf.Max(0f, duration);
@@ -40,8 +44,20 @@ public abstract class BossTimedState : BossState
     /// <summary>Counts down and calls Complete() at zero.</summary>
     public override void Tick(float deltaTime)
     {
+        if (completed)
+            return;
         remaining -= deltaTime;
         if (remaining <= 0f)
-            Complete();
+            Finish();
+    }
+
+    /// <summary>Ends the state now (e.g. a skipped intro); Complete() runs only once.</summary>
+    public void Finish()
+    {
+        if (completed)
+            return;
+        completed = true;
+        remaining = 0f;
+        Complete();
     }
 }

@@ -3,7 +3,7 @@
  * File:           BossAnimator.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-18
+ * Date Modified:  2026-11-19
  * Description:    Wrapper around the boss Animator: attack, hit and death animations plus a death-finished event.
  * External Code:  None
  *
@@ -11,6 +11,7 @@
  *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
  *   2026-11-18  Yu-Hsuan Chen  Add events for procedural boss motion
+ *   2026-11-19  Yu-Hsuan Chen  Intro animation and skip
  */
 using System;
 using UnityEngine;
@@ -70,6 +71,14 @@ public sealed class BossAnimator : MonoBehaviour
     {
         if (animator != null && animator.HasState(0, IntroId))
             animator.SetTrigger(IntroId);
+    }
+
+    /// <summary>Jumps the entrance animation to its last frame (intro skipped), so it returns to Idle at once.</summary>
+    public void SkipIntro()
+    {
+        if (animator == null || !animator.HasState(0, IntroId)) return;
+        animator.ResetTrigger(IntroId);
+        animator.Play(IntroId, 0, 1f);
     }
 
     /// <summary>Plays an attack animation. <paramref name="windup"/> is the telegraph time.</summary>
