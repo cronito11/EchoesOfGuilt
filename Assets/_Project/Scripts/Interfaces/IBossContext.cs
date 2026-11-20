@@ -17,6 +17,7 @@
  *   2026-11-16  Yu-Hsuan Chen  Track non-projectile hazards for Level2 boss attacks
  *   2026-11-19  Yu-Hsuan Chen  Report the end of the boss intro
  *   2026-11-19  Chiayi Lin     Fade hazards and telegraphs out instead of removing them at once
+ *   2026-11-19  Yu-Hsuan Chen  Report the start of the boss intro
  */
 using UnityEngine;
 
@@ -51,6 +52,8 @@ public interface IBossContext
     void ClearTelegraphs(bool fade = false);
     /// <summary>Shows or hides the boss's shield visual.</summary>
     void SetShieldVisible(bool visible);
+    /// <summary>Called by the intro state when the intro begins.</summary>
+    void NotifyIntroStarted();
     /// <summary>Called by the intro state when the intro is over (the fight starts).</summary>
     void NotifyIntroFinished();
 }
