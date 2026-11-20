@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossData_WhisperingMurmur
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   maxHealth: 100
-  introDuration: 2
+  introDuration: 6
   phaseTransitionDuration: 2
   invulnerableDuringTransition: 1
   phases:
@@ -33,3 +33,6 @@ MonoBehaviour:
       weight: 2
     - attack: {fileID: 11400000, guid: d56a75c3d800cf942a11130001623e82, type: 2}
       weight: 3
+  deathTiming:
+    menuDelay: 0.5
+    maxWait: 8
