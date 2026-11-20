@@ -17,7 +17,7 @@ MonoBehaviour:
   attackDuration: 1
   recoveryDuration: 1
   animationIndex: 0
-  telegraphOverride: {fileID: 0}
+  telegraphOverride: {fileID: 4069988688528415921, guid: 8d50cdaa51deeb44fb9927fe74b2f872, type: 3}
   shield: {fileID: 11400000, guid: fb1e33deb1da99047946402a3ce8ba1e, type: 2}
   launchFromFarSide: 1
   launchWarningWidth: 1

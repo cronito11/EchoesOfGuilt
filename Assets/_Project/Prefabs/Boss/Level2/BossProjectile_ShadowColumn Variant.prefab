@@ -169,6 +169,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1594583303706119652}
     m_Modifications:
+    - target: {fileID: 1120696641364606813, guid: 6555300494081614fa6b6a823cca9f64, type: 3}
+      propertyPath: lengthInSec
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 4115455537270748339, guid: 6555300494081614fa6b6a823cca9f64, type: 3}
       propertyPath: m_Name
       value: FX_LightPillar
