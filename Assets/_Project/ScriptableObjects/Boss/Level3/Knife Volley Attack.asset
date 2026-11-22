@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75ad266c6c54a0a4e9c7cfd337893ba2, type: 3}
+  m_Name: Knife Volley Attack
+  m_EditorClassIdentifier: Assembly-CSharp::KnifeVolleyAttackData
+  attackName: Knife Volley
+  telegraphDuration: 1.5
+  attackDuration: 4.5
+  recoveryDuration: 1
+  animationIndex: 1
+  telegraphOverride: {fileID: 0}
+  knife: {fileID: 11400000, guid: da6809ab2ad195b489adefd47371af95, type: 2}
+  knifeDisplay: {fileID: -8679921383154817045, guid: e54dbf15a15c59d43877c6337a549834, type: 3}
+  landing: {fileID: 0}
+  knifeCount: 5
+  firstKnifeOffset: {x: 1.2, y: 0.6, z: 0}
+  knifeSpacing: 0.6
+  lineWidth: 0.15
+  lineBlinkTime: 0.4
+  throwGap: 0.2
+  impactVfx: {fileID: 0}
+  impactVfxDuration: 0.8
+  impactVfxFadeTime: 0.5
