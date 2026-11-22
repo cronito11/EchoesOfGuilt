@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e25b861fa28273419598a8047e37b47, type: 3}
+  m_Name: Knife Throw
+  m_EditorClassIdentifier: Assembly-CSharp::KnifeThrowAttackData
+  attackName: Knife Throw
+  telegraphDuration: 2
+  attackDuration: 2
+  recoveryDuration: 1
+  animationIndex: 0
+  telegraphOverride: {fileID: 0}
+  knife: {fileID: 11400000, guid: da6809ab2ad195b489adefd47371af95, type: 2}
+  knifeDisplay: {fileID: -8679921383154817045, guid: e54dbf15a15c59d43877c6337a549834, type: 3}
+  landing: {fileID: 0}
+  lineWidth: 0.15
+  lineStartDistance: 0
+  throwOffset: {x: 0.8, y: 0.5, z: 0}
+  trackDuration: 1.5
+  releaseDelay: 0.6
+  impactVfx: {fileID: 0}
+  impactVfxDuration: 0.8
+  impactVfxFadeTime: 0.5
