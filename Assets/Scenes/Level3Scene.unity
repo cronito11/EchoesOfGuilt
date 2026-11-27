@@ -8094,7 +8094,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 735690115538421266, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 363.61
       objectReference: {fileID: 0}
     - target: {fileID: 735690115538421266, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_SizeDelta.y
@@ -8278,7 +8278,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5764119296948357585, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 526.21
       objectReference: {fileID: 0}
     - target: {fileID: 5764119296948357585, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_SizeDelta.y
@@ -8306,7 +8306,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7852589688249765418, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 276
       objectReference: {fileID: 0}
     - target: {fileID: 7852589688249765418, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_SizeDelta.y
@@ -8330,7 +8330,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8231717084682359549, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 291.45
       objectReference: {fileID: 0}
     - target: {fileID: 8231717084682359549, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_SizeDelta.y
@@ -8624,6 +8624,14 @@ PrefabInstance:
       propertyPath: player
       value: 
       objectReference: {fileID: 1519026508}
+    - target: {fileID: 4975522763808281527, guid: 44de0c34cbdd4854b954b6364806ed0c, type: 3}
+      propertyPath: areaCenter.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4975522763808281527, guid: 44de0c34cbdd4854b954b6364806ed0c, type: 3}
+      propertyPath: areaCenter.y
+      value: 2.5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

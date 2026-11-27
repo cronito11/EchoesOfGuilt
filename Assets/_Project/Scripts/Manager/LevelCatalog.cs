@@ -41,6 +41,29 @@ public sealed class LevelCatalog : ScriptableObject
         return sceneName;
     }
 
+    public string GetNextLevel(string sceneName)
+    {
+        if (entries == null)
+            return null;
+
+        for (int i = 0; i < entries.Length; i++)
+        {
+            var entry = entries[i];
+            if (entry != null && string.Equals(entry.sceneName, sceneName, StringComparison.Ordinal))
+            {
+                int nextIndex = i + 1;
+                if (nextIndex < entries.Length)
+                {
+                    var nextEntry = entries[nextIndex];
+                    if (nextEntry != null)
+                        return nextEntry.sceneName;
+                }
+                break;
+            }
+        }
+        return null;
+    }
+
     /// <summary>Gets the boss death timing for a level.</summary>
     public DeathSequenceTiming GetBossDeathTiming(string sceneName)
     {
