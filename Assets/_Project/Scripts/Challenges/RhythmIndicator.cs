@@ -1,48 +1,88 @@
-﻿/*
- * Program:        Echoes of Guilt
- * File:           RhythmIndicator.cs
- * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Luis Eduardo Orjuela Rojas
- * Date Modified:  2026-11-07
- * Description:    Visual for the rhythm mini-game: a ring shrinks onto a target and colours show timing.
- * External Code:  None
- *
- * Revision History:
- *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
- */
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Rhythm mini-game visual: a ring shrinks onto a target to show when to click.</summary>
-public class RhythmIndicator : MonoBehaviour
+public partial class RhythmIndicator : MonoBehaviour
 {
-    // GUI: the shrinking ring is scaled down onto the fixed target image; when they line up, the player should click.
+    [Header("Gameplay Rings")]
     [SerializeField] private RectTransform shrinkingRing;
     [SerializeField] private Image shrinkingRingImage;
     [SerializeField] private Image targetImage;
+    [SerializeField, Min(1.01f)] private float startingScale = 2.5f;
+
+    [Header("Global Countdown")]
+    [SerializeField] private Image timerFill;
+    [SerializeField] private TMP_Text timerText;
+
+    [Header("Successful Hits")]
+    [SerializeField] private ResultMarker[] hitMarkers;
+    [SerializeField] private TMP_Text progressText;
+
+    [Header("Mistakes")]
+    [SerializeField] private ResultMarker[] mistakeMarkers;
+
+    [Tooltip("Displays mistakes used / allowed, for example 1 / 3.")]
+    [SerializeField] private TMP_Text mistakesText;
+
+    [Header("Center Text")]
     [SerializeField] private TMP_Text statusText;
+    [SerializeField] private string waitingMessage = "WAIT";
+    [SerializeField] private string readyMessage = "CLICK!";
+    [SerializeField] private string completeMessage = "CONTROL REGAINED";
 
-    // GUI: white = wait, green = click now / hit, red = missed.
-    [Header("Appearance")]
-    [SerializeField, Min(1.1f)] private float startingScale = 2.5f;
-    [SerializeField] private Color waitingColor = Color.white;
-    [SerializeField] private Color readyColor = Color.green;
-    [SerializeField] private Color missColor = Color.red;
+    [Header("Ring Colors")]
+    [SerializeField]
+    private Color waitingColor =
+        new Color32(232, 225, 211, 255); // #E8E1D3
 
-    public RhythmIndicatorState State { get; private set; }
+    [SerializeField]
+    private Color readyColor =
+        new Color32(242, 212, 155, 255); // #F2D49B
 
-    /// <summary>Puts the ring back to its start size and shows WAIT.</summary>
-    public void ResetVisual()
+    [Header("General Feedback")]
+    [Tooltip("Uses Ready and Complete triggers. Hit/Miss use marker Animators.")]
+    [SerializeField] private Animator feedbackAnimator;
+
+    private static readonly int ReadyTrigger =
+        Animator.StringToHash("Ready");
+
+    private static readonly int HitTrigger =
+        Animator.StringToHash("Hit");
+
+    private static readonly int MissTrigger =
+        Animator.StringToHash("Miss");
+
+    private static readonly int CompleteTrigger =
+        Animator.StringToHash("Complete");
+
+    private RhythmIndicatorState? currentState;
+
+    private int displayedHits;
+    private int displayedMistakes;
+
+    public void Prepare(
+        int requiredHits,
+        int allowedMistakes,
+        float duration)
     {
-        SetProgress(0f);
-        SetState(RhythmIndicatorState.Waiting);
+        ResetVisual();
+
+        PrepareMarkers(hitMarkers, requiredHits);
+        PrepareMarkers(mistakeMarkers, allowedMistakes);
+
+        SetHits(0, requiredHits);
+        SetMistakes(0, allowedMistakes);
+        SetTime(duration, duration);
+
+        ValidateMarkerCount(hitMarkers, requiredHits, "hit");
+        ValidateMarkerCount(mistakeMarkers, allowedMistakes, "mistake");
     }
 
-    // 0 = initial size, 1 = aligned with the fixed target.
-    /// <summary>Scales the ring between its start size and the target size.</summary>
     public void SetProgress(float progress)
     {
+        if (shrinkingRing == null)
+            return;
+
         float scale = Mathf.Max(
             0f,
             Mathf.LerpUnclamped(startingScale, 1f, progress)
@@ -51,51 +91,275 @@ public class RhythmIndicator : MonoBehaviour
         shrinkingRing.localScale = Vector3.one * scale;
     }
 
-    /// <summary>Sets the state and updates colours and text.</summary>
-    public void SetState(RhythmIndicatorState state)
+    public void SetTime(float remaining, float duration)
     {
-        State = state;
-        ApplyVisualState(state);
+        remaining = Mathf.Max(0f, remaining);
+
+        if (timerFill != null)
+        {
+            timerFill.fillAmount = duration > 0f
+                ? Mathf.Clamp01(remaining / duration)
+                : 0f;
+        }
+
+        if (timerText != null)
+            timerText.text = $"{Mathf.CeilToInt(remaining)}s";
     }
 
-    /// <summary>Applies the colour and message for a state to the ring, target and text.</summary>
-    protected virtual void ApplyVisualState(
-        RhythmIndicatorState state)
+    public void SetHits(int completed, int required)
     {
-        Color color;
-        string message;
+        required = Mathf.Max(0, required);
+        completed = Mathf.Clamp(completed, 0, required);
+
+        RefreshMarkers(
+            hitMarkers,
+            visibleCount: required,
+            markedCount: completed,
+            previousCount: displayedHits,
+            trigger: HitTrigger
+        );
+
+        displayedHits = completed;
+
+        if (progressText != null)
+            progressText.text = $"{completed} / {required}";
+    }
+
+    public void SetMistakes(int used, int allowed)
+    {
+        used = Mathf.Max(0, used);
+        allowed = Mathf.Max(0, allowed);
+
+        // Slots represent tolerated mistakes.
+        // The next mistake after all slots fill ends the challenge.
+        int markedCount = Mathf.Min(used, allowed);
+
+        RefreshMarkers(
+            mistakeMarkers,
+            visibleCount: allowed,
+            markedCount: markedCount,
+            previousCount: displayedMistakes,
+            trigger: MissTrigger
+        );
+
+        // If the fatal mistake has no additional slot, briefly
+        // animate all existing X markers again.
+        if (used > allowed && used > displayedMistakes)
+            PlayMarkedMistakes(allowed);
+
+        displayedMistakes = used;
+
+        if (mistakesText != null)
+        {
+            mistakesText.text = allowed == 0
+                ? "No mistakes allowed"
+                : $"{markedCount} / {allowed}";
+        }
+    }
+
+    public void SetState(RhythmIndicatorState state)
+    {
+        if (currentState == state)
+            return;
+
+        currentState = state;
+
+        string message = waitingMessage;
+        Color ringColor = waitingColor;
 
         switch (state)
         {
             case RhythmIndicatorState.Ready:
-                color = readyColor;
-                message = "CLICK!";
+                message = readyMessage;
+                ringColor = readyColor;
+                TriggerGeneral(ReadyTrigger);
                 break;
 
             case RhythmIndicatorState.Hit:
-                color = readyColor;
-                message = "HIT";
-                break;
-
             case RhythmIndicatorState.Miss:
-                color = missColor;
-                message = "MISSED";
+                // Results appear on their markers.
+                // The center stays neutral between attempts.
+                message = waitingMessage;
                 break;
 
             case RhythmIndicatorState.Complete:
-                color = readyColor;
-                message = "COMPLETE";
-                break;
-
-            default:
-                color = waitingColor;
-                message = "WAIT";
+                message = completeMessage;
+                TriggerGeneral(CompleteTrigger);
                 break;
         }
 
-        targetImage.color = color;
-        shrinkingRingImage.color = color;
-        statusText.text = message;
-        statusText.color = color;
+        if (statusText != null)
+            statusText.text = message;
+
+        if (shrinkingRingImage != null)
+            shrinkingRingImage.color = ringColor;
+
+        if (targetImage != null)
+            targetImage.color = ringColor;
+    }
+
+    public void SetFeedbackPaused(bool paused)
+    {
+        if (feedbackAnimator != null)
+            feedbackAnimator.speed = paused ? 0f : 1f;
+
+        SetMarkersPaused(hitMarkers, paused);
+        SetMarkersPaused(mistakeMarkers, paused);
+    }
+
+    public void ResetVisual()
+    {
+        currentState = null;
+        displayedHits = 0;
+        displayedMistakes = 0;
+
+        ResetGeneralAnimator();
+        HideMarkers(hitMarkers);
+        HideMarkers(mistakeMarkers);
+
+        SetProgress(0f);
+        SetTime(0f, 1f);
+        SetState(RhythmIndicatorState.Waiting);
+
+        if (progressText != null)
+            progressText.text = string.Empty;
+
+        if (mistakesText != null)
+            mistakesText.text = string.Empty;
+    }
+
+    private static void PrepareMarkers(
+        ResultMarker[] markers,
+        int visibleCount)
+    {
+        if (markers == null)
+            return;
+
+        for (int i = 0; i < markers.Length; i++)
+        {
+            ResultMarker marker = markers[i];
+
+            if (marker == null)
+                continue;
+
+            marker.SetVisible(i < visibleCount);
+            marker.ResetVisual();
+        }
+    }
+
+    private static void RefreshMarkers(
+        ResultMarker[] markers,
+        int visibleCount,
+        int markedCount,
+        int previousCount,
+        int trigger)
+    {
+        if (markers == null)
+            return;
+
+        for (int i = 0; i < markers.Length; i++)
+        {
+            ResultMarker marker = markers[i];
+
+            if (marker == null)
+                continue;
+
+            bool visible = i < visibleCount;
+            bool marked = visible && i < markedCount;
+
+            marker.SetVisible(visible);
+            marker.SetMarked(marked);
+
+            // Animate only newly marked slots.
+            if (marked && i >= previousCount)
+                marker.Play(trigger);
+        }
+    }
+
+    private void PlayMarkedMistakes(int count)
+    {
+        if (mistakeMarkers == null)
+            return;
+
+        int limit = Mathf.Min(count, mistakeMarkers.Length);
+
+        for (int i = 0; i < limit; i++)
+            mistakeMarkers[i]?.Play(MissTrigger);
+    }
+
+    private static void HideMarkers(ResultMarker[] markers)
+    {
+        if (markers == null)
+            return;
+
+        foreach (ResultMarker marker in markers)
+        {
+            if (marker == null)
+                continue;
+
+            marker.ResetVisual();
+            marker.SetVisible(false);
+        }
+    }
+
+    private static void SetMarkersPaused(
+        ResultMarker[] markers,
+        bool paused)
+    {
+        if (markers == null)
+            return;
+
+        foreach (ResultMarker marker in markers)
+            marker?.SetPaused(paused);
+    }
+
+    private void ResetGeneralAnimator()
+    {
+        if (feedbackAnimator == null)
+            return;
+
+        feedbackAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        feedbackAnimator.speed = 1f;
+
+        if (feedbackAnimator.isActiveAndEnabled &&
+            feedbackAnimator.runtimeAnimatorController != null)
+        {
+            feedbackAnimator.Rebind();
+            feedbackAnimator.Update(0f);
+        }
+    }
+
+    private void TriggerGeneral(int trigger)
+    {
+        if (feedbackAnimator == null ||
+            !feedbackAnimator.isActiveAndEnabled ||
+            feedbackAnimator.runtimeAnimatorController == null)
+        {
+            return;
+        }
+
+        feedbackAnimator.ResetTrigger(ReadyTrigger);
+        feedbackAnimator.ResetTrigger(CompleteTrigger);
+        feedbackAnimator.SetTrigger(trigger);
+    }
+
+    private void ValidateMarkerCount(
+    ResultMarker[] markers,
+    int required,
+    string markerType)
+    {
+        for (int i = 0; i < required; i++)
+        {
+            if (markers == null ||
+                i >= markers.Length ||
+                markers[i] == null)
+            {
+                Debug.LogWarning(
+                    $"{name}: Missing {markerType} marker at index {i}. " +
+                    $"Assign the first {required} array entries.",
+                    this
+                );
+            }
+        }
     }
 }

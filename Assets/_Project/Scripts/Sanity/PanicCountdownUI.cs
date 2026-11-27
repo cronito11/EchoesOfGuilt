@@ -1,0 +1,342 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class PanicCountdownUI : MonoBehaviour
+{
+    [Header("Phase Labels")]
+    [SerializeField] private TMP_Text countdownLabel;
+    [SerializeField] private string waitingLabel = "PANIC IN";
+    [SerializeField] private string transitionLabel = "FOCUS IN";
+
+    [Header("Source")]
+    [SerializeField] private PanicController panicController;
+
+    [Header("World Position")]
+    [SerializeField] private Transform followTarget;
+    [SerializeField] private Transform worldRoot;
+
+    [SerializeField]
+    private Vector3 worldOffset =
+        new Vector3(0f, 0.6f, 0f);
+
+    [SerializeField] private Camera facingCamera;
+    [SerializeField] private bool faceCamera = true;
+
+    [Header("Countdown")]
+    [Tooltip("Child containing the ring, label and seconds. Not this script.")]
+    [SerializeField] private GameObject countdownRoot;
+
+    [SerializeField] private Image countdownFill;
+    [SerializeField] private TMP_Text secondsText;
+
+    [Header("Sanity")]
+    [SerializeField] private TMP_Text sanityText;
+
+    [Tooltip("Keep sanity visible outside the countdown.")]
+    [SerializeField] private bool showSanityWhileWaiting = true;
+
+    [Header("Countdown Colors")]
+    [SerializeField]
+    private Color startColor =
+        new Color32(232, 225, 211, 255);
+
+    [SerializeField]
+    private Color imminentColor =
+        new Color32(182, 83, 83, 255);
+
+    [Header("Countdown Particles")]
+    [SerializeField] private ParticleSystem[] countdownParticles;
+
+    [SerializeField, Min(0f)]
+    private float maximumEmissionRate = 1.5f;
+
+    private bool particlesActive;
+
+    private void Awake()
+    {
+        if (facingCamera == null)
+            facingCamera = Camera.main;
+
+        ConfigureParticles();
+        ResetVisual();
+    }
+
+    private void LateUpdate()
+    {
+        FollowPlayer();
+
+        bool systemActive =
+            panicController != null &&
+            panicController.IsRunning &&
+            panicController.isActiveAndEnabled;
+
+        if (!systemActive)
+        {
+            ResetVisual();
+            return;
+        }
+
+        bool countingDown = panicController.IsCountingDown;
+        bool transitioning = panicController.IsBuildingUp;
+        bool showCountdown = countingDown || transitioning;
+
+        UpdateSanity(showCountdown);
+        SetCountdownVisible(showCountdown);
+
+        if (countingDown)
+        {
+            float progress = panicController.PanicCountdownProgress;
+
+            SetCountdownLabel(waitingLabel, startColor);
+
+            UpdateCountdown(
+                progress,
+                panicController.PanicCountdownRemaining,
+                false
+            );
+
+            StartParticlesIfNeeded();
+            SetEmission(progress * maximumEmissionRate);
+        }
+        else if (transitioning)
+        {
+            SetCountdownLabel(transitionLabel, imminentColor);
+
+            UpdateCountdown(
+                panicController.BuildupProgress,
+                panicController.BuildupRemaining,
+                true
+            );
+
+            // Keep the existing particles playing through the transition.
+            StartParticlesIfNeeded();
+            SetEmission(maximumEmissionRate);
+        }
+        else
+        {
+            StopParticles();
+        }
+
+        SetParticlesPaused(panicController.IsPaused);
+    }
+
+    private void OnDisable()
+    {
+        ResetVisual();
+    }
+
+    private void FollowPlayer()
+    {
+        if (worldRoot == null)
+            return;
+
+        if (followTarget != null)
+            worldRoot.position = followTarget.position + worldOffset;
+
+        if (faceCamera && facingCamera != null)
+            worldRoot.rotation = facingCamera.transform.rotation;
+    }
+
+    private void UpdateSanity(bool countingDown)
+    {
+        if (sanityText == null)
+            return;
+
+        bool visible = showSanityWhileWaiting || countingDown;
+
+        if (sanityText.gameObject.activeSelf != visible)
+            sanityText.gameObject.SetActive(visible);
+
+        if (!visible)
+            return;
+
+        int percentage = Mathf.RoundToInt(
+            panicController.SanityRatio * 100f
+        );
+
+        sanityText.text = $"SANITY {percentage}%";
+    }
+
+    private void SetCountdownVisible(bool visible)
+    {
+        if (countdownRoot != null &&
+            countdownRoot.activeSelf != visible)
+        {
+            countdownRoot.SetActive(visible);
+        }
+    }
+
+    private void UpdateCountdown(
+    float progress,
+    float remaining,
+    bool transitioning)
+    {
+        progress = Mathf.Clamp01(progress);
+        remaining = Mathf.Max(0f, remaining);
+
+        Color color = transitioning
+            ? imminentColor
+            : Color.Lerp(startColor, imminentColor, progress);
+
+        if (countdownFill != null)
+        {
+            countdownFill.fillAmount = transitioning
+                ? 1f - progress
+                : progress;
+
+            countdownFill.color = color;
+        }
+
+        if (secondsText != null)
+        {
+            secondsText.text = $"{Mathf.CeilToInt(remaining)}s";
+            secondsText.color = color;
+        }
+    }
+
+    private void SetCountdownLabel(string message, Color color)
+    {
+        if (countdownLabel == null)
+            return;
+
+        if (countdownLabel.text != message)
+            countdownLabel.text = message;
+
+        countdownLabel.color = color;
+    }
+
+    private void ResetVisual()
+    {
+        SetCountdownVisible(false);
+        StopParticles();
+
+        if (countdownFill != null)
+            countdownFill.fillAmount = 0f;
+
+        if (secondsText != null)
+            secondsText.text = string.Empty;
+
+        if (sanityText != null &&
+            sanityText.gameObject.activeSelf)
+        {
+            sanityText.gameObject.SetActive(false);
+        }
+    }
+
+    private void ConfigureParticles()
+    {
+        if (countdownParticles == null)
+            return;
+
+        foreach (ParticleSystem particles in countdownParticles)
+        {
+            if (particles == null)
+                continue;
+
+            particles.Stop(
+                false,
+                ParticleSystemStopBehavior.StopEmittingAndClear
+            );
+
+            var main = particles.main;
+            main.useUnscaledTime = true;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.prewarm = false;
+            main.startDelay = 0f;
+
+            var emission = particles.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            emission.rateOverDistance = 0f;
+            emission.SetBursts(new ParticleSystem.Burst[0]);
+        }
+
+        particlesActive = false;
+    }
+
+    private void StartParticlesIfNeeded()
+    {
+        if (particlesActive)
+            return;
+
+        particlesActive = true;
+
+        if (countdownParticles == null)
+            return;
+
+        foreach (ParticleSystem particles in countdownParticles)
+        {
+            if (particles == null)
+                continue;
+
+            particles.Stop(
+                false,
+                ParticleSystemStopBehavior.StopEmittingAndClear
+            );
+
+            var emission = particles.emission;
+            emission.rateOverTime = 0f;
+
+            particles.Play(false);
+        }
+    }
+
+    private void SetEmission(float rate)
+    {
+        if (countdownParticles == null)
+            return;
+
+        foreach (ParticleSystem particles in countdownParticles)
+        {
+            if (particles == null)
+                continue;
+
+            var emission = particles.emission;
+            emission.rateOverTime = Mathf.Max(0f, rate);
+        }
+    }
+
+    private void SetParticlesPaused(bool paused)
+    {
+        if (!particlesActive || countdownParticles == null)
+            return;
+
+        foreach (ParticleSystem particles in countdownParticles)
+        {
+            if (particles == null)
+                continue;
+
+            if (paused && particles.isPlaying)
+                particles.Pause(false);
+            else if (!paused && particles.isPaused)
+                particles.Play(false);
+        }
+    }
+
+    private void StopParticles()
+    {
+        if (!particlesActive)
+            return;
+
+        particlesActive = false;
+
+        if (countdownParticles == null)
+            return;
+
+        foreach (ParticleSystem particles in countdownParticles)
+        {
+            if (particles == null)
+                continue;
+
+            var emission = particles.emission;
+            emission.rateOverTime = 0f;
+
+            particles.Stop(
+                false,
+                ParticleSystemStopBehavior.StopEmittingAndClear
+            );
+        }
+    }
+}
