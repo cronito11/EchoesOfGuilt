@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Seven hand-painted UI panels and swipes-1_0
+      name: Panel_Horizontal_Bg
       rect:
         serializedVersion: 2
         x: 159
@@ -137,7 +137,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Seven hand-painted UI panels and swipes-1_1
+      name: Panel_Vertical_Bg
       rect:
         serializedVersion: 2
         x: 1175
@@ -159,7 +159,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Seven hand-painted UI panels and swipes-1_2
+      name: ShadowBack_3
       rect:
         serializedVersion: 2
         x: 165
@@ -181,7 +181,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Seven hand-painted UI panels and swipes-1_3
+      name: ShadowBack_4
       rect:
         serializedVersion: 2
         x: 928
@@ -203,11 +203,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Seven hand-painted UI panels and swipes-1_4
+      name: ShadowBack_5
       rect:
         serializedVersion: 2
         x: 928
-        y: 9
+        y: 8
         width: 686
         height: 114
       alignment: 0
@@ -225,7 +225,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Seven hand-painted UI panels and swipes-1_18
+      name: ShadowBack_1
       rect:
         serializedVersion: 2
         x: 168
@@ -247,7 +247,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Seven hand-painted UI panels and swipes-1_28
+      name: ShadowBack_2
       rect:
         serializedVersion: 2
         x: 168
@@ -284,8 +284,8 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Seven hand-painted UI panels and swipes-1_0: -4821858610369910970
-      Seven hand-painted UI panels and swipes-1_1: -1500924218
+      Panel_Horizontal_Bg: -4821858610369910970
+      Panel_Vertical_Bg: -1500924218
       Seven hand-painted UI panels and swipes-1_10: 1594600344
       Seven hand-painted UI panels and swipes-1_11: -1393517073
       Seven hand-painted UI panels and swipes-1_12: 1256423695
@@ -294,9 +294,7 @@ TextureImporter:
       Seven hand-painted UI panels and swipes-1_15: 1411048865
       Seven hand-painted UI panels and swipes-1_16: -1823746642
       Seven hand-painted UI panels and swipes-1_17: -113977742
-      Seven hand-painted UI panels and swipes-1_18: -1571958823
       Seven hand-painted UI panels and swipes-1_19: -358738890
-      Seven hand-painted UI panels and swipes-1_2: -1132733745
       Seven hand-painted UI panels and swipes-1_20: 379862142
       Seven hand-painted UI panels and swipes-1_21: 1045848540
       Seven hand-painted UI panels and swipes-1_22: -1771848747
@@ -305,19 +303,21 @@ TextureImporter:
       Seven hand-painted UI panels and swipes-1_25: -1166340027
       Seven hand-painted UI panels and swipes-1_26: 1549613822
       Seven hand-painted UI panels and swipes-1_27: 813637451
-      Seven hand-painted UI panels and swipes-1_28: 943091195
       Seven hand-painted UI panels and swipes-1_29: -2144138999
-      Seven hand-painted UI panels and swipes-1_3: 1868266777
       Seven hand-painted UI panels and swipes-1_30: 1206157745
       Seven hand-painted UI panels and swipes-1_31: -1863493879
       Seven hand-painted UI panels and swipes-1_32: 1334214448
       Seven hand-painted UI panels and swipes-1_33: 2000634125
-      Seven hand-painted UI panels and swipes-1_4: -1597784185
       Seven hand-painted UI panels and swipes-1_5: 328128763
       Seven hand-painted UI panels and swipes-1_6: -1957567085
       Seven hand-painted UI panels and swipes-1_7: 1216815370
       Seven hand-painted UI panels and swipes-1_8: -1804715402
       Seven hand-painted UI panels and swipes-1_9: 2127525423
+      ShadowBack_1: -1571958823
+      ShadowBack_2: 943091195
+      ShadowBack_3: -1132733745
+      ShadowBack_4: 1868266777
+      ShadowBack_5: -1597784185
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

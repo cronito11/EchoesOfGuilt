@@ -1,154 +1,178 @@
-﻿/*
- * Program:        Echoes of Guilt
- * File:           RhythmPanicChallenge.cs
- * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Luis Eduardo Orjuela Rojas
- * Date Modified:  2026-11-07
- * Description:    Panic mini-game: click when the shrinking ring lines up with the target, several times in a row.
- * External Code:  None
- *
- * Revision History:
- *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
- */
-using TMPro;
+﻿using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Rhythm mini-game: click when the ring lines up with the target, several times in a row.</summary>
-public sealed class RhythmPanicChallenge : PanicChallenge
+public class RhythmPanicChallenge : PanicChallenge
 {
-    /// <summary>Internal step of the challenge.</summary>
     private enum Phase
     {
         Timing,
-        HitFeedback,
+        AttemptFeedback,
         ResultFeedback
     }
 
-    // GUI: the indicator is the visual, the button is the click area, and progress text shows "hits / required".
-    [Header("UI")]
+    [Header("References")]
     [SerializeField] private RhythmIndicator indicator;
     [SerializeField] private Button targetButton;
-    [SerializeField] private TMP_Text progressText;
+
+    [Header("Challenge")]
+    [SerializeField, Min(1)] private int requiredHits = 3;
+
+    [Tooltip("Mistakes tolerated before failure. Zero fails on the first.")]
+    [SerializeField, Min(0)] private int allowedMistakes = 3;
 
     [Header("Timing")]
-    [SerializeField, Min(1)] private int requiredHits = 3;
-    [SerializeField, Min(0.1f)] private float beatDuration = 1.2f;
+    [SerializeField, Min(0.05f)] private float beatDuration = 1.2f;
     [SerializeField, Min(0.01f)] private float timingTolerance = 0.2f;
 
-    [Header("Feedback")]
+    [Header("Feedback Duration")]
     [SerializeField, Min(0f)] private float hitFeedbackDuration = 0.3f;
-    [SerializeField, Min(0.1f)] private float resultFeedbackDuration = 0.5f;
+    [SerializeField, Min(0f)] private float missFeedbackDuration = 0.4f;
+    [SerializeField, Min(0f)] private float resultFeedbackDuration = 0.6f;
 
     private Phase phase;
-    private int completedHits;
+    private int successfulHits;
+    private int mistakes;
 
     private float beatStartedAt;
-    private float feedbackEndsAt;
-    private bool finalSuccess;
+    private float feedbackRemaining;
+    private bool pendingSuccess;
 
-    // RemainingTime comes from PanicChallenge and uses unscaled time.
     private float BeatElapsed => beatStartedAt - RemainingTime;
 
-    /// <summary>Validates setup, hooks the button and starts the first beat.</summary>
-    protected override void OnBegin()
+    // Future difficulty selection can call this before Begin().
+    public void ConfigureRules(int hits, int toleratedMistakes)
     {
-        if (!ValidateSetup())
+        if (IsRunning)
         {
-            Complete(false);
-            return;
+            throw new InvalidOperationException(
+                "Cannot change rhythm rules while running."
+            );
         }
 
-        completedHits = 0;
-        finalSuccess = false;
+        if (hits < 1)
+            throw new ArgumentOutOfRangeException(nameof(hits));
 
-        targetButton.onClick.AddListener(HandleClick);
-        OnTimeChanged += HandleTimeChanged;
+        if (toleratedMistakes < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(toleratedMistakes)
+            );
+        }
 
-        UpdateProgress();
-        BeginBeat();
+        requiredHits = hits;
+        allowedMistakes = toleratedMistakes;
     }
 
-    /// <summary>Checks references and that the timer is long enough for every beat.</summary>
-    private bool ValidateSetup()
+    protected override void OnBegin()
     {
         if (indicator == null || targetButton == null)
         {
             Debug.LogError(
-                "Rhythm challenge: assign the indicator and button.",
+                $"{name}: Rhythm indicator and target button are required.",
                 this
             );
 
-            return false;
+            Complete(false);
+            return;
         }
 
-        if (requiredHits < 1 ||
-            beatDuration <= 0f ||
-            timingTolerance <= 0f ||
-            timingTolerance >= beatDuration ||
-            hitFeedbackDuration < 0f ||
-            resultFeedbackDuration <= 0f)
-        {
-            Debug.LogError(
-                "Rhythm challenge: check the timing settings.",
-                this
-            );
+        requiredHits = Mathf.Max(1, requiredHits);
+        allowedMistakes = Mathf.Max(0, allowedMistakes);
+        beatDuration = Mathf.Max(0.05f, beatDuration);
+        timingTolerance = Mathf.Clamp(
+            timingTolerance,
+            0.01f,
+            beatDuration * 0.95f
+        );
 
-            return false;
-        }
+        successfulHits = 0;
+        mistakes = 0;
+        feedbackRemaining = 0f;
+        pendingSuccess = false;
 
-        // Reserve enough time for every beat and its feedback.
-        float minimumDuration =
-            requiredHits * (beatDuration + timingTolerance) +
-            (requiredHits - 1) * hitFeedbackDuration +
-            resultFeedbackDuration;
+        indicator.Prepare(
+            requiredHits,
+            allowedMistakes,
+            Duration
+        );
 
-        if (RemainingTime <= minimumDuration)
-        {
-            Debug.LogError(
-                $"Challenge duration must exceed " +
-                $"{minimumDuration:F1} seconds.",
-                this
-            );
+        targetButton.onClick.RemoveListener(HandleClick);
+        targetButton.onClick.AddListener(HandleClick);
 
-            return false;
-        }
-
-        return true;
+        BeginBeat();
     }
 
-    /// <summary>Starts a new beat: resets the ring and enables the button.</summary>
+    public override void UnscaledTick(float deltaTime)
+    {
+        if (!IsRunning || !isActiveAndEnabled)
+            return;
+
+        indicator.SetFeedbackPaused(TimeManager.IsPaused);
+
+        if (!CanAcceptInput)
+            return;
+
+        deltaTime = Mathf.Max(0f, deltaTime);
+
+        // The result is already decided.
+        // Freeze the countdown while its animation finishes.
+        if (phase == Phase.ResultFeedback)
+        {
+            feedbackRemaining -= deltaTime;
+
+            if (feedbackRemaining <= 0f)
+                Complete(pendingSuccess);
+
+            return;
+        }
+
+        // Global countdown continues during attempt feedback.
+        base.UnscaledTick(deltaTime);
+
+        if (!IsRunning)
+            return;
+
+        indicator.SetTime(RemainingTime, Duration);
+
+        // OnTimeout may have started the final feedback.
+        if (phase == Phase.ResultFeedback)
+            return;
+
+        if (phase == Phase.AttemptFeedback)
+        {
+            feedbackRemaining -= deltaTime;
+
+            if (feedbackRemaining <= 0f)
+                BeginBeat();
+
+            return;
+        }
+
+        UpdateBeat();
+    }
+
+    protected override void OnTimeout()
+    {
+        if (phase == Phase.ResultFeedback)
+            return;
+
+        indicator.SetTime(0f, Duration);
+        BeginResult(false);
+    }
+
     private void BeginBeat()
     {
         phase = Phase.Timing;
         beatStartedAt = RemainingTime;
 
-        indicator.ResetVisual();
+        indicator.SetProgress(0f);
+        indicator.SetState(RhythmIndicatorState.Waiting);
+
         targetButton.interactable = true;
+        targetButton.Select();
     }
 
-    /// <summary>Moves between beat, hit feedback and result feedback as time passes.</summary>
-    private void HandleTimeChanged(float remaining)
-    {
-        switch (phase)
-        {
-            case Phase.Timing:
-                UpdateBeat();
-                break;
-
-            case Phase.HitFeedback:
-                if (remaining <= feedbackEndsAt)
-                    BeginBeat();
-                break;
-
-            case Phase.ResultFeedback:
-                if (remaining <= feedbackEndsAt)
-                    Complete(finalSuccess);
-                break;
-        }
-    }
-
-    /// <summary>Shrinks the ring, shows Ready in the timing window, and fails if it is missed.</summary>
     private void UpdateBeat()
     {
         float elapsed = BeatElapsed;
@@ -157,57 +181,88 @@ public sealed class RhythmPanicChallenge : PanicChallenge
 
         if (elapsed > beatDuration + timingTolerance)
         {
-            ShowResult(false);
+            RegisterMistake();
             return;
         }
 
-        bool isReady =
+        bool ready =
             Mathf.Abs(elapsed - beatDuration) <= timingTolerance;
 
-        RhythmIndicatorState nextState = isReady
-            ? RhythmIndicatorState.Ready
-            : RhythmIndicatorState.Waiting;
-
-        if (indicator.State != nextState)
-            indicator.SetState(nextState);
+        indicator.SetState(
+            ready
+                ? RhythmIndicatorState.Ready
+                : RhythmIndicatorState.Waiting
+        );
     }
 
-    /// <summary>Checks click timing: counts a hit if on time, otherwise fails.</summary>
     private void HandleClick()
     {
         if (!CanAcceptInput || phase != Phase.Timing)
             return;
 
-        float error = Mathf.Abs(BeatElapsed - beatDuration);
-
-        if (error > timingTolerance)
+        if (RemainingTime <= 0f)
         {
-            ShowResult(false);
+            BeginResult(false);
             return;
         }
 
-        completedHits++;
-        UpdateProgress();
+        float timingError = Mathf.Abs(BeatElapsed - beatDuration);
 
-        if (completedHits >= requiredHits)
+        if (timingError > timingTolerance)
         {
-            ShowResult(true);
+            RegisterMistake();
             return;
         }
 
-        phase = Phase.HitFeedback;
-        feedbackEndsAt = RemainingTime - hitFeedbackDuration;
+        successfulHits++;
+        indicator.SetHits(successfulHits, requiredHits);
 
-        targetButton.interactable = false;
+        if (successfulHits >= requiredHits)
+        {
+            BeginResult(true);
+            return;
+        }
+
         indicator.SetState(RhythmIndicatorState.Hit);
+        BeginAttemptFeedback(hitFeedbackDuration);
     }
 
-    /// <summary>Shows COMPLETE or MISSED and disables the button.</summary>
-    private void ShowResult(bool success)
+    private void RegisterMistake()
     {
+        if (phase != Phase.Timing)
+            return;
+
+        mistakes++;
+        indicator.SetMistakes(mistakes, allowedMistakes);
+
+        if (mistakes > allowedMistakes)
+        {
+            BeginResult(false);
+            return;
+        }
+
+        indicator.SetState(RhythmIndicatorState.Miss);
+        BeginAttemptFeedback(missFeedbackDuration);
+    }
+
+    private void BeginAttemptFeedback(float duration)
+    {
+        phase = Phase.AttemptFeedback;
+        feedbackRemaining = Mathf.Max(0f, duration);
+        targetButton.interactable = false;
+
+        if (feedbackRemaining <= 0f)
+            BeginBeat();
+    }
+
+    private void BeginResult(bool success)
+    {
+        if (!IsRunning || phase == Phase.ResultFeedback)
+            return;
+
         phase = Phase.ResultFeedback;
-        finalSuccess = success;
-        feedbackEndsAt = RemainingTime - resultFeedbackDuration;
+        pendingSuccess = success;
+        feedbackRemaining = Mathf.Max(0f, resultFeedbackDuration);
 
         targetButton.interactable = false;
 
@@ -216,20 +271,13 @@ public sealed class RhythmPanicChallenge : PanicChallenge
                 ? RhythmIndicatorState.Complete
                 : RhythmIndicatorState.Miss
         );
+
+        if (feedbackRemaining <= 0f)
+            Complete(pendingSuccess);
     }
 
-    /// <summary>Updates the progress text.</summary>
-    private void UpdateProgress()
-    {
-        if (progressText != null)
-            progressText.text = $"{completedHits} / {requiredHits}";
-    }
-
-    /// <summary>Unhooks the timer and button.</summary>
     protected override void OnStopped()
     {
-        OnTimeChanged -= HandleTimeChanged;
-
         if (targetButton != null)
         {
             targetButton.onClick.RemoveListener(HandleClick);
@@ -237,15 +285,15 @@ public sealed class RhythmPanicChallenge : PanicChallenge
         }
     }
 
-    /// <summary>Resets progress and visuals for reuse.</summary>
     protected override void OnReset()
     {
-        completedHits = 0;
-        finalSuccess = false;
+        successfulHits = 0;
+        mistakes = 0;
+        feedbackRemaining = 0f;
+        pendingSuccess = false;
+        phase = Phase.Timing;
 
         if (indicator != null)
             indicator.ResetVisual();
-
-        UpdateProgress();
     }
 }

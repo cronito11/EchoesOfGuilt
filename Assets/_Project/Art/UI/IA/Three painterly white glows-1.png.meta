@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Three painterly white glows-1_0
+      name: glow_Circular
       rect:
         serializedVersion: 2
         x: 74
@@ -137,7 +137,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three painterly white glows-1_1
+      name: Glow_Elipse
       rect:
         serializedVersion: 2
         x: 628
@@ -159,7 +159,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three painterly white glows-1_2
+      name: Glow_ElipseThing
       rect:
         serializedVersion: 2
         x: 326
@@ -220,10 +220,10 @@ TextureImporter:
       - key: SpriteEditor.SliceOnImport
         value: True
     nameFileIdTable:
-      Three painterly white glows-1_0: -615647126529929486
-      Three painterly white glows-1_1: -1544443335
-      Three painterly white glows-1_2: 1706458979
+      Glow_Elipse: -1544443335
+      Glow_ElipseThing: 1706458979
       Three painterly white glows-1_3: -1340509981
+      glow_Circular: -615647126529929486
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
