@@ -32,6 +32,7 @@ public class EndMenuUI : MonoBehaviour
     // buttons.
     [SerializeField] private GameObject endMenuPanel;
     [SerializeField] private Button retryButton;
+    [SerializeField] private Button nextLevelButton;
     [SerializeField] private Button menuButton;
     [SerializeField] private TMP_Text bossCompletionText;
     [SerializeField] private TMP_Text timeBonusText;
@@ -69,6 +70,12 @@ public class EndMenuUI : MonoBehaviour
     /// <summary>Hides the panel and hooks up the buttons.</summary>
     private void Awake()
     {
+        var nextLevel = levelCatalog.GetNextLevel(SceneManager.GetActiveScene().name);
+        if (nextLevel == null)
+        {
+            nextLevelButton.gameObject.SetActive(false);
+        }
+
         if (endMenuPanel == null)
             Debug.LogError($"{nameof(EndMenuUI)} requires an EndMenuPanel reference.", this);
         else
@@ -78,6 +85,19 @@ public class EndMenuUI : MonoBehaviour
             Debug.LogError($"{nameof(EndMenuUI)} requires a retry button.", this);
         else
             retryButton.onClick.AddListener(Retry);
+
+        if (nextLevelButton == null)
+            Debug.LogError($"{nameof(EndMenuUI)} requires a next level button.", this);
+        else
+            nextLevelButton.onClick.AddListener(() =>
+            {
+                timeManager.SetPaused(false);
+                if (!sceneManager.LoadScene(nextLevel))
+                {
+                    Debug.LogError($"{nameof(EndMenuUI)}: next level was rejected.", this);
+                    return;
+                }
+            });
 
         if (menuButton == null)
             Debug.LogError($"{nameof(EndMenuUI)} requires a menu button.", this);
@@ -148,6 +168,7 @@ public class EndMenuUI : MonoBehaviour
         totalScoreText.text = scoring.TotalScore.ToString();
         encounterTimeText.text = $"{scoring.EncounterTime:F1}s";
         ResultText.text = isWin ? "YOU WIN!" : "YOU LOSE!";
+        nextLevelButton.gameObject.SetActive(isWin ? true : false);
     }
 
     /// <summary>Unpauses and reloads the current level.</summary>
