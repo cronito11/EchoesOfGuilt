@@ -1,72 +1,75 @@
-﻿/*
- * Program:        Echoes of Guilt
- * File:           SequenceButton.cs
- * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Luis Eduardo Orjuela Rojas
- * Date Modified:  2026-11-07
- * Description:    Clickable symbol button for the sequence mini-game.
- * External Code:  None
- *
- * Revision History:
- *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
- */
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Button showing one symbol in the sequence mini-game; reports its symbol index when clicked.</summary>
+/// <summary>Reusable symbol button. Timing and pause are owned by the challenge.</summary>
 [RequireComponent(typeof(Button))]
 public sealed class SequenceButton : MonoBehaviour
 {
     [SerializeField] private Image symbolImage;
+    [SerializeField] private Image outlineImage;
+    [SerializeField] private GameObject highlight;
+    [SerializeField] private Color normalColor = new Color32(232, 225, 211, 255);
+    [SerializeField] private Color activeColor = new Color32(242, 212, 155, 255);
+    [SerializeField] private Color mistakeColor = new Color32(182, 83, 83, 255);
 
     private Button button;
     private int symbolIndex;
     private Action<int> onSelected;
 
-    /// <summary>Hooks the button's click event.</summary>
-    private void Awake()
+    public bool IsConfigured => symbolImage != null;
+
+    private void Awake() => Initialize();
+
+    private void Initialize()
     {
+        if (button != null) return;
         button = GetComponent<Button>();
         button.onClick.AddListener(HandleClick);
     }
 
-    /// <summary>Sets the symbol, its index and the click callback.</summary>
-    public void Configure(
-        Sprite sprite,
-        int index,
-        Action<int> onSelected)
+    public void Configure(Sprite sprite, int index, Action<int> callback)
     {
-        symbolImage.sprite = sprite;
-        // GUI: preserveAspect keeps symbols from stretching inside square buttons.
-        symbolImage.preserveAspect = true;
-
+        Initialize();
+        if (symbolImage != null)
+        {
+            symbolImage.sprite = sprite;
+            symbolImage.preserveAspect = true;
+        }
         symbolIndex = index;
-        this.onSelected = onSelected;
+        onSelected = callback;
+        SetHighlighted(false);
+        SetInteractable(false);
     }
 
-    /// <summary>Enables or disables clicking.</summary>
     public void SetInteractable(bool interactable)
     {
+        Initialize();
         button.interactable = interactable;
     }
 
-    /// <summary>Removes the callback and disables the button.</summary>
+    public void SetHighlighted(bool active, bool mistake = false)
+    {
+        Color color = active ? (mistake ? mistakeColor : activeColor) : normalColor;
+        if (symbolImage != null) symbolImage.color = color;
+        if (outlineImage != null) outlineImage.color = color;
+        if (highlight != null) highlight.SetActive(active);
+    }
+
     public void Clear()
     {
         onSelected = null;
         SetInteractable(false);
+        SetHighlighted(false);
     }
 
-    /// <summary>Reports this button's symbol index.</summary>
     private void HandleClick()
     {
-        onSelected?.Invoke(symbolIndex);
+        if (button.interactable) onSelected?.Invoke(symbolIndex);
     }
 
-    /// <summary>Unhooks the click event.</summary>
     private void OnDestroy()
     {
-        button.onClick.RemoveListener(HandleClick);
+        if (button != null) button.onClick.RemoveListener(HandleClick);
     }
 }

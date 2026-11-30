@@ -79,9 +79,6 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     [SerializeField]
     private Transform challengeRoot;
 
-    [SerializeField, Min(0.1f)]
-    private float challengeDuration = 10f;
-
     [SerializeField]
     private PanicChallengeType[] availableChallenges =
     {
@@ -481,7 +478,6 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
 
         activeChallenge = challengeFactory.Create(
             selectedType,
-            challengeDuration,
             challengeRoot
         );
 

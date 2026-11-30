@@ -140,7 +140,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
         sanity = new Sanity(effectiveStats.MaxSanity);
         // The player starts at half health and must crouch to heal.
-        health = new Health(effectiveStats.MaxHealth, effectiveStats.MaxHealth * .5f);
+        health = new Health(effectiveStats.MaxHealth, effectiveStats.MaxHealth);
     }
 
     /// <summary>Enables the input actions.</summary>

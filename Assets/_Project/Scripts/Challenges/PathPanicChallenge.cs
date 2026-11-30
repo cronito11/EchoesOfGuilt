@@ -1,279 +1,410 @@
 ﻿/*
- * Program:        Echoes of Guilt
- * File:           PathPanicChallenge.cs
- * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Luis Eduardo Orjuela Rojas
- * Date Modified:  2026-11-07
- * Description:    Panic mini-game: hold the mouse button and drag through the checkpoints in order.
- * External Code:  None
- *
- * Revision History:
- *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ * Program: Echoes of Guilt
+ * File: PathPanicChallenge.cs
+ * Continuous corridor tracing, ordered route progress, retries and shared UI feedback.
+ * Reuses PanicChallenge and ResultMarker; does not depend on PathCheckpoint.
  */
-using TMPro;
+using System;
+using Unity.AppUI.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-/// <summary>Path mini-game: hold on the first point and drag through every checkpoint in order.</summary>
-public sealed class PathPanicChallenge :
-    PanicChallenge,
-    IPointerDownHandler,
-    IPointerUpHandler,
-    IInitializePotentialDragHandler,
-    IBeginDragHandler,
-    IDragHandler,
-    IEndDragHandler
+[Serializable]
+public sealed class PanicPathRoute
 {
-    // GUI: checkpoints are placed by hand on the panel; their array order is the path order.
-    [Header("Checkpoints — in traversal order")]
-    [SerializeField] private PathCheckpoint[] checkpoints;
+    public string name = "Path";
+    [Tooltip("Optional: reuse existing checkpoint RectTransforms. Their order defines the route.")]
+    public RectTransform[] anchors;
+    [Tooltip("Used when Anchors is empty. Coordinates 0..1 within the PathGraphic rectangle.")]
+    public Vector2[] normalizedPoints;
+}
 
-    // GUI: instruction text guides the player; progress text shows "reached / total".
+public sealed class PathPanicChallenge : PanicChallenge,
+    IPointerDownHandler, IPointerUpHandler, IInitializePotentialDragHandler,
+    IBeginDragHandler, IDragHandler, IEndDragHandler
+{
+    private enum Phase { Ready, Tracing, MistakeFeedback, PathFeedback, ResultFeedback }
     [Header("UI")]
-    [SerializeField] private TMP_Text instructionText;
-    [SerializeField] private TMP_Text progressText;
+    [SerializeField] private PathIndicator indicator;
+    [Header("Rules")]
+    [SerializeField, Min(1)] private int requiredPaths = 3;
+    [Tooltip("Three tolerates three errors; the fourth fails. Zero fails on the first error.")]
+    [SerializeField, Min(0)] private int allowedMistakes = 3;
+    [Tooltip("Width in local Canvas units. Visual and collision geometry share this value.")]
+    [SerializeField, Min(8f)] private float corridorWidth = 48f;
+    [SerializeField, Min(1f)] private float endpointRadius = 18f;
+    [Header("Feedback durations - unscaled seconds")]
+    [SerializeField, Min(0f)] private float mistakeFeedbackDuration = 0.6f;
+    [SerializeField, Min(0f)] private float pathFeedbackDuration = 0.6f;
+    [SerializeField, Min(0f)] private float resultDisplayDuration = 0.8f;
+    [Header("Routes - cycle in this order")]
+    [SerializeField]
+    private PanicPathRoute[] routes =
+    {
+        new PanicPathRoute { name = "Zigzag", normalizedPoints = new[] {
+            new Vector2(.08f, .2f), new Vector2(.25f, .55f), new Vector2(.43f, .3f),
+            new Vector2(.62f, .7f), new Vector2(.8f, .5f), new Vector2(.92f, .82f) } },
+        new PanicPathRoute { name = "Valley", normalizedPoints = new[] {
+            new Vector2(.08f, .75f), new Vector2(.28f, .75f), new Vector2(.45f, .25f),
+            new Vector2(.65f, .25f), new Vector2(.92f, .7f) } },
+        new PanicPathRoute { name = "Hill", normalizedPoints = new[] {
+            new Vector2(.08f, .25f), new Vector2(.3f, .25f), new Vector2(.5f, .78f),
+            new Vector2(.7f, .78f), new Vector2(.92f, .3f) } }
+    };
 
-    [Header("Feedback")]
-    [SerializeField, Min(0.1f)]
-    private float resultDisplayDuration = 0.5f;
+    private PathGraphic pathGraphic;
+    [SerializeField] private RectTransform area;
+    private PathGeometry[] geometries;
+    private PathGeometry geometry;
+    private Phase phase;
+    private float feedbackRemaining;
+    private float progressDistance;
+    private int completedPaths, mistakes, nextCheckpoint, activePointerId;
+    private int currentRouteIndex;
+    private Vector2 previousPointer;
+    private Rect builtRect;
+    private bool pendingSuccess;
+    private bool wasPaused;
 
-    private int nextCheckpoint;
-    private int activePointerId;
-    private bool isDragging;
+    public void ConfigureRules(int paths, int toleratedMistakes, float width)
+    {
+        if (IsRunning) throw new InvalidOperationException("Cannot change rules while running.");
+        if (paths < 1) throw new ArgumentOutOfRangeException(nameof(paths));
+        if (toleratedMistakes < 0) throw new ArgumentOutOfRangeException(nameof(toleratedMistakes));
+        if (width < 8f || float.IsNaN(width) || float.IsInfinity(width))
+            throw new ArgumentOutOfRangeException(nameof(width));
+        requiredPaths = paths;
+        allowedMistakes = toleratedMistakes;
+        corridorWidth = width;
+    }
 
-    private bool showingResult;
-    private bool resultSuccess;
-    private float resultEndsAt;
-
-    /// <summary>Validates setup, resets progress and shows the first instruction.</summary>
     protected override void OnBegin()
     {
-        if (!ValidateSetup())
+        ClampSettings();
+        if (!BindDrawingArea())
         {
             Complete(false);
             return;
         }
-
-        nextCheckpoint = 0;
-        isDragging = false;
-        showingResult = false;
-
-        SetInstruction("Hold the first point, then follow the path");
-        RefreshCheckpoints();
-
-        OnTimeChanged += HandleTimeChanged;
+        completedPaths = mistakes = 0;
+        pendingSuccess = wasPaused = false;
+        phase = Phase.Ready;
+        // Ensure layout has a valid rectangle before converting normalized route points.
+        UnityEngine.Canvas.ForceUpdateCanvases();
+        if (indicator == null || !indicator.ValidateSetup(requiredPaths, allowedMistakes) || !BuildRoutes())
+        {
+            Debug.LogError("Path challenge setup is incomplete. See the preceding error and SETUP.md.", this);
+            Complete(false);
+            return;
+        }
+        pathGraphic.raycastTarget = true;
+        indicator.Prepare(requiredPaths, allowedMistakes, Duration);
+        BeginPath();
     }
 
-    /// <summary>Checks that there are at least two checkpoints and none are missing.</summary>
-    private bool ValidateSetup()
+    private bool BindDrawingArea()
     {
-        if (checkpoints == null || checkpoints.Length < 2)
+        if (area == null)
         {
-            Debug.LogError(
-                "Path challenge requires at least two checkpoints.",
-                this
-            );
-
+            Debug.LogError("Assign the drawing Area.", this);
             return false;
         }
 
-        foreach (var checkpoint in checkpoints)
-        {
-            if (checkpoint == null)
-            {
-                Debug.LogError(
-                    "Path challenge has a missing checkpoint.",
-                    this
-                );
+        pathGraphic = area.GetComponent<PathGraphic>();
 
-                return false;
-            }
+        if (pathGraphic == null)
+        {
+            Debug.LogError(
+                "The assigned Area needs a PathGraphic component.",
+                area
+            );
+            return false;
         }
 
         return true;
     }
 
-    /// <summary>Turns off the drag threshold so tracking starts right away.</summary>
-    public void OnInitializePotentialDrag(
-        PointerEventData eventData)
+    public override void UnscaledTick(float deltaTime)
     {
-        eventData.useDragThreshold = false;
+        if (!IsRunning || !isActiveAndEnabled) return;
+        bool paused = TimeManager == null || TimeManager.IsPaused;
+        if (indicator != null) indicator.SetPaused(paused);
+        if (paused)
+        {
+            // Restart tracing after a pause without charging a mistake; no stale pointer motion.
+            if (!wasPaused && phase == Phase.Tracing) ResetAttempt();
+            wasPaused = true;
+            return;
+        }
+        wasPaused = false;
+        if (!CanAcceptInput) return;
+        deltaTime = Mathf.Max(0f, deltaTime);
+        if (phase == Phase.ResultFeedback)
+        {
+            feedbackRemaining -= deltaTime;
+            if (feedbackRemaining <= 0f) Complete(pendingSuccess);
+            return;
+        }
+        Phase phaseBeforeTick = phase;
+        base.UnscaledTick(deltaTime);
+        if (!IsRunning) return;
+        indicator.SetTime(RemainingTime, Duration);
+        if (phase == Phase.ResultFeedback || !CanAcceptInput) return;
+
+        // Rebuild normalized routes after layout changes; require a fresh press if tracing.
+        if (area.rect != builtRect)
+        {
+            if (!BuildRoutes()) { BeginResult(false); return; }
+            geometry = geometries[currentRouteIndex];
+            pathGraphic.SetPath(geometry);
+            indicator.SetEndpoints(area, geometry.Points[0], geometry.Points[geometry.Points.Length - 1]);
+            if (phase == Phase.Ready || phase == Phase.Tracing) ResetAttempt();
+        }
+        if (phase != phaseBeforeTick) return;
+        if (phase == Phase.MistakeFeedback || phase == Phase.PathFeedback)
+        {
+            feedbackRemaining -= deltaTime;
+            if (feedbackRemaining <= 0f)
+            {
+                if (phase == Phase.MistakeFeedback) ResetAttempt();
+                else BeginPath();
+            }
+        }
     }
 
-    /// <summary>Starts the drag only if the press is on the first checkpoint.</summary>
+    public void OnInitializePotentialDrag(PointerEventData eventData) => eventData.useDragThreshold = false;
+    public void OnBeginDrag(PointerEventData eventData) { }
+
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (!CanAcceptInput || showingResult || isDragging)
-            return;
-
-        if (eventData.button != PointerEventData.InputButton.Left)
-            return;
-
-        if (!checkpoints[0].Contains(
-                eventData.position,
-                eventData.pressEventCamera))
+        if (!CanAcceptInput || phase != Phase.Ready ||
+            eventData.button != PointerEventData.InputButton.Left) return;
+        if (!ToLocal(eventData, out Vector2 point)) return;
+        if (Vector2.Distance(point, geometry.Points[0]) > EffectiveEndpointRadius || !geometry.Contains(point))
         {
-            SetInstruction("Start at the highlighted first point");
+            indicator.ShowStartHint();
             return;
         }
-
         activePointerId = eventData.pointerId;
-        isDragging = true;
-
-        SetInstruction("Keep holding — follow the highlighted points");
-        AdvanceCheckpoint();
+        previousPointer = point;
+        nextCheckpoint = 1;
+        phase = Phase.Tracing;
+        indicator.SetCursor(area, point, true);
+        indicator.ShowTracing();
     }
 
-    /// <summary>Required by the EventSystem for drag events; no extra work needed.</summary>
-    public void OnBeginDrag(PointerEventData eventData)
-    {
-        // Required for EventSystem drag handling.
-    }
-
-    /// <summary>Checks for the next checkpoint while the pointer moves.</summary>
     public void OnDrag(PointerEventData eventData)
     {
-        if (!CanAcceptInput ||
-            showingResult ||
-            !isDragging ||
-            eventData.pointerId != activePointerId)
-        {
-            return;
-        }
-
-        CheckPointerPosition(eventData);
+        if (!CanAcceptInput || phase != Phase.Tracing || eventData.pointerId != activePointerId) return;
+        if (ToLocal(eventData, out Vector2 point)) TraceTo(point);
+        else RegisterMistake("The pointer left the drawing surface.");
     }
+    public void OnPointerUp(PointerEventData eventData) => FinishPointer(eventData);
+    public void OnEndDrag(PointerEventData eventData) => FinishPointer(eventData);
 
-    /// <summary>Pointer released: ends the attempt.</summary>
-    public void OnPointerUp(PointerEventData eventData)
-    {
-        FinishPointer(eventData);
-    }
-
-    /// <summary>Drag ended: ends the attempt.</summary>
-    public void OnEndDrag(PointerEventData eventData)
-    {
-        FinishPointer(eventData);
-    }
-
-    /// <summary>Advances if the pointer is over the next checkpoint.</summary>
-    private void CheckPointerPosition(PointerEventData eventData)
-    {
-        if (checkpoints[nextCheckpoint].Contains(
-                eventData.position,
-                eventData.pressEventCamera))
-        {
-            AdvanceCheckpoint();
-        }
-    }
-
-    /// <summary>Ends the drag; fails if released early, or resets if the game is paused.</summary>
     private void FinishPointer(PointerEventData eventData)
     {
-        if (!IsRunning ||
-            showingResult ||
-            !isDragging ||
-            eventData.pointerId != activePointerId)
+        if (!IsRunning || phase != Phase.Tracing || eventData.pointerId != activePointerId) return;
+        if (TimeManager == null || TimeManager.IsPaused)
         {
+            ResetAttempt();
             return;
         }
+        if (!CanAcceptInput) return;
+        if (ToLocal(eventData, out Vector2 point)) TraceTo(point);
+        if (phase == Phase.Tracing) RegisterMistake("Released too early. Hold until END.");
+    }
 
-        // Include the release position when gameplay is not paused.
-        if (CanAcceptInput)
-            CheckPointerPosition(eventData);
-
-        if (showingResult)
-            return;
-
-        isDragging = false;
-
-        // Releasing during pause cancels this attempt without failing.
-        if (TimeManager.IsPaused)
+    private void TraceTo(Vector2 point)
+    {
+        if (RemainingTime <= 0f) { BeginResult(false); return; }
+        if (!geometry.ContainsMovement(previousPointer, point))
         {
-            nextCheckpoint = 0;
-            RefreshCheckpoints();
-            SetInstruction("Hold the first point to restart");
+            RegisterMistake("Outside the path. Restart at START.");
             return;
         }
-
-        ShowResult(false);
-    }
-
-    /// <summary>Moves to the next checkpoint and succeeds after the last one.</summary>
-    private void AdvanceCheckpoint()
-    {
-        nextCheckpoint++;
-        RefreshCheckpoints();
-
-        if (nextCheckpoint >= checkpoints.Length)
-            ShowResult(true);
-    }
-
-    /// <summary>Updates checkpoint colours and the progress text.</summary>
-    private void RefreshCheckpoints()
-    {
-        for (int i = 0; i < checkpoints.Length; i++)
+        // A motion can cross several checkpoints, but must cross them in traversal order.
+        float minimumT = 0f;
+        while (nextCheckpoint < geometry.Points.Length)
         {
-            PathCheckpointState state = i < nextCheckpoint
-                ? PathCheckpointState.Completed
-                : i == nextCheckpoint
-                    ? PathCheckpointState.Current
-                    : PathCheckpointState.Pending;
-
-            checkpoints[i].SetState(state);
+            bool last = nextCheckpoint == geometry.Points.Length - 1;
+            float radius = last ? EffectiveEndpointRadius : geometry.GateRadii[nextCheckpoint];
+            if (!PathGeometry.EntersCircle(previousPointer, point, geometry.Points[nextCheckpoint],
+                    radius, minimumT, out float entryT)) break;
+            minimumT = entryT;
+            nextCheckpoint++;
         }
-
-        if (progressText != null)
+        previousPointer = point;
+        indicator.SetCursor(area, point, true);
+        if (nextCheckpoint == geometry.Points.Length)
         {
-            progressText.text =
-                $"{nextCheckpoint} / {checkpoints.Length}";
-        }
-    }
-
-    /// <summary>Shows the result message, then completes after a short delay.</summary>
-    private void ShowResult(bool success)
-    {
-        isDragging = false;
-        showingResult = true;
-        resultSuccess = success;
-
-        SetInstruction(success ? "COMPLETE" : "RELEASED TOO EARLY");
-
-        if (RemainingTime <= resultDisplayDuration)
-        {
-            Complete(success);
+            pathGraphic.SetProgress(geometry.Length);
+            completedPaths++;
+            indicator.SetPaths(completedPaths, requiredPaths);
+            if (completedPaths >= requiredPaths) BeginResult(true);
+            else
+            {
+                phase = Phase.PathFeedback;
+                feedbackRemaining = pathFeedbackDuration;
+                indicator.ShowPathComplete();
+            }
             return;
         }
-
-        resultEndsAt = RemainingTime - resultDisplayDuration;
+        progressDistance = Mathf.Max(progressDistance, geometry.ProjectDistance(point, nextCheckpoint - 1));
+        pathGraphic.SetProgress(progressDistance);
     }
 
-    /// <summary>Completes the challenge once the result message has been shown long enough.</summary>
-    private void HandleTimeChanged(float remaining)
+    private void RegisterMistake(string reason)
     {
-        if (showingResult && remaining <= resultEndsAt)
-            Complete(resultSuccess);
+        mistakes++;
+        pathGraphic.SetError(true);
+        indicator.SetMistakes(mistakes, allowedMistakes);
+        if (mistakes > allowedMistakes) { BeginResult(false); return; }
+        phase = Phase.MistakeFeedback;
+        feedbackRemaining = mistakeFeedbackDuration;
+        indicator.ShowMistake(reason);
     }
-
-    /// <summary>Sets the instruction text.</summary>
-    private void SetInstruction(string message)
+    private void BeginPath()
     {
-        if (instructionText != null)
-            instructionText.text = message;
+        currentRouteIndex = UnityEngine.Random.Range(
+            0,
+            geometries.Length
+        );
+
+        geometry = geometries[currentRouteIndex];
+
+        pathGraphic.SetPath(geometry);
+
+        indicator.SetEndpoints(
+            area,
+            geometry.Points[0],
+            geometry.Points[geometry.Points.Length - 1]
+        );
+
+        ResetAttempt();
     }
 
-    /// <summary>Unsubscribes from the timer and stops dragging.</summary>
+    private void ResetAttempt()
+    {
+        phase = Phase.Ready;
+        nextCheckpoint = 1;
+        activePointerId = int.MinValue;
+        progressDistance = 0f;
+        pathGraphic.SetError(false);
+        pathGraphic.SetProgress(0f);
+        indicator.SetCursor(area, Vector2.zero, false);
+        indicator.ShowReady();
+    }
+    private void BeginResult(bool success)
+    {
+        if (!IsRunning || phase == Phase.ResultFeedback) return;
+        phase = Phase.ResultFeedback;
+        pendingSuccess = success;
+        feedbackRemaining = resultDisplayDuration;
+        pathGraphic.SetError(!success);
+        indicator.SetTime(RemainingTime, Duration);
+        indicator.ShowResult(success);
+        if (resultDisplayDuration <= 0f) Complete(success);
+    }
+    protected override void OnTimeout() => BeginResult(false);
+
+    private float EffectiveEndpointRadius => Mathf.Min(endpointRadius, corridorWidth * 0.5f);
+    private bool ToLocal(PointerEventData data, out Vector2 point) =>
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(area, data.position, data.pressEventCamera, out point);
+
+    private bool BuildRoutes()
+    {
+        Rect rect = area.rect;
+        if (rect.width <= 0f || rect.height <= 0f || routes == null || routes.Length == 0)
+        {
+            Debug.LogError("Assign at least one route and give PathGraphic a non-zero RectTransform size.", this);
+            return false;
+        }
+        var built = new PathGeometry[routes.Length];
+        for (int r = 0; r < routes.Length; r++)
+        {
+            PanicPathRoute route = routes[r];
+            if (route == null) { Debug.LogError($"Route {r} is missing.", this); return false; }
+            bool useAnchors = route.anchors != null && route.anchors.Length > 0;
+            int count = useAnchors ? route.anchors.Length : route.normalizedPoints == null ? 0 : route.normalizedPoints.Length;
+            var points = new Vector2[count];
+            for (int i = 0; i < count; i++)
+            {
+                if (useAnchors)
+                {
+                    if (route.anchors[i] == null) { Debug.LogError($"Route {r}: missing anchor {i}.", this); return false; }
+                    points[i] = area.InverseTransformPoint(route.anchors[i].position);
+                }
+                else
+                {
+                    Vector2 p = route.normalizedPoints[i];
+                    points[i] = new Vector2(rect.xMin + p.x * rect.width, rect.yMin + p.y * rect.height);
+                }
+            }
+            built[r] = new PathGeometry();
+            if (!built[r].Build(points, corridorWidth * 0.5f, out string error))
+            {
+                Debug.LogError($"Route {r} ({route.name}): {error}", this);
+                return false;
+            }
+            foreach (Vector2 border in built[r].Border)
+            {
+                if (!rect.Contains(border))
+                {
+                    Debug.LogError($"Route {r}: borders extend outside PathGraphic. Move points inward, enlarge its rectangle, or reduce width.", this);
+                    return false;
+                }
+            }
+        }
+        geometries = built;
+        builtRect = rect;
+        return true;
+    }
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus && IsRunning && phase == Phase.Tracing) ResetAttempt();
+    }
     protected override void OnStopped()
     {
-        OnTimeChanged -= HandleTimeChanged;
-        isDragging = false;
+        activePointerId = int.MinValue;
+        if (pathGraphic != null) pathGraphic.raycastTarget = false;
+        if (indicator != null) indicator.SetPaused(true);
     }
-
-    /// <summary>Resets progress for reuse.</summary>
     protected override void OnReset()
     {
-        nextCheckpoint = 0;
-        isDragging = false;
-        showingResult = false;
+        phase = Phase.Ready;
+        completedPaths = mistakes = nextCheckpoint = 0;
+        feedbackRemaining = progressDistance = 0f;
+        pendingSuccess = wasPaused = false;
+        geometry = null;
+        geometries = null;
+        if (pathGraphic != null) pathGraphic.ClearPath();
+        if (indicator != null) indicator.ResetVisual();
+    }
+    [ContextMenu("Preview First Path")]
+    private void PreviewFirstPath()
+    {
+        if (Application.isPlaying) return;
+        ClampSettings();
+        if (!BindDrawingArea())
+            return;
+        UnityEngine.Canvas.ForceUpdateCanvases();
+        if (!BuildRoutes()) return;
+        pathGraphic.SetPath(geometries[0]);
+        if (indicator != null)
+            indicator.SetEndpoints(area, geometries[0].Points[0],
+                geometries[0].Points[geometries[0].Points.Length - 1]);
+    }
+
+    private void OnValidate() => ClampSettings();
+    private void ClampSettings()
+    {
+        requiredPaths = Mathf.Max(1, requiredPaths);
+        allowedMistakes = Mathf.Max(0, allowedMistakes);
+        corridorWidth = Mathf.Max(8f, corridorWidth);
+        endpointRadius = Mathf.Clamp(endpointRadius, 1f, corridorWidth * 0.5f);
+        mistakeFeedbackDuration = Mathf.Max(0f, mistakeFeedbackDuration);
+        pathFeedbackDuration = Mathf.Max(0f, pathFeedbackDuration);
+        resultDisplayDuration = Mathf.Max(0f, resultDisplayDuration);
     }
 }

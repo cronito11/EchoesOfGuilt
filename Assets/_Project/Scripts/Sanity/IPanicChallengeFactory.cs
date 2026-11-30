@@ -18,7 +18,6 @@ public interface IPanicChallengeFactory
     /// <summary>Creates a configured challenge of a type.</summary>
     PanicChallenge Create(
         PanicChallengeType type,
-        float duration,
         Transform parent
     );
 
