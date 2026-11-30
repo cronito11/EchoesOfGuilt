@@ -13,9 +13,12 @@ MonoBehaviour:
   m_Name: Panic Challenge Catalog
   m_EditorClassIdentifier: Assembly-CSharp::PanicChallengeCatalog
   entries:
-  - Type: 0
-    Prefab: {fileID: 2265309006136070063, guid: 3bbd8e393e32eff4c8c1900e60a05415, type: 3}
   - Type: 1
     Prefab: {fileID: 8695304390785627017, guid: 3c8947058d8ea8446b37e18236f1256d, type: 3}
+    Duration: 10
   - Type: 2
     Prefab: {fileID: 6313181984494519166, guid: 07a9caf7e164a9d4dad47845ffe77d17, type: 3}
+    Duration: 15
+  - Type: 0
+    Prefab: {fileID: 2265309006136070063, guid: 3bbd8e393e32eff4c8c1900e60a05415, type: 3}
+    Duration: 27

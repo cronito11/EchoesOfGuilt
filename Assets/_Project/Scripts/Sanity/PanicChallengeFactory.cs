@@ -31,13 +31,10 @@ public sealed class PanicChallengeFactory : IPanicChallengeFactory
     /// <summary>Spawns a challenge under the UI parent and sets its time limit.</summary>
     public PanicChallenge Create(
         PanicChallengeType type,
-        float duration,
         Transform parent)
     {
-        if (duration <= 0f)
-            throw new ArgumentOutOfRangeException(nameof(duration));
 
-        PanicChallenge prefab = catalog.GetPrefab(type);
+        (PanicChallenge prefab, float duration) = catalog.GetPrefab(type);
 
         Vector3 position = parent != null
             ? parent.position

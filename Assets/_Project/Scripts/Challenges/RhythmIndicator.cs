@@ -123,6 +123,9 @@ public partial class RhythmIndicator : MonoBehaviour
 
         if (progressText != null)
             progressText.text = $"{completed} / {required}";
+
+        if (completed > 0 && completed <= required)
+            TriggerGeneral(HitTrigger);
     }
 
     public void SetMistakes(int used, int allowed)
@@ -155,6 +158,9 @@ public partial class RhythmIndicator : MonoBehaviour
                 ? "No mistakes allowed"
                 : $"{markedCount} / {allowed}";
         }
+
+        if (used > 0)
+            TriggerGeneral(MissTrigger);
     }
 
     public void SetState(RhythmIndicatorState state)
@@ -172,7 +178,7 @@ public partial class RhythmIndicator : MonoBehaviour
             case RhythmIndicatorState.Ready:
                 message = readyMessage;
                 ringColor = readyColor;
-                TriggerGeneral(ReadyTrigger);
+                //TriggerGeneral(ReadyTrigger);
                 break;
 
             case RhythmIndicatorState.Hit:
@@ -344,9 +350,9 @@ public partial class RhythmIndicator : MonoBehaviour
     }
 
     private void ValidateMarkerCount(
-    ResultMarker[] markers,
-    int required,
-    string markerType)
+        ResultMarker[] markers,
+        int required,
+        string markerType)
     {
         for (int i = 0; i < required; i++)
         {
