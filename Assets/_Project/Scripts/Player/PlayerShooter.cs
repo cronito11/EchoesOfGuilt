@@ -3,7 +3,7 @@
  * File:           PlayerShooter.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-19
+ * Date Modified:  2026-11-30
  * Description:    Player shooting: tap for a normal shot, hold for a charged shot, with per-attack cooldowns.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -13,6 +13,7 @@
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
  *   2026-11-19  Yu-Hsuan Chen               No shooting during the boss intro
+ *   2026-11-30  Yu-Hsuan Chen               Shoot in the player's facing direction
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -166,7 +167,11 @@ public sealed class PlayerShooter : MonoBehaviour
         if (!nextFireTime.TryGetValue(attack, out var nextTime) || Time.time >= nextTime)
         {
             playerController?.InterruptRecovery();
-            pool.FireProjectile(attack, firePoint.position, firePoint.rotation, faction);
+            // Projectiles travel in the player's facing direction.
+            var rotation = firePoint.rotation;
+            if (playerController != null && playerController.FacingDirection < 0f)
+                rotation = Quaternion.AngleAxis(180f, Vector3.up) * rotation;
+            pool.FireProjectile(attack, firePoint.position, rotation, faction);
             nextFireTime[attack] = Time.time + Mathf.Max(0f, attack.cooldown);
             Fired?.Invoke();
         }
