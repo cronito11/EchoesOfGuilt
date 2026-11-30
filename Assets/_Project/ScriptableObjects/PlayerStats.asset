@@ -26,6 +26,7 @@ MonoBehaviour:
     AirDeceleration: 50
     JumpForce: 16
     JumpBufferTime: 0.2
+    CoyoteTime: 0.1
     Gravity: 80
     FallGravityMultiplier: 1.8
     MaxFallSpeed: 40
