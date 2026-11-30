@@ -1,0 +1,139 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           InstructionTabs.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-30
+ * Description:    Instructions popup tabs (Control / Sanity / Rule): highlights the selected tab and shows its content.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-30  Chiayi Lin  Add instruction tabs
+ *   2026-11-30  Chiayi Lin  Esc / gamepad B closes the popup
+ */
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+/// <summary>Switches the instructions popup between its tabs; only the selected tab's content is visible.</summary>
+public sealed class InstructionTabs : MonoBehaviour
+{
+    /// <summary>One tab button and the content panel it shows.</summary>
+    [System.Serializable]
+    private sealed class Tab
+    {
+        public Button button;
+        public GameObject content;
+
+        // Read from the button in Awake: its Source Image = normal, Sprite Swap Selected Sprite = selected,
+        // child Text (TMP) = label.
+        [System.NonSerialized] public Sprite normalSprite;
+        [System.NonSerialized] public Sprite selectedSprite;
+        [System.NonSerialized] public TMP_Text label;
+    }
+
+    // GUI: tab buttons in a row (Control, Sanity, Rule); the content text under them changes with the selected tab.
+    [Header("Tabs (Control, Sanity, Rule)")]
+    [SerializeField] private Tab[] tabs;
+    [SerializeField] private int defaultTab = 0;
+
+    // GUI: the "x" button in the popup corner; Esc / gamepad B (UI Cancel) presses it.
+    [Header("Close")]
+    [SerializeField] private Button closeButton;
+
+    [Header("Text Colors")]
+    [SerializeField] private Color selectedTextColor = Color.black;
+    [SerializeField] private Color normalTextColor = Color.white;
+
+    private int currentIndex = -1;
+
+    /// <summary>Stores each tab's normal / selected sprites and label.</summary>
+    private void Awake()
+    {
+        foreach (Tab tab in tabs)
+        {
+            if (tab.button == null)
+                continue;
+
+            if (tab.button.image != null)
+                tab.normalSprite = tab.button.image.sprite;
+
+            tab.selectedSprite = tab.button.spriteState.selectedSprite;
+            tab.label = tab.button.GetComponentInChildren<TMP_Text>(true);
+        }
+    }
+
+    /// <summary>Goes back to the default tab every time the popup opens and gives it keyboard / gamepad focus.</summary>
+    private void OnEnable()
+    {
+        Select(defaultTab);
+
+        if (EventSystem.current != null && defaultTab >= 0 && defaultTab < tabs.Length &&
+            tabs[defaultTab].button != null)
+        {
+            EventSystem.current.SetSelectedGameObject(tabs[defaultTab].button.gameObject);
+        }
+    }
+
+    /// <summary>Cancel presses the close button; otherwise switches tab when focus moves onto a tab button.</summary>
+    private void Update()
+    {
+        if (EventSystem.current == null)
+            return;
+
+        if (closeButton != null && IsCancelPressed())
+        {
+            closeButton.onClick.Invoke();
+            return;
+        }
+
+        GameObject focused = EventSystem.current.currentSelectedGameObject;
+        if (focused == null)
+            return;
+
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            if (i != currentIndex && tabs[i].button != null && tabs[i].button.gameObject == focused)
+            {
+                Select(i);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Highlights the tab at index and shows only its content.</summary>
+    public void Select(int index)
+    {
+        if (tabs == null || index < 0 || index >= tabs.Length)
+            return;
+
+        currentIndex = index;
+
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            bool isSelected = i == index;
+            Tab tab = tabs[i];
+
+            if (tab.button != null && tab.button.image != null)
+                tab.button.image.sprite = isSelected && tab.selectedSprite != null ? tab.selectedSprite : tab.normalSprite;
+
+            if (tab.label != null)
+                tab.label.color = isSelected ? selectedTextColor : normalTextColor;
+
+            if (tab.content != null)
+                tab.content.SetActive(isSelected);
+        }
+    }
+
+    /// <summary>True on the frame the UI Cancel action (Esc / gamepad East) is pressed.</summary>
+    private static bool IsCancelPressed()
+    {
+        InputSystemUIInputModule module = EventSystem.current.currentInputModule as InputSystemUIInputModule;
+        if (module == null || module.cancel == null || module.cancel.action == null)
+            return false;
+
+        return module.cancel.action.WasPressedThisFrame();
+    }
+}
