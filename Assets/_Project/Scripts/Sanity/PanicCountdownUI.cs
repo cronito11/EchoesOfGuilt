@@ -59,11 +59,10 @@ public class PanicCountdownUI : MonoBehaviour
         this.panicController = panicController;
     }
 
-    private void Awake()
+    private void Start()
     {
         if (facingCamera == null)
             facingCamera = Camera.main;
-
         ConfigureParticles();
         ResetVisual();
     }
