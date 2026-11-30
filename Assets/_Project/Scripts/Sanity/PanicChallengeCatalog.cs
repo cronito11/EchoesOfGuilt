@@ -23,12 +23,13 @@ public sealed class PanicChallengeCatalog : ScriptableObject
     {
         public PanicChallengeType Type;
         public PanicChallenge Prefab;
+        public float Duration;
     }
 
     [SerializeField] private Entry[] entries = Array.Empty<Entry>();
 
     /// <summary>Picks a random prefab for a type.</summary>
-    public PanicChallenge GetPrefab(PanicChallengeType type)
+    public (PanicChallenge prefab, float duration) GetPrefab(PanicChallengeType type)
     {
         // First count the matching prefabs, then pick one at random.
         int count = 0;
@@ -54,7 +55,7 @@ public sealed class PanicChallengeCatalog : ScriptableObject
                 continue;
 
             if (selected-- == 0)
-                return entry.Prefab;
+                return (entry.Prefab, entry.Duration);
         }
 
         throw new InvalidOperationException("Challenge selection failed.");

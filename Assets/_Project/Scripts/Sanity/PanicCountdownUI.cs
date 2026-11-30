@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VContainer;
 
 public class PanicCountdownUI : MonoBehaviour
 {
@@ -9,8 +10,7 @@ public class PanicCountdownUI : MonoBehaviour
     [SerializeField] private string waitingLabel = "PANIC IN";
     [SerializeField] private string transitionLabel = "FOCUS IN";
 
-    [Header("Source")]
-    [SerializeField] private PanicController panicController;
+     private PanicController panicController;
 
     [Header("World Position")]
     [SerializeField] private Transform followTarget;
@@ -53,11 +53,16 @@ public class PanicCountdownUI : MonoBehaviour
 
     private bool particlesActive;
 
-    private void Awake()
+    [Inject]
+    public void Construct(PanicController panicController)
+    {
+        this.panicController = panicController;
+    }
+
+    private void Start()
     {
         if (facingCamera == null)
             facingCamera = Camera.main;
-
         ConfigureParticles();
         ResetVisual();
     }
