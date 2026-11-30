@@ -3,7 +3,7 @@
  * File:           PlayerController.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-19
+ * Date Modified:  2026-11-30
  * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -24,6 +24,7 @@
  *   2026-11-12  Luis Eduardo Orjuela Rojas  Create Sanity Feedback
  *   2026-11-16  Yu-Hsuan Chen               Add speed modifiers and dash invulnerability for Level2 boss
  *   2026-11-19  Yu-Hsuan Chen               No input or sanity drain until the fight starts (after the boss intro)
+ *   2026-11-30  Yu-Hsuan Chen               Fix edge sliding, wider ground check, add coyote time
  */
 using System;
 using UnityEngine;
@@ -74,12 +75,14 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     //movement
     private InputActions inputActions;
     private Rigidbody rb;
-    private Transform groundCheck;
+    private Collider bodyCollider;
     private int groundMask;
     private bool isGrounded = false;
-    private float GroundCheckRadius = 0.15f;
+    // True when there is ground right below the body's center (false while hanging over a ledge).
+    private bool centerSupported = false;
     private float moveInputX;
     private float jumpBufferTimer;
+    private float coyoteTimer;
     //dash
     private float facingDirection = 1f;
     private bool dashRequested;
@@ -99,6 +102,12 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     [SerializeField] private HitGlitchEffect sanityGlitch;
     [SerializeField, Min(0.01f)] private float sanityGlitchDuration = 0.4f;
     [SerializeField, Range(0f, 1f)] private float sanityGlitchStrength = 1f;
+
+    [Header("Ground Check")]
+    [Tooltip("Width of the ground check as a fraction of the collider's width. Below 1 so walls are not counted as ground.")]
+    [SerializeField, Range(0f, 1f)] private float groundCheckWidth = 0.9f;
+    [Tooltip("How far above/below the feet the ground check reaches.")]
+    [SerializeField, Min(0.001f)] private float groundCheckSkin = 0.05f;
 
     [Header("Crouching")]
     [SerializeField, Min(0f)]
@@ -130,9 +139,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         rb.useGravity = false;
         rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
-        groundCheck = transform.Find("GroundCheck");
+        // The body collider lives on the "Capsule" child.
+        bodyCollider = GetComponentInChildren<CapsuleCollider>();
         groundMask = LayerMask.GetMask("Ground");
-        if (groundCheck == null) Debug.LogError("PlayerController: child 'GroundCheck' not found.", this);
+        if (bodyCollider == null) Debug.LogError("PlayerController: no Collider found for the ground check.", this);
 
         inputActions = config.InputActions;
         baseStats = config.BaseStats;
@@ -197,6 +207,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         dashRequested = false;
         dashTimer = 0f;
         jumpBufferTimer = 0f;
+        coyoteTimer = 0f;
         speedModifiers.Clear();
 
         rb.linearVelocity = Vector3.zero;
@@ -264,6 +275,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
             moveInputX = 0f;
             dashRequested = false;
             jumpBufferTimer = 0f;
+            coyoteTimer = 0f;
             SetCrouching(false);
             return;
         }
@@ -326,6 +338,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
         CheckGround();
 
+        // Coyote time: a jump still works for a moment after leaving the ground.
+        coyoteTimer = isGrounded
+            ? effectiveStats.CoyoteTime
+            : Mathf.Max(0f, coyoteTimer - fixedDeltaTime);
         jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - fixedDeltaTime);
         dashCooldownTimer = Mathf.Max(0f, dashCooldownTimer - fixedDeltaTime);
 
@@ -389,14 +405,24 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         return Mathf.MoveTowards(vx, target, rate * dt);
     }
 
-    /// <summary>Applies a buffered jump and gravity (stronger when falling, capped at max fall speed).</summary>
+    /// <summary>
+    /// Applies a buffered jump (allowed during coyote time), holds the player on ledges,
+    /// and applies gravity (stronger when falling, capped at max fall speed).
+    /// </summary>
     private float HandleVertical(float vy, float dt)
     {
-        if (jumpBufferTimer > 0f && isGrounded)
+        if (jumpBufferTimer > 0f && coyoteTimer > 0f)
         {
             vy = effectiveStats.JumpForce;
             jumpBufferTimer = 0f;
+            coyoteTimer = 0f;
+            return vy;
         }
+
+        // Ledge hold: feet still on the platform but the center is past the edge.
+        // Skipping gravity here stops the rounded capsule from being pushed off the corner.
+        if (isGrounded && !centerSupported && vy <= 0f)
+            return 0f;
 
         //multiply vert speed when falling but cap it
         float g = effectiveStats.Gravity * (vy < 0f ? effectiveStats.FallGravityMultiplier : 1f);
@@ -404,11 +430,24 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     }
 
 
-    /// <summary>Checks for ground with a small sphere at the feet.</summary>
+    /// <summary>
+    /// Checks for ground with a thin box as wide as the feet (so standing partly on a ledge
+    /// still counts), and whether there is ground right below the body's center.
+    /// </summary>
     private void CheckGround()
     {
-        if (groundCheck == null) return;
-        isGrounded = Physics.CheckSphere(groundCheck.position, GroundCheckRadius, groundMask, QueryTriggerInteraction.Ignore);
+        if (bodyCollider == null) return;
+
+        var bounds = bodyCollider.bounds;
+        var feet = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        var halfExtents = new Vector3(
+            bounds.extents.x * groundCheckWidth,
+            groundCheckSkin,
+            bounds.extents.z * groundCheckWidth);
+
+        isGrounded = Physics.CheckBox(feet, halfExtents, Quaternion.identity, groundMask, QueryTriggerInteraction.Ignore);
+        centerSupported = isGrounded && Physics.Raycast(
+            bounds.center, Vector3.down, bounds.extents.y + groundCheckSkin, groundMask, QueryTriggerInteraction.Ignore);
     }
 
     /// <summary>Drains sanity and plays the glitch effect.</summary>
