@@ -2,13 +2,15 @@
  * Program:        Echoes of Guilt
  * File:           PanicChallengeFactory.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Luis Eduardo Orjuela Rojas
- * Date Modified:  2026-11-07
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-12-03
  * Description:    Creates panic challenges from the catalog using the object pool.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
+ *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  */
 using System;
 using UnityEngine;
@@ -56,6 +58,9 @@ public sealed class PanicChallengeFactory : IPanicChallengeFactory
 
         return instance;
     }
+
+    /// <summary>True when the catalog has at least one prefab for this type.</summary>
+    public bool CanCreate(PanicChallengeType type) => catalog != null && catalog.Has(type);
 
     /// <summary>Cancels a challenge and returns it to the pool.</summary>
     public void Release(PanicChallenge challenge)

@@ -1,9 +1,24 @@
-﻿using TMPro;
+﻿/*
+ * Program:        Echoes of Guilt
+ * File:           SequenceIndicator.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-12-03
+ * Description:    UI for the sequence mini-game: timer, step, round and mistake markers, and device-aware
+ *                 prompts.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
+ *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ */
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 /// <summary>Sequence presentation; reuses ResultMarker from Rhythm.</summary>
 public sealed class SequenceIndicator : MonoBehaviour
 {
+    // GUI: radial timer, step dots, round checks, mistake Xs and the instruction/status texts.
     [Header("Global countdown")]
     [SerializeField] private Image timerFill;
     [SerializeField] private TMP_Text timerText;
@@ -28,6 +43,7 @@ public sealed class SequenceIndicator : MonoBehaviour
     private static readonly int Hit = Animator.StringToHash("Hit");
     private static readonly int Miss = Animator.StringToHash("Miss");
 
+    /// <summary>Checks that enough step, round and mistake markers are assigned.</summary>
     public bool ValidateSetup(int length, int rounds, int mistakes)
     {
         return ValidateMarkers(stepMarkers, length, "step") &
@@ -35,6 +51,7 @@ public sealed class SequenceIndicator : MonoBehaviour
                ValidateMarkers(mistakeMarkers, mistakes, "mistake");
     }
 
+    /// <summary>Resets the panel and shows the markers and timer for a new challenge.</summary>
     public void Prepare(int length, int rounds, int mistakes, float duration)
     {
         ResetVisual();
@@ -47,6 +64,7 @@ public sealed class SequenceIndicator : MonoBehaviour
         SetTime(duration, duration);
     }
 
+    /// <summary>Updates the radial timer fill and seconds text.</summary>
     public void SetTime(float remaining, float duration)
     {
         if (timerFill != null)
@@ -54,12 +72,14 @@ public sealed class SequenceIndicator : MonoBehaviour
         if (timerText != null) timerText.text = $"{Mathf.CeilToInt(Mathf.Max(0f, remaining))}s";
     }
 
+    /// <summary>Updates the step dots for the current pattern.</summary>
     public void SetSteps(int completed, int length)
     {
         Refresh(stepMarkers, length, completed);
         if (stepText != null) stepText.text = $"STEP {completed} / {length}";
     }
 
+    /// <summary>Marks completed rounds and updates the round counter.</summary>
     public void SetRounds(int completed, int required)
     {
         Refresh(roundMarkers, required, completed);
@@ -69,6 +89,7 @@ public sealed class SequenceIndicator : MonoBehaviour
         if (roundsText != null) roundsText.text = $"{completed} / {required}";
     }
 
+    /// <summary>Marks used mistakes and updates the mistake counter.</summary>
     public void SetMistakes(int used, int allowed)
     {
         int marked = Mathf.Min(used, allowed);
@@ -82,38 +103,51 @@ public sealed class SequenceIndicator : MonoBehaviour
             mistakesText.text = allowed == 0 ? "No mistakes allowed" : $"{marked} / {allowed}";
     }
 
+    /// <summary>Shows the watch prompt while the pattern plays.</summary>
     public void ShowWatch()
     {
         SetMessage("Watch the pattern.", "WATCH");
         Play("Watch");
     }
 
+    /// <summary>Shows the repeat prompt with text that matches the player's current device.</summary>
     public void ShowInput()
     {
-        SetMessage("Repeat the pattern.", "YOUR TURN");
+        string how = InputDeviceTracker.Current switch
+        {
+            InputScheme.Keyboard => "Repeat with arrow keys / WASD.",
+            InputScheme.Gamepad => "Repeat with D-pad / stick.",
+            _ => "Click to repeat the pattern.",
+        };
+        SetMessage(how, "YOUR TURN");
         Play("Ready");
     }
 
+    /// <summary>Plays the Hit animation.</summary>
     public void ShowHit() => Play("Hit");
 
+    /// <summary>Shows the try-again message and plays the Miss animation.</summary>
     public void ShowMistake()
     {
         SetMessage("Watch the same pattern again.", "TRY AGAIN");
         Play("Miss");
     }
 
+    /// <summary>Shows the pattern-complete message.</summary>
     public void ShowRoundComplete()
     {
         SetMessage("Get ready for the next pattern.", "PATTERN COMPLETE");
         Play("RoundComplete");
     }
 
+    /// <summary>Shows the final result message and animation.</summary>
     public void ShowResult(bool success)
     {
         SetMessage(string.Empty, success ? "CONTROL REGAINED" : "FOCUS LOST");
         Play(success ? "Complete" : "Failed");
     }
 
+    /// <summary>Freezes or resumes the animator and markers.</summary>
     public void SetFeedbackPaused(bool paused)
     {
         if (feedbackAnimator != null) feedbackAnimator.speed = paused ? 0f : 1f;
@@ -122,6 +156,7 @@ public sealed class SequenceIndicator : MonoBehaviour
         PauseMarkers(mistakeMarkers, paused);
     }
 
+    /// <summary>Hides markers and texts and resets the animator.</summary>
     public void ResetVisual()
     {
         previousRounds = previousMistakes = 0;
@@ -145,15 +180,18 @@ public sealed class SequenceIndicator : MonoBehaviour
         if (mistakesText != null) mistakesText.text = string.Empty;
     }
 
+    /// <summary>Sets the instruction and status texts.</summary>
     private void SetMessage(string instruction, string status)
     {
         if (instructionText != null) instructionText.text = instruction;
         if (statusText != null) statusText.text = status;
     }
 
+    /// <summary>True if the feedback animator can play triggers.</summary>
     private bool CanAnimate() => feedbackAnimator != null &&
         feedbackAnimator.isActiveAndEnabled && feedbackAnimator.runtimeAnimatorController != null;
 
+    /// <summary>Fires one animator trigger after clearing the others.</summary>
     private void Play(string trigger)
     {
         if (!CanAnimate()) return;
@@ -164,6 +202,7 @@ public sealed class SequenceIndicator : MonoBehaviour
         feedbackAnimator.SetTrigger(trigger);
     }
 
+    /// <summary>Logs an error if a marker array has fewer entries than needed.</summary>
     private bool ValidateMarkers(ResultMarker[] markers, int required, string label)
     {
         for (int i = 0; i < required; i++)
@@ -177,6 +216,7 @@ public sealed class SequenceIndicator : MonoBehaviour
         return true;
     }
 
+    /// <summary>Shows the first markers and resets them all.</summary>
     private static void PrepareMarkers(ResultMarker[] markers, int visibleCount)
     {
         if (markers == null) return;
@@ -188,6 +228,7 @@ public sealed class SequenceIndicator : MonoBehaviour
         }
     }
 
+    /// <summary>Shows the first markers and fills in the marked ones.</summary>
     private static void Refresh(ResultMarker[] markers, int visibleCount, int markedCount)
     {
         if (markers == null) return;
@@ -199,6 +240,7 @@ public sealed class SequenceIndicator : MonoBehaviour
         }
     }
 
+    /// <summary>Pauses or resumes every marker's animation.</summary>
     private static void PauseMarkers(ResultMarker[] markers, bool paused)
     {
         if (markers == null) return;

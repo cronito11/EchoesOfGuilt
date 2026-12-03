@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PlayerController.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Siying Li
- * Date Modified:  2026-12-02
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-12-03
  * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -24,8 +24,10 @@
  *   2026-11-12  Luis Eduardo Orjuela Rojas  Create Sanity Feedback
  *   2026-11-16  Yu-Hsuan Chen               Add speed modifiers and dash invulnerability for Level2 boss
  *   2026-11-19  Yu-Hsuan Chen               No input or sanity drain until the fight starts (after the boss intro)
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Fixng panic control UI in both levels
  *   2026-11-30  Yu-Hsuan Chen               Fix edge sliding, wider ground check, add coyote time
  *   2026-12-02  Siying Li                   Dodge sound
+ *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  */
 using System;
 using UnityEngine;
@@ -51,8 +53,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     public float FacingDirection => facingDirection;
     public bool IsDead => health != null && health.IsDead;
     public PanicController Panic => panicController;
-    /// <summary>False during the boss intro (and after death): the player can't act.</summary>
-    public bool CanAct => FightStarted && !IsDead;
+    /// <summary>False during the boss intro, a panic challenge, and after death: the player can't act.</summary>
+    public bool CanAct => FightStarted && !IsDead && !InChallenge;
     public float DashCooldownNormalized =>
         effectiveStats.DashCooldown <= 0f ? 0f : dashCooldownTimer / effectiveStats.DashCooldown;
     [SerializeField] private CharacterStatsConfig config;
@@ -96,6 +98,9 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
     /// <summary>False during the boss intro: the player can't act and sanity doesn't drain yet.</summary>
     private bool FightStarted => encounterEvents == null || encounterEvents.IsStarted;
+
+    /// <summary>True while a panic minigame is on screen: its keyboard/gamepad input must not move the player.</summary>
+    private bool InChallenge => panicController != null && panicController.State == PanicState.Challenge;
 
     // GUI: glitch shader feedback when sanity is lost from a hit or pickup.
     [Header("Sanity Loss Glitch")]
@@ -277,15 +282,16 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         // Boss intro: stand still (gravity still runs in FixedTick), no drain or healing yet.
         if (!FightStarted)
         {
-            moveInputX = 0f;
-            dashRequested = false;
-            jumpBufferTimer = 0f;
+            ClearInput();
             coyoteTimer = 0f;
-            SetCrouching(false);
             return;
         }
 
-        ReadInput();
+        // Panic challenge: the minigame owns the keyboard/gamepad; drain and recovery keep running.
+        if (InChallenge)
+            ClearInput();
+        else
+            ReadInput();
 
         // Passive drain goes straight to Sanity so it doesn't trigger the hit glitch every frame.
         var passiveDrain = effectiveStats.SanityDrainPerSecond * deltaTime;
@@ -298,6 +304,15 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         );
 
         UpdateRecovery(deltaTime);
+    }
+
+    /// <summary>Drops all buffered movement input (boss intro, panic challenge).</summary>
+    private void ClearInput()
+    {
+        moveInputX = 0f;
+        dashRequested = false;
+        jumpBufferTimer = 0f;
+        SetCrouching(false);
     }
 
     /// <summary>Reads move, crouch, dash and jump input; crouching blocks moving and jumping.</summary>
@@ -413,10 +428,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         return Mathf.MoveTowards(vx, target, rate * dt);
     }
 
-    /// <summary>
-    /// Applies a buffered jump (allowed during coyote time), holds the player on ledges,
-    /// and applies gravity (stronger when falling, capped at max fall speed).
-    /// </summary>
+    /// <summary>Applies a buffered jump (with coyote time), ledge hold and capped gravity.</summary>
     private float HandleVertical(float vy, float dt)
     {
         if (jumpBufferTimer > 0f && coyoteTimer > 0f)
@@ -438,10 +450,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     }
 
 
-    /// <summary>
-    /// Checks for ground with a thin box as wide as the feet (so standing partly on a ledge
-    /// still counts), and whether there is ground right below the body's center.
-    /// </summary>
+    /// <summary>Checks for ground under the feet and right below the body's center.</summary>
     private void CheckGround()
     {
         if (bodyCollider == null) return;
