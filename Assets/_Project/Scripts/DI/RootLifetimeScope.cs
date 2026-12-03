@@ -3,7 +3,7 @@
  * File:           RootLifetimeScope.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-12
+ * Date Modified:  2026-12-02
  * Description:    Root (global) VContainer scope for services that live across scenes.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -12,6 +12,7 @@
  *   2026-11-01  Siying Li                   Add Scoring
  *   2026-11-11  Luis Eduardo Orjuela Rojas  Add main menu transition
  *   2026-11-12  Chiayi Lin                  Add Level2Scene
+ *   2026-12-02  Chiayi Lin                  Add difficulty settings
  */
 using System;
 using System.Collections.Generic;
@@ -39,6 +40,9 @@ public class RootLifetimeScope : LifetimeScope
         builder.Register<ScoringManager>(Lifetime.Singleton)
             .AsImplementedInterfaces()
             .AsSelf();
+
+        // One difficulty for the whole game: set in the main menu, read by the levels.
+        builder.Register<DifficultySettings>(Lifetime.Singleton);
     }
 }
 /// <summary>Placeholder for future global game state.</summary>
