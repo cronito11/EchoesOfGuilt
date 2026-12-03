@@ -85,6 +85,31 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         PanicChallengeType.Sequence
     };
 
+    [Header("Audio")]
+    [SerializeField]
+    private AudioSource whisperSource;
+
+    [SerializeField]
+    private AudioSource heartbeatSource;
+
+    [SerializeField]
+    private AudioClip whisperSfx;
+
+    [SerializeField]
+    private AudioClip heartbeatSfx;
+
+    [SerializeField, Min(0f)]
+    private float whisperFadeOutStart = 5f;
+
+    [SerializeField, Min(0f)]
+    private float whisperFadeOutDuration = 1f;
+
+    [SerializeField, Min(0f)]
+    private float heartbeatFadeInDuration = 3f;
+
+    [SerializeField, Range(0f, 1f)]
+    private float heartbeatMaxVolume = 1f;
+
     [Header("Testing")]
     [SerializeField]
     private bool testChallenge;
@@ -144,7 +169,11 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
 
     private bool isUnavoidable;
     private bool particlesPausedBySystem;
+    private bool audioPausedBySystem;
     private bool isRegistered;
+    private float heartbeatElapsed;
+    private float whisperElapsed;
+    private float whisperBaseVolume = 1f;
 
     private float scheduledPanicDuration;
     private float panicTimeRemaining;
@@ -179,6 +208,9 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     private void Awake()
     {
         ConfigureParticles();
+
+        if (whisperSource != null)
+            whisperBaseVolume = whisperSource.volume;
     }
 
     private void Start()
@@ -266,6 +298,8 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
 
         ReleaseChallenge();
         ClearParticles();
+        StopWhisper();
+        StopHeartbeat();
 
         if (wasActive)
         {
@@ -298,11 +332,20 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         }
 
         UpdateParticlePause(timeManager.IsPaused);
+        UpdateAudioPause(timeManager.IsPaused);
 
         if (timeManager.IsPaused)
             return;
 
         deltaTime = Mathf.Max(0f, deltaTime);
+
+        UpdateWhisperFade(deltaTime);
+
+        if (State == PanicState.SlowingDown ||
+            State == PanicState.Challenge)
+        {
+            UpdateHeartbeatFade(deltaTime);
+        }
 
         switch (State)
         {
@@ -394,6 +437,8 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
 
         timeManager.SetScale(1f);
         StartParticles();
+        PlayWhisper();
+        StartHeartbeat();
 
         OnPanicStarted?.Invoke();
 
@@ -541,6 +586,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         phaseElapsed = 0f;
 
         ReleaseChallenge();
+        StopHeartbeat();
 
         OnPanicResolved?.Invoke(result);
 
@@ -685,6 +731,104 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             panicParticles.Play(true);
             particlesPausedBySystem = false;
         }
+    }
+
+    private void PlayWhisper()
+    {
+        if (whisperSource == null || whisperSfx == null)
+            return;
+
+        whisperElapsed = 0f;
+        whisperSource.loop = false;
+        whisperSource.clip = whisperSfx;
+        whisperSource.volume = whisperBaseVolume;
+        whisperSource.Play();
+    }
+
+    private void UpdateWhisperFade(float deltaTime)
+    {
+        if (whisperSource == null || !whisperSource.isPlaying)
+            return;
+
+        whisperElapsed += deltaTime;
+
+        if (whisperElapsed < whisperFadeOutStart)
+            return;
+
+        float progress = whisperFadeOutDuration > 0f
+            ? Mathf.Clamp01((whisperElapsed - whisperFadeOutStart) / whisperFadeOutDuration)
+            : 1f;
+
+        whisperSource.volume = whisperBaseVolume * (1f - progress);
+
+        if (progress >= 1f)
+            StopWhisper();
+    }
+
+    private void StopWhisper()
+    {
+        if (whisperSource != null)
+            whisperSource.Stop();
+    }
+
+    private void StartHeartbeat()
+    {
+        heartbeatElapsed = 0f;
+
+        if (heartbeatSource == null || heartbeatSfx == null)
+            return;
+
+        heartbeatSource.clip = heartbeatSfx;
+        heartbeatSource.loop = true;
+        heartbeatSource.volume = heartbeatFadeInDuration > 0f
+            ? 0f
+            : heartbeatMaxVolume;
+        heartbeatSource.Play();
+    }
+
+    private void UpdateHeartbeatFade(float deltaTime)
+    {
+        if (heartbeatSource == null || !heartbeatSource.isPlaying)
+            return;
+
+        heartbeatElapsed += deltaTime;
+
+        float progress = heartbeatFadeInDuration > 0f
+            ? Mathf.Clamp01(heartbeatElapsed / heartbeatFadeInDuration)
+            : 1f;
+
+        heartbeatSource.volume = heartbeatMaxVolume * progress;
+    }
+
+    private void StopHeartbeat()
+    {
+        if (heartbeatSource != null)
+            heartbeatSource.Stop();
+    }
+
+    private void UpdateAudioPause(bool paused)
+    {
+        if (paused == audioPausedBySystem)
+            return;
+
+        audioPausedBySystem = paused;
+
+        if (paused)
+        {
+            if (whisperSource != null)
+                whisperSource.Pause();
+
+            if (heartbeatSource != null)
+                heartbeatSource.Pause();
+
+            return;
+        }
+
+        if (whisperSource != null)
+            whisperSource.UnPause();
+
+        if (heartbeatSource != null)
+            heartbeatSource.UnPause();
     }
 
     private static float EvaluateCurve(

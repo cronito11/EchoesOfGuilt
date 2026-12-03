@@ -2,14 +2,15 @@
  * Program:        Echoes of Guilt
  * File:           PickupBase.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-06
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-02
  * Description:    Base class for pooled pickups: lifetime, collection and returning to the pool.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
  *   2026-10-31  Yu-Hsuan Chen  Add random drop table and pickups
  *   2026-11-06  Yu-Hsuan Chen  Add Level1Scene and use ObjectPool for pickup
+ *   2026-12-02  Siying Li      Pickup sounds
  */
 using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - injects TimeManager and the object pool.
@@ -18,9 +19,12 @@ using VContainer;
 /// <summary>Base class for pickups: optional lifetime, one-time collection and pooling.</summary>
 public abstract class PickupBase : MonoBehaviour, IPickup, IFrameTick, IPoolable
 {
-    //TODO: add pickup sound and vfx
+    //TODO: add pickup vfx
 
     [SerializeField] private float lifetime = 0f; // 0 = never expires
+    [SerializeField] private AudioClip collectSfx;
+
+    public AudioClip CollectSfx => collectSfx;
 
     private bool collected;
     private float age;
@@ -59,7 +63,7 @@ public abstract class PickupBase : MonoBehaviour, IPickup, IFrameTick, IPoolable
         collected = true;
         OnCollect(context);
 
-        // TODO: play collectSfx and collectVfx
+        // TODO: play collectVfx
 
         Despawn();
         return true;

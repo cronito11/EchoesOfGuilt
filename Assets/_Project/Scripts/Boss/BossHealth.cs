@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           BossHealth.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-11
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-02
  * Description:    Boss health component: damage, invulnerability, events and boss-clear score.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -12,6 +12,7 @@
  *   2026-11-01  Siying Li   Add Scoring
  *   2026-11-07  Chiayi Lin  Add boss state machine
  *   2026-11-11  Chiayi Lin  Add EndMenu
+ *   2026-12-02  Siying Li   Boss hit sound
  */
 using System;
 using UnityEngine;
@@ -23,6 +24,10 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
 {
     [SerializeField] private BossData bossData;
     [SerializeField] private Faction faction = Faction.Enemy;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip hitSfx;
 
     private Health health;
 
@@ -68,6 +73,8 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
             return;
 
         health.Add(-amount);
+        if (sfxSource != null && hitSfx != null)
+            sfxSource.PlayOneShot(hitSfx);
         Damaged?.Invoke();
     }
 

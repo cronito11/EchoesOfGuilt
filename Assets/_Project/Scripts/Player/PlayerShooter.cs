@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PlayerShooter.cs
  * Author:         Chiayi Lin
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-30
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-02
  * Description:    Player shooting: tap for a normal shot, hold for a charged shot, with per-attack cooldowns.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -14,6 +14,7 @@
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
  *   2026-11-19  Yu-Hsuan Chen               No shooting during the boss intro
  *   2026-11-30  Yu-Hsuan Chen               Shoot in the player's facing direction
+ *   2026-12-02  Siying Li                   Attack sounds (quick attack, charging, charged release)
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -44,6 +45,13 @@ public sealed class PlayerShooter : MonoBehaviour
     [SerializeField, Min(0.02f)] private float chargingVfxRepeatInterval = 0.25f;
     [SerializeField] private Faction faction = Faction.Player;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource chargingSource;
+    [SerializeField] private AudioClip quickAttackSound;
+    [SerializeField] private AudioClip chargingSound;
+    [SerializeField] private AudioClip chargedReleaseSound;
+
     private PlayerController playerController;
     private InputActionReference attackAction;
 
@@ -52,6 +60,7 @@ public sealed class PlayerShooter : MonoBehaviour
     private float pressTime;
     private bool isPressed;
     private bool chargingVfxActive;
+    private bool chargingSoundActive;
     private bool chargingVfxHolding;
     private float chargingVfxHoldStartTime;
     private ParticleSystem.Particle[] holdParticles = new ParticleSystem.Particle[8];
@@ -75,8 +84,20 @@ public sealed class PlayerShooter : MonoBehaviour
         if (!isPressed)
             return;
 
-        if (!chargingVfxActive && Time.time - pressTime >= chargingVfxMinHoldTime)
+        if (Time.time - pressTime < chargingVfxMinHoldTime)
+            return;
+
+        if (!chargingVfxActive)
             PlayChargingVfx();
+        if (!chargingSoundActive)
+            PlayChargingSound();
+    }
+
+    private void OnValidate()
+    {
+        if (sfxSource != null && sfxSource == chargingSource)
+            Debug.LogWarning($"{name}: Sfx Source and Charging Source are the same AudioSource, so every press cuts " +
+                             "off the last shot sound. Assign a separate AudioSource to each.", this);
     }
 
     // Runs after the particle simulation so the age clamp and pulse are what gets rendered.
@@ -99,6 +120,8 @@ public sealed class PlayerShooter : MonoBehaviour
     {
         StopChargingVfx();
         ConfigureChargingVfx();
+        if (sfxSource == null) sfxSource = GetComponent<AudioSource>();
+        StopChargingSound();
         playerController = GetComponent<PlayerController>();
         if (playerController != null)
         {
@@ -123,6 +146,7 @@ public sealed class PlayerShooter : MonoBehaviour
         if (attackAction == null)
         {
             StopChargingVfx();
+            StopChargingSound();
             isPressed = false;
             return;
         }
@@ -131,6 +155,7 @@ public sealed class PlayerShooter : MonoBehaviour
         attackAction.action.canceled -= OnRelease;
         attackAction.action.Disable();
         StopChargingVfx();
+        StopChargingSound();
         isPressed = false;
     }
 
@@ -145,6 +170,7 @@ public sealed class PlayerShooter : MonoBehaviour
         pressTime = Time.time;
         isPressed = true;
         StopChargingVfx();
+        StopChargingSound();
     }
 
     /// <summary>Fires a normal or charged shot on release, if its cooldown is ready.</summary>
@@ -155,6 +181,7 @@ public sealed class PlayerShooter : MonoBehaviour
 
         isPressed = false;
         StopChargingVfx();
+        StopChargingSound();
         if (weapon == null || firePoint == null)
             return;
 
@@ -173,8 +200,33 @@ public sealed class PlayerShooter : MonoBehaviour
                 rotation = Quaternion.AngleAxis(180f, Vector3.up) * rotation;
             pool.FireProjectile(attack, firePoint.position, rotation, faction);
             nextFireTime[attack] = Time.time + Mathf.Max(0f, attack.cooldown);
+            PlayShotSound(attack == weapon.chargedAttack ? chargedReleaseSound : quickAttackSound);
             Fired?.Invoke();
         }
+    }
+
+    private void PlayShotSound(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null)
+            sfxSource.PlayOneShot(clip);
+    }
+
+    private void PlayChargingSound()
+    {
+        chargingSoundActive = true;
+        if (chargingSource == null || chargingSound == null)
+            return;
+
+        chargingSource.clip = chargingSound;
+        chargingSource.loop = true;
+        chargingSource.Play();
+    }
+
+    private void StopChargingSound()
+    {
+        chargingSoundActive = false;
+        if (chargingSource != null)
+            chargingSource.Stop();
     }
 
     /// <summary>
