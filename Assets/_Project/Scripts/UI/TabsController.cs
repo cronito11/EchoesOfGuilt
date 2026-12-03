@@ -3,13 +3,15 @@
  * File:           InstructionTabs.cs
  * Author:         Chiayi Lin
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-30
- * Description:    Instructions popup tabs (Control / Sanity / Rule): highlights the selected tab and shows its content.
+ * Date Modified:  2026-12-02
+ * Description:    Popup tabs (Instructions: Control / Sanity / Rule, Options: Difficulty / Volume): highlights the
+ *                 selected tab and shows its content.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-30  Chiayi Lin  Add instruction tabs
  *   2026-11-30  Chiayi Lin  Esc / gamepad B closes the popup
+ *   2026-12-02  Chiayi Lin  Also used by the Options popup
  */
 using TMPro;
 using UnityEngine;
@@ -18,7 +20,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 /// <summary>Switches the instructions popup between its tabs; only the selected tab's content is visible.</summary>
-public sealed class InstructionTabs : MonoBehaviour
+public sealed class TabsController : MonoBehaviour
 {
     /// <summary>One tab button and the content panel it shows.</summary>
     [System.Serializable]
