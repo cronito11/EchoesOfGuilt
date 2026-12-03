@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PlayerController.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-30
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-02
  * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -25,6 +25,7 @@
  *   2026-11-16  Yu-Hsuan Chen               Add speed modifiers and dash invulnerability for Level2 boss
  *   2026-11-19  Yu-Hsuan Chen               No input or sanity drain until the fight starts (after the boss intro)
  *   2026-11-30  Yu-Hsuan Chen               Fix edge sliding, wider ground check, add coyote time
+ *   2026-12-02  Siying Li                   Dodge sound
  */
 using System;
 using UnityEngine;
@@ -112,6 +113,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     [Header("Crouching")]
     [SerializeField, Min(0f)]
     private float stationarySpeedThreshold = 0.1f;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip dodgeSfx;
 
     public bool isCrouching;
     public bool isStationary;
@@ -377,6 +382,9 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         dashDirection = facingDirection;
         dashTimer = effectiveStats.DashDuration;
         dashCooldownTimer = effectiveStats.DashCooldown;
+
+        if (sfxSource != null && dodgeSfx != null)
+            sfxSource.PlayOneShot(dodgeSfx);
     }
 
     /// <summary>Moves at dash speed with no gravity until the dash ends.</summary>
