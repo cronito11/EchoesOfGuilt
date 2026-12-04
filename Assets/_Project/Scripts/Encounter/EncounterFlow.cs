@@ -2,14 +2,15 @@
  * Program:        Echoes of Guilt
  * File:           EncounterFlow.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-19
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-12-02
  * Description:    Controls a boss encounter: starts it after the boss intro, listens for deaths, waits for animations, then ends it.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
  *   2026-11-19  Yu-Hsuan Chen  Start the fight (timer, panic, Started) only after the boss intro
+ *   2026-12-02  Chiayi Lin     Record health / sanity for the next level when the boss is beaten
  */
 using System;
 using UnityEngine.SceneManagement;
@@ -31,6 +32,8 @@ public sealed class EncounterFlow : IEncounterEvents, IStartable, IFrameTick, ID
     private readonly EncounterTimer encounterTimer;
     private readonly PanicController panicController;
     private readonly LevelCatalog levelCatalog;
+    private readonly DifficultySettings difficulty;
+    private readonly PlayerCarryOver carryOver;
     private readonly EncounterResolver resolver = new();
 
     public event Action Started;
@@ -44,8 +47,11 @@ public sealed class EncounterFlow : IEncounterEvents, IStartable, IFrameTick, ID
 
     /// <summary>Created by VContainer with the scene's player, boss and services.</summary>
     public EncounterFlow(PlayerController player, BossHealth boss, TimeManager timeManager,
-        EncounterTimer encounterTimer, PanicController panicController, LevelCatalog levelCatalog)
+        EncounterTimer encounterTimer, PanicController panicController, LevelCatalog levelCatalog,
+        DifficultySettings difficulty, PlayerCarryOver carryOver)
     {
+        this.difficulty = difficulty;
+        this.carryOver = carryOver;
         this.levelCatalog = levelCatalog;
         this.player = player;
         this.boss = boss;
@@ -157,9 +163,24 @@ public sealed class EncounterFlow : IEncounterEvents, IStartable, IFrameTick, ID
         panicController.StopPanicSystem();
 
         if (outcome == EncounterOutcome.Lose)
+        {
             PlayerDefeated?.Invoke();
+        }
         else
+        {
+            RecordCarryOver();
             BossDefeated?.Invoke();
+        }
+    }
+
+    /// <summary>Boss beaten: saves the next level's starting health / sanity using the difficulty's rule.</summary>
+    private void RecordCarryOver()
+    {
+        if (carryOver == null || difficulty == null || levelCatalog == null || player == null)
+            return;
+
+        string nextLevel = levelCatalog.GetNextLevel(SceneManager.GetActiveScene().name);
+        carryOver.RecordWin(nextLevel, player.Health, player.Sanity, difficulty.Rules);
     }
 
     /// <summary>Death sequence finished: pauses the game and raises Ended.</summary>

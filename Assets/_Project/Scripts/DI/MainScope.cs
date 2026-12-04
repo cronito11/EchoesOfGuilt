@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           MainScope.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Ernest Kukurudziak
- * Date Modified:  2026-11-12
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-12-02
  * Description:    Per-scene VContainer scope: registers scene objects, services and the encounter flow.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -18,6 +18,7 @@
  *   2026-11-12  Siying Li                   Add HUD hp, sanity bars, message box
  *   2026-11-12  Yu-Hsuan Chen               Add Encounter scripts
  *   2026-11-12  Ernest Kukurudziak          added Pause Menu
+ *   2026-12-02  Chiayi Lin                  Pass difficulty and carry-over to EncounterFlow
  */
 using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - https://github.com/hadashiA/VContainer
@@ -58,7 +59,9 @@ public class MainScope : LifetimeScope
                 resolver.Resolve<TimeManager>(),
                 resolver.Resolve<EncounterTimer>(),
                 resolver.Resolve<PanicController>(),
-                resolver.Resolve<LevelCatalog>()),
+                resolver.Resolve<LevelCatalog>(),
+                resolver.Resolve<DifficultySettings>(),
+                resolver.Resolve<PlayerCarryOver>()),
             Lifetime.Scoped);
 
         // The message box is optional (menu scenes have no HUD).

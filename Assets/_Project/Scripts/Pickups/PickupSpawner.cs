@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PickupSpawner.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-19
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-12-02
  * Description:    Spawns pickups on a timer inside an area and as boss-phase rewards.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -13,6 +13,7 @@
  *   2026-11-12  Yu-Hsuan Chen  Add player animations
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
  *   2026-11-19  Yu-Hsuan Chen  No timed drops until the fight starts
+ *   2026-12-02  Chiayi Lin     No memory fragments on Easy difficulty
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -39,6 +40,7 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     private IObjectPoolService pool;
     private TimeManager timeManager;
     private IEncounterEvents encounterEvents;
+    private DifficultySettings difficulty;
 
     private float timer;
     private bool stopped;
@@ -46,8 +48,10 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     // VContainer calls this after creation.
     /// <summary>Receives the services this spawner needs.</summary>
     [Inject]
-    public void Construct(IObjectPoolService pool, TimeManager timeManager, IEncounterEvents encounterEvents)
+    public void Construct(IObjectPoolService pool, TimeManager timeManager, IEncounterEvents encounterEvents,
+        DifficultySettings difficulty)
     {
+        this.difficulty = difficulty;
         this.pool = pool;
         this.timeManager = timeManager;
         this.encounterEvents = encounterEvents;
@@ -87,8 +91,14 @@ public class PickupSpawner : MonoBehaviour, IFrameTick
     /// <summary>Rolls a drop table and spawns the result.</summary>
     public PickupBase SpawnFromTable(DropTable table, Vector3 position)
     {
-        var prefab = table?.Roll();
+        var prefab = table?.Roll(IsAllowed);
         return prefab != null ? Spawn(prefab, position) : null;
+    }
+
+    /// <summary>Memory fragments only spawn when the difficulty allows them (not on Easy).</summary>
+    private bool IsAllowed(PickupBase prefab)
+    {
+        return difficulty == null || difficulty.Rules.memoryFragments || prefab is not MemoryFragmentPickup;
     }
 
     /// <summary>Spawns a timed drop every interval while below the active limit.</summary>

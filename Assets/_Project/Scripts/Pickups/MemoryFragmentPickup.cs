@@ -2,14 +2,15 @@
  * Program:        Echoes of Guilt
  * File:           MemoryFragmentPickup.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Siying Li
- * Date Modified:  2026-11-01
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-12-02
  * Description:    Collectible memory fragment that awards fragment score.
  * External Code:  None
  *
  * Revision History:
  *   2026-10-31  Yu-Hsuan Chen  Add random drop table and pickups
  *   2026-11-01  Siying Li      Add Scoring
+ *   2026-12-02  Chiayi Lin     Not spawned on Easy difficulty
  */
 using UnityEngine;
 
@@ -18,7 +19,7 @@ public class MemoryFragmentPickup : PickupBase
 {
     [SerializeField] private string fragmentId;
 
-    // TODO: only interactable on Medium/Hard difficulty
+    // Not spawned on Easy (PickupSpawner checks DifficultyConfig).
     // TODO: can be destroyed by boss hazards
     /// <summary>Awards fragment score.</summary>
     protected override void OnCollect(PickupContext context)

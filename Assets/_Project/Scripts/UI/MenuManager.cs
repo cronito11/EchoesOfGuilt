@@ -12,6 +12,7 @@
  *   2026-12-02  Chiayi Lin                  Play opens the difficulty select panel; Start loads the level
  *   2026-12-02  Chiayi Lin                  Play is selected by default; closing a popup refocuses its button
  *   2026-12-02  Chiayi Lin                  Keep keyboard / gamepad focus inside the open popup
+ *   2026-12-02  Chiayi Lin                  Start begins a new run (clears health / sanity carried between bosses)
  */
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -49,13 +50,15 @@ public sealed class MenuManager : MonoBehaviour
     private bool isLoading;
 
     private IGameSceneManager sceneManager;
+    private PlayerCarryOver carryOver;
 
     // VContainer calls this after creation.
     /// <summary>Receives the scene manager.</summary>
     [Inject]
-    public void Construct(IGameSceneManager sceneManager)
+    public void Construct(IGameSceneManager sceneManager, PlayerCarryOver carryOver)
     {
         this.sceneManager = sceneManager;
+        this.carryOver = carryOver;
     }
 
     /// <summary>Hides all popups at start.</summary>
@@ -109,6 +112,8 @@ public sealed class MenuManager : MonoBehaviour
     /// <summary>Start button in the difficulty select panel: loads the gameplay scene.</summary>
     public void StartGame()
     {
+        // A new run starts with full health and sanity.
+        carryOver?.Clear();
         LoadScene(gameplaySceneName);
     }
 

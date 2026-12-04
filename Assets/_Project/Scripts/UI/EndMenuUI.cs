@@ -113,6 +113,7 @@ public class EndMenuUI : MonoBehaviour
 
         var retryButtonText = retryButton.GetComponentInChildren<TMP_Text>();
         var menuButtonText = menuButton.GetComponentInChildren<TMP_Text>();
+        var nextLevelButtonText = nextLevelButton.GetComponentInChildren<TMP_Text>();
         // GUI: the selected button's highlight is light, so its text turns black; the other button keeps white text.
         retryButtonText.color = EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject == retryButton.gameObject
@@ -121,6 +122,11 @@ public class EndMenuUI : MonoBehaviour
 
         menuButtonText.color = EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject == menuButton.gameObject
+            ? Color.black
+            : Color.white;
+
+        nextLevelButtonText.color = EventSystem.current != null &&
+            EventSystem.current.currentSelectedGameObject == nextLevelButton.gameObject
             ? Color.black
             : Color.white;
     }
