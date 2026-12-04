@@ -3,7 +3,7 @@
  * File:           RootLifetimeScope.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-04
  * Description:    Root (global) VContainer scope for services that live across scenes.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -14,10 +14,12 @@
  *   2026-11-12  Chiayi Lin                  Add Level2Scene
  *   2026-12-02  Chiayi Lin                  Add difficulty settings
  *   2026-12-02  Chiayi Lin                  Add difficulty rules and carry-over between bosses
+ *   2026-12-04  Chiayi Lin                  Add volume settings
  */
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 // External code: VContainer (hadashiA, MIT) - https://github.com/hadashiA/VContainer
 using VContainer;
 using VContainer.Unity;
@@ -28,6 +30,8 @@ public class RootLifetimeScope : LifetimeScope
     [SerializeField] private ScoringConfig scoringConfig;
     [SerializeField] private LevelCatalog levelCatalog;
     [SerializeField] private DifficultyConfig difficultyConfig;
+    // MainMixer: its exposed MusicVolume / SFXVolume parameters are driven by the Options volume sliders.
+    [SerializeField] private AudioMixer audioMixer;
 
     /// <summary>Registers the global services.</summary>
     protected override void Configure(IContainerBuilder builder)
@@ -53,6 +57,12 @@ public class RootLifetimeScope : LifetimeScope
         builder.Register<DifficultySettings>(Lifetime.Singleton);
         // Health and sanity carried from one boss level into the next.
         builder.Register<PlayerCarryOver>(Lifetime.Singleton);
+
+        // Music / SFX volume: applied to the mixer at startup, changed in the Options popup.
+        // RegisterEntryPoint: VContainer calls its Start once; Singleton = one instance for the whole game.
+        if (audioMixer == null)
+            Debug.LogError("RootLifetimeScope: assign the Audio Mixer (MainMixer). Volume sliders won't change the sound.", this);
+        builder.RegisterEntryPoint(_ => new VolumeSettings(audioMixer), Lifetime.Singleton).AsSelf();
     }
 }
 /// <summary>Placeholder for future global game state.</summary>
