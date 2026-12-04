@@ -3,7 +3,7 @@
  * File:           InstructionTabs.cs
  * Author:         Chiayi Lin
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-04
  * Description:    Popup tabs (Instructions: Control / Sanity / Rule, Options: Difficulty / Volume): highlights the
  *                 selected tab and shows its content.
  * External Code:  None
@@ -12,6 +12,7 @@
  *   2026-11-30  Chiayi Lin  Add instruction tabs
  *   2026-11-30  Chiayi Lin  Esc / gamepad B closes the popup
  *   2026-12-02  Chiayi Lin  Also used by the Options popup
+ *   2026-12-04  Chiayi Lin  Each tab's Down goes to its own content
  */
 using TMPro;
 using UnityEngine;
@@ -28,6 +29,10 @@ public sealed class TabsController : MonoBehaviour
     {
         public Button button;
         public GameObject content;
+
+        // Optional: where Down goes from this tab button (e.g. Difficulty: Medium toggle, Volume: Music slider).
+        // Empty = keep the button's own navigation.
+        public Selectable firstContent;
 
         // Read from the button in Awake: its Source Image = normal, Sprite Swap Selected Sprite = selected,
         // child Text (TMP) = label.
@@ -64,6 +69,29 @@ public sealed class TabsController : MonoBehaviour
 
             tab.selectedSprite = tab.button.spriteState.selectedSprite;
             tab.label = tab.button.GetComponentInChildren<TMP_Text>(true);
+        }
+    }
+
+    /// <summary>
+    /// Points each tab's Down at its own content. Runs in Start, after every Awake, so it wins over a
+    /// NavigationGroup on the tab row (which gives all tabs the same Down).
+    /// </summary>
+    private void Start()
+    {
+        foreach (Tab tab in tabs)
+        {
+            if (tab.button == null || tab.firstContent == null)
+                continue;
+
+            Navigation navigation = tab.button.navigation;
+            if (navigation.mode != Navigation.Mode.Explicit)
+            {
+                Debug.LogWarning($"{name}: '{tab.button.name}' navigation is not Explicit, so First Content is ignored.", this);
+                continue;
+            }
+
+            navigation.selectOnDown = tab.firstContent;
+            tab.button.navigation = navigation;
         }
     }
 
