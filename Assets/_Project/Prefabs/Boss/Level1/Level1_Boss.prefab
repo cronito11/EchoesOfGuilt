@@ -332,7 +332,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38e1e0fa463bce64b8deadaf12ddf81c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossAnimator
-  animator: {fileID: 4397096296643035227}
+  animator:
+  - {fileID: 4397096296643035227}
 --- !u!82 &-6751492010222920288
 AudioSource:
   m_ObjectHideFlags: 0

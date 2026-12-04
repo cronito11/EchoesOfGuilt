@@ -159,6 +159,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
                 next = i;
         if (!defeated && anim != null) anim.PlayHit();
         if (next == phaseIndex) return;
+        anim.TrySelectAnimator(next);
         phaseIndex = next;
         pickupSpawner?.OnBossPhaseChanged(phaseIndex);
         PhaseChanged?.Invoke(phaseIndex);

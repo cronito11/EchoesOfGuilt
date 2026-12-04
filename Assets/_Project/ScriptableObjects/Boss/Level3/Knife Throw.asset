@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Knife Throw
   m_EditorClassIdentifier: Assembly-CSharp::KnifeThrowAttackData
   attackName: Knife Throw
-  telegraphDuration: 2
-  attackDuration: 2
+  telegraphDuration: 0.5
+  attackDuration: 1
   recoveryDuration: 1
   animationIndex: 0
   telegraphOverride: {fileID: 0}

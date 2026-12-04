@@ -27,6 +27,7 @@ public class BossTelegraph : MonoBehaviour, IFadeOutHandler
     [SerializeField] private float blinkSpeedEnd = 10f;
     [Tooltip("Pushes the quad behind the play plane so it does not cover characters.")]
     [SerializeField] private float zOffset = 0.1f;
+    [SerializeField] private Transform referenceToScale;
 
     [Header("Particle FX (optional)")]
     [Tooltip("Child effect shown while the telegraph is active (e.g. a ring tracking the player).")]
@@ -50,7 +51,7 @@ public class BossTelegraph : MonoBehaviour, IFadeOutHandler
         elapsed = 0f;
         phase = 0f;
         currentColor = color;
-        transform.localScale = new Vector3(size.x, size.y, 1f);
+        SetSize(size);
         SetCenter(center);
         Apply(minAlpha);
 
@@ -62,6 +63,15 @@ public class BossTelegraph : MonoBehaviour, IFadeOutHandler
 
     /// <summary>Moves the warning (e.g. to follow the player).</summary>
     public void SetCenter(Vector3 center) => transform.position = center + new Vector3(0f, 0f, zOffset);
+
+    /// <summary>Sets the warning size, scaling its reference transform when configured.</summary>
+    public void SetSize(Vector3 size)
+    {
+        if (referenceToScale != null)
+            referenceToScale.localScale = new Vector3(size.x, size.y, 1f);
+        else
+            transform.localScale = new Vector3(size.x, size.y, 1f);
+    }
 
     /// <summary>Changes the warning colour (e.g. when it locks).</summary>
     public void SetColor(Color newColor) => currentColor = newColor;
