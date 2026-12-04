@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f352a5ffe7ef5e644a47145342d06f4c, type: 3}
+  m_Name: Mirror Shot Charged_Fast
+  m_EditorClassIdentifier: Assembly-CSharp::MirrorShotAttackData
+  attackName: Mirror Shot
+  telegraphDuration: 0.2
+  attackDuration: 0.05
+  recoveryDuration: 0.1
+  animationIndex: 0
+  telegraphOverride: {fileID: 2279233909544857468, guid: f0147544c45b0b747964ff38b82bfafd, type: 3}
+  projectile: {fileID: 11400000, guid: bf87aa998100b2e49a2c6f158e1ebdb5, type: 2}
+  muzzleOffset: {x: 0, y: -1}
+  warningLength: 0.01
+  warningWidth: 0.15

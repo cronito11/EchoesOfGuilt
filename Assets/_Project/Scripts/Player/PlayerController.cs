@@ -130,6 +130,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     public bool isCrouching;
     public bool isStationary;
     public bool recoveryInterrupted;
+    
+    public PanicController PanicController => panicController;
 
 
     // VContainer calls this after creation.

@@ -372,7 +372,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38e1e0fa463bce64b8deadaf12ddf81c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossAnimator
-  animator: {fileID: 696909765017923045}
+  animator:
+  - {fileID: 696909765017923045}
 --- !u!114 &6813921270871649857
 MonoBehaviour:
   m_ObjectHideFlags: 0

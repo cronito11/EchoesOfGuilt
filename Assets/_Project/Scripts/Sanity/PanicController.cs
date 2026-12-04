@@ -94,6 +94,10 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     [Header("Unavoidable Events")]
     [SerializeField, Range(0f, 1f)]
     private float unavoidableChance = 0.05f;
+    private int difficultyLevel = 1;
+
+    private int additionalDifficulty = 0;
+    private float unavoidableChange = 0f;
 
     [SerializeField, Min(0.1f)]
     private float unavoidableDuration = 1.5f;
@@ -157,6 +161,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         PanicState.Waiting;
 
     public bool IsRunning { get; private set; }
+
 
     // Read by PanicCountdownUI.
     public bool IsPaused =>
@@ -241,6 +246,13 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
                 1f - panicTimeRemaining / scheduledPanicDuration
             )
             : 0f;
+
+    private int requestedDifficultyIncrease;
+    private PanicChallengeType? requestedChallengeType;
+
+    public bool IsForcedPanicPending { get; private set; }
+
+    public event Action<bool> OnForcedPanicPendingChanged;
 
     // VContainer calls this after creation (External Code: VContainer).
     /// <summary>Receives the time manager and challenge factory.</summary>
@@ -350,6 +362,8 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         panicTimeRemaining = 0f;
 
         State = PanicState.Waiting;
+        ClearPanicRequest();
+        SetForcedPanicPending(false);
 
         ReleaseChallenge();
         ClearParticles();
@@ -477,8 +491,33 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             TryTriggerPanic();
     }
 
+    public void SetForcedPanicPending(bool isPending)
+    {
+        if (IsForcedPanicPending == isPending)
+            return;
+
+        IsForcedPanicPending = isPending;
+        OnForcedPanicPendingChanged?.Invoke(isPending);
+    }
+
     /// <summary>Starts a panic now if the system is waiting; returns false otherwise.</summary>
     public bool TryTriggerPanic()
+    {
+        return TryStartPanic(unavoidableChance, 0, null);
+    }
+
+    public bool TryForcePanic(
+        float unavoidableChance,
+        int difficultyIncrease,
+        PanicChallengeType? challengeType)
+    {
+            return TryStartPanic(unavoidableChance, difficultyIncrease, challengeType);
+    }
+
+    private bool TryStartPanic(
+        float eventUnavoidableChance,
+        int difficultyIncrease,
+        PanicChallengeType? challengeType)
     {
         if (!IsRunning ||
             !isActiveAndEnabled ||
@@ -489,8 +528,11 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             return false;
         }
 
-        isUnavoidable =
-            UnityEngine.Random.value < unavoidableChance;
+        requestedDifficultyIncrease = Mathf.Max(0, difficultyIncrease);
+        requestedChallengeType = challengeType;
+
+        float chance = Mathf.Clamp01(eventUnavoidableChance);
+        isUnavoidable = chance >= 1f || UnityEngine.Random.value < chance;
 
         State = PanicState.SlowingDown;
         phaseElapsed = 0f;
@@ -504,6 +546,12 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         OnPanicStarted?.Invoke();
 
         return true;
+    }
+
+    private void ClearPanicRequest()
+    {
+        requestedDifficultyIncrease = 0;
+        requestedChallengeType = null;
     }
 
     /// <summary>Builds up particles and slows time, then starts the challenge.</summary>
@@ -582,14 +630,15 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
 
         PanicChallengeType selectedType = testChallenge
             ? testChallengeType
-            : GetRandomChallengeType();
+            : requestedChallengeType ?? GetRandomChallengeType();
 
         // A misconfigured type must end the panic instead of leaving the game stuck in slow motion.
         try
         {
             activeChallenge = challengeFactory.Create(
                 selectedType,
-                challengeRoot
+                challengeRoot,
+                difficultyLevel + requestedDifficultyIncrease
             );
         }
         catch (Exception exception)
@@ -682,6 +731,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     {
         State = PanicState.Restoring;
         phaseElapsed = 0f;
+        ClearPanicRequest();
 
         ReleaseChallenge();
         StopHeartbeat();

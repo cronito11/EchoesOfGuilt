@@ -33,7 +33,8 @@ public sealed class PanicChallengeFactory : IPanicChallengeFactory
     /// <summary>Spawns a challenge under the UI parent and sets its time limit.</summary>
     public PanicChallenge Create(
         PanicChallengeType type,
-        Transform parent)
+        Transform parent,
+        int difficultyLevel)
     {
 
         (PanicChallenge prefab, float duration) = catalog.GetPrefab(type);
