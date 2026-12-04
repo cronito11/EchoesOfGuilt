@@ -2,7 +2,7 @@
  * Program:        Echoes of Guilt
  * File:           PlayerController.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Yu-Hsuan Chen
+ * Last Modified:  Chiayi Lin
  * Date Modified:  2026-12-03
  * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
@@ -28,10 +28,12 @@
  *   2026-11-30  Yu-Hsuan Chen               Fix edge sliding, wider ground check, add coyote time
  *   2026-12-02  Siying Li                   Dodge sound
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ *   2026-12-02  Chiayi Lin                  Difficulty damage multiplier and health / sanity carried between bosses
  */
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 // External code: VContainer (hadashiA, MIT) - injects TimeManager, PanicController and the encounter events.
 using VContainer;
 
@@ -69,6 +71,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     private Health health;
 
     private TimeManager timeManager;
+    private DifficultySettings difficulty;
+    private PlayerCarryOver carryOver;
 
     private float invulnerabilityTime = 0f;
 
@@ -131,8 +135,11 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     // VContainer calls this after creation.
     /// <summary>Receives the services the player needs.</summary>
     [Inject]
-    public void Construct(TimeManager timeManager, PanicController panicController, IEncounterEvents encounterEvents)
+    public void Construct(TimeManager timeManager, PanicController panicController, IEncounterEvents encounterEvents,
+        DifficultySettings difficulty, PlayerCarryOver carryOver)
     {
+        this.difficulty = difficulty;
+        this.carryOver = carryOver;
         this.timeManager = timeManager;
         this.panicController = panicController;
         this.encounterEvents = encounterEvents;
@@ -192,6 +199,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         health.OnDeath += HandleDeath;
         sanity.OnChanged += HandleSanityChanged;
 
+        ApplyCarryOver();
         HandleSanityChanged(sanity.Current);
         panicController.OnPanicResolved += HandlePanicResolved;
 
@@ -251,6 +259,10 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     /// <summary>Takes damage unless dead, dashing with invulnerability, or still in the hit invulnerability window.</summary>
     public void TakeDamage(float amount)
     {
+        // Difficulty: Easy 0.8x, Medium 1x, Hard 1.5x (DifficultyConfig).
+        if (difficulty != null)
+            amount *= difficulty.Rules.damageMultiplier;
+
         if (health.IsDead || IsInvulnerable || invulnerabilityTime > 0f || amount <= 0f)
             return;
 
@@ -261,6 +273,19 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         health.Add(-amount);
         if (!health.IsDead)
             Damaged?.Invoke();
+    }
+
+    /// <summary>
+    /// Starts with the health / sanity left from the previous boss (Medium / Hard), if this level has any.
+    /// Uses Add so the HUD hears the change; runs before the fight starts.
+    /// </summary>
+    private void ApplyCarryOver()
+    {
+        if (carryOver == null || !carryOver.TryGet(SceneManager.GetActiveScene().name, out float startHealth, out float startSanity))
+            return;
+
+        health.Add(startHealth - health.Current);
+        sanity.Add(startSanity - sanity.Current);
     }
 
     /// <summary>Restores health.</summary>

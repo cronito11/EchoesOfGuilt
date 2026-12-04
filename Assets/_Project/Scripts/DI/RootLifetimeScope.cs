@@ -13,6 +13,7 @@
  *   2026-11-11  Luis Eduardo Orjuela Rojas  Add main menu transition
  *   2026-11-12  Chiayi Lin                  Add Level2Scene
  *   2026-12-02  Chiayi Lin                  Add difficulty settings
+ *   2026-12-02  Chiayi Lin                  Add difficulty rules and carry-over between bosses
  */
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,7 @@ public class RootLifetimeScope : LifetimeScope
 {
     [SerializeField] private ScoringConfig scoringConfig;
     [SerializeField] private LevelCatalog levelCatalog;
+    [SerializeField] private DifficultyConfig difficultyConfig;
 
     /// <summary>Registers the global services.</summary>
     protected override void Configure(IContainerBuilder builder)
@@ -42,7 +44,15 @@ public class RootLifetimeScope : LifetimeScope
             .AsSelf();
 
         // One difficulty for the whole game: set in the main menu, read by the levels.
+        if (difficultyConfig == null)
+        {
+            Debug.LogError("RootLifetimeScope: assign a Difficulty Config. Using the default rules.", this);
+            difficultyConfig = ScriptableObject.CreateInstance<DifficultyConfig>();
+        }
+        builder.RegisterInstance(difficultyConfig);
         builder.Register<DifficultySettings>(Lifetime.Singleton);
+        // Health and sanity carried from one boss level into the next.
+        builder.Register<PlayerCarryOver>(Lifetime.Singleton);
     }
 }
 /// <summary>Placeholder for future global game state.</summary>

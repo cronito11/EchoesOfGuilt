@@ -1,0 +1,83 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PlayerCarryOver.cs
+ * Author:         Chiayi Lin
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-12-02
+ * Description:    Carries the player's health and sanity from one boss level into the next.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-12-02  Chiayi Lin  Add difficulty rules
+ */
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Start values for upcoming levels, kept across scene loads (registered as a singleton in RootLifetimeScope).
+/// Set when a boss is beaten, read when the next level starts. A level with no entry starts at full.
+/// Retrying a level keeps its entry, so the retried fight starts with the same values.
+/// </summary>
+public sealed class PlayerCarryOver
+{
+    private readonly struct StartValues
+    {
+        public readonly float Health;
+        public readonly float Sanity;
+
+        public StartValues(float health, float sanity)
+        {
+            Health = health;
+            Sanity = sanity;
+        }
+    }
+
+    private readonly Dictionary<string, StartValues> startValues = new();
+
+    /// <summary>Works out the next level's start values from the player's values at the win.</summary>
+    public void RecordWin(string nextScene, Health health, Sanity sanity, DifficultyConfig.Rules rules)
+    {
+        if (string.IsNullOrEmpty(nextScene) || health == null || sanity == null || rules == null)
+            return;
+
+        switch (rules.recovery)
+        {
+            case BetweenBosses.PartialRecover:
+                startValues[nextScene] = new StartValues(
+                    Mathf.Min(health.Current + health.Maximum * rules.healthRecoverPercent, health.Maximum),
+                    Mathf.Min(sanity.Current + sanity.Maximum * rules.sanityRecoverPercent, sanity.Maximum));
+                break;
+
+            case BetweenBosses.Carry:
+                // At least 1 health so the next fight doesn't start dead.
+                startValues[nextScene] = new StartValues(Mathf.Max(health.Current, 1f), sanity.Current);
+                break;
+
+            default:
+                // Full restore: no entry, the level starts at full.
+                startValues.Remove(nextScene);
+                break;
+        }
+    }
+
+    /// <summary>Gets the start values for a level, if it has any.</summary>
+    public bool TryGet(string scene, out float health, out float sanity)
+    {
+        if (!string.IsNullOrEmpty(scene) && startValues.TryGetValue(scene, out StartValues values))
+        {
+            health = values.Health;
+            sanity = values.Sanity;
+            return true;
+        }
+
+        health = 0f;
+        sanity = 0f;
+        return false;
+    }
+
+    /// <summary>Forgets everything (a new run starts at full).</summary>
+    public void Clear()
+    {
+        startValues.Clear();
+    }
+}
