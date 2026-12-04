@@ -2,7 +2,7 @@
  * Program:        Echoes of Guilt
  * File:           InstructionTabs.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
+ * Last Modified:  Yu-Hsuan Chen
  * Date Modified:  2026-12-04
  * Description:    Popup tabs (Instructions: Control / Sanity / Rule, Options: Difficulty / Volume): highlights the
  *                 selected tab and shows its content.
@@ -13,6 +13,8 @@
  *   2026-11-30  Chiayi Lin  Esc / gamepad B closes the popup
  *   2026-12-02  Chiayi Lin  Also used by the Options popup
  *   2026-12-04  Chiayi Lin  Each tab's Down goes to its own content
+ *   2026-12-04  Yu-Hsuan Chen  Show the ">" selector on the focused tab, like the difficulty toggles
+ *   2026-12-04  Yu-Hsuan Chen  No Down into content that can't be used (read-only difficulty)
  */
 using TMPro;
 using UnityEngine;
@@ -20,7 +22,10 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-/// <summary>Switches the instructions popup between its tabs; only the selected tab's content is visible.</summary>
+/// <summary>
+/// Switches the popup between its tabs; only the selected tab's content is visible, and the focused tab
+/// shows its ">" selector.
+/// </summary>
 public sealed class TabsController : MonoBehaviour
 {
     /// <summary>One tab button and the content panel it shows.</summary>
@@ -33,6 +38,9 @@ public sealed class TabsController : MonoBehaviour
         // Optional: where Down goes from this tab button (e.g. Difficulty: Medium toggle, Volume: Music slider).
         // Empty = keep the button's own navigation.
         public Selectable firstContent;
+
+        // Optional: the ">" cursor child, shown only while this tab button has focus.
+        public GameObject selector;
 
         // Read from the button in Awake: its Source Image = normal, Sprite Swap Selected Sprite = selected,
         // child Text (TMP) = label.
@@ -55,6 +63,7 @@ public sealed class TabsController : MonoBehaviour
     [SerializeField] private Color normalTextColor = Color.white;
 
     private int currentIndex = -1;
+    private GameObject lastFocused;
 
     /// <summary>Stores each tab's normal / selected sprites and label.</summary>
     private void Awake()
@@ -68,7 +77,15 @@ public sealed class TabsController : MonoBehaviour
                 tab.normalSprite = tab.button.image.sprite;
 
             tab.selectedSprite = tab.button.spriteState.selectedSprite;
-            tab.label = tab.button.GetComponentInChildren<TMP_Text>(true);
+
+            // The ">" selector is also a TMP text, so it's skipped.
+            tab.label = SelectableLabelColor.FindLabel(tab.button.transform, tab.selector);
+
+            if (tab.selector == null && tab.button.GetComponentsInChildren<TMP_Text>(true).Length > 1)
+            {
+                Debug.LogWarning($"{name}: '{tab.button.name}' has more than one text but no Selector assigned; " +
+                                 "assign its Selector, or the \">\" may be taken as the label.", this);
+            }
         }
     }
 
@@ -79,20 +96,29 @@ public sealed class TabsController : MonoBehaviour
     private void Start()
     {
         foreach (Tab tab in tabs)
+            ApplyDownNavigation(tab, true);
+    }
+
+    /// <summary>
+    /// Sets the tab button's Down to its First Content, or to nothing if that content can't be used
+    /// (e.g. the read-only difficulty toggles in the pause menu): Unity would still move focus onto a
+    /// non-interactable target.
+    /// </summary>
+    private void ApplyDownNavigation(Tab tab, bool warn)
+    {
+        if (tab.button == null || tab.firstContent == null)
+            return;
+
+        Navigation navigation = tab.button.navigation;
+        if (navigation.mode != Navigation.Mode.Explicit)
         {
-            if (tab.button == null || tab.firstContent == null)
-                continue;
-
-            Navigation navigation = tab.button.navigation;
-            if (navigation.mode != Navigation.Mode.Explicit)
-            {
+            if (warn)
                 Debug.LogWarning($"{name}: '{tab.button.name}' navigation is not Explicit, so First Content is ignored.", this);
-                continue;
-            }
-
-            navigation.selectOnDown = tab.firstContent;
-            tab.button.navigation = navigation;
+            return;
         }
+
+        navigation.selectOnDown = tab.firstContent.IsInteractable() ? tab.firstContent : null;
+        tab.button.navigation = navigation;
     }
 
     /// <summary>Goes back to the default tab every time the popup opens and gives it keyboard / gamepad focus.</summary>
@@ -105,6 +131,10 @@ public sealed class TabsController : MonoBehaviour
         {
             EventSystem.current.SetSelectedGameObject(tabs[defaultTab].button.gameObject);
         }
+
+        lastFocused = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        // Runs before the popup is drawn, so an old selector never flashes.
+        ShowSelector(lastFocused);
     }
 
     /// <summary>Cancel presses the close button; otherwise switches tab when focus moves onto a tab button.</summary>
@@ -120,6 +150,12 @@ public sealed class TabsController : MonoBehaviour
         }
 
         GameObject focused = EventSystem.current.currentSelectedGameObject;
+        if (focused != lastFocused)
+        {
+            lastFocused = focused;
+            ShowSelector(focused);
+        }
+
         if (focused == null)
             return;
 
@@ -154,6 +190,19 @@ public sealed class TabsController : MonoBehaviour
 
             if (tab.content != null)
                 tab.content.SetActive(isSelected);
+        }
+
+        // The content just ran its Awake (it may have made itself read-only), so refresh where Down goes.
+        ApplyDownNavigation(tabs[index], false);
+    }
+
+    /// <summary>Shows the selector only on the tab button that has focus (none if focus is outside the tabs).</summary>
+    private void ShowSelector(GameObject focused)
+    {
+        foreach (Tab tab in tabs)
+        {
+            if (tab.selector != null)
+                tab.selector.SetActive(focused != null && tab.button != null && tab.button.gameObject == focused);
         }
     }
 

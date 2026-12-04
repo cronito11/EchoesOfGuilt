@@ -678,7 +678,7 @@ MonoBehaviour:
   directionAction: {fileID: 4930248507279058546, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   confirmAction: {fileID: 1994281716806544798, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   cursorSpeed: 260
-  assistAngle: 25
+  assistAngle: 45
   directionDeadzone: 0.2
   mistakeFeedbackDuration: 0.6
   pathFeedbackDuration: 0.6
