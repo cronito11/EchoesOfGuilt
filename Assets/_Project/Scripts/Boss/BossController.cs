@@ -48,6 +48,12 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     [SerializeField, Min(0.01f)] private float hazardFadeDuration = 0.6f;
     [SerializeField] private string currentStatusDebug;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip introSfx;
+    [SerializeField] private AudioClip[] attackSfx;
+    [SerializeField] private AudioClip deathSfx;
+
     // Every pooled hazard spawned by an attack (projectiles and other hazards), so they can all be cleared.
     private readonly List<Component> hazards = new();
     private readonly List<BossTelegraph> telegraphs = new();
@@ -198,8 +204,21 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         defeated = true;
         FadeOutAttacks();
         if (anim != null) anim.PlayDeath();
+        PlaySfx(deathSfx);
         // Bypasses the ChangeState guard on purpose: this is the final state.
         stateMachine.ChangeState(new BossDefeatedState(this));
+    }
+
+    public void PlayAttackSfx()
+    {
+        if (attackSfx == null || attackSfx.Length == 0) return;
+        PlaySfx(attackSfx[UnityEngine.Random.Range(0, attackSfx.Length)]);
+    }
+
+    private void PlaySfx(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null)
+            sfxSource.PlayOneShot(clip);
     }
 
     /// <summary>Fires a hazard projectile and keeps track of it.</summary>
@@ -306,13 +325,18 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     }
 
     /// <summary>Raises <see cref="IntroStarted"/>.</summary>
-    public void NotifyIntroStarted() => IntroStarted?.Invoke();
+    public void NotifyIntroStarted()
+    {
+        PlaySfx(introSfx);
+        IntroStarted?.Invoke();
+    }
 
     /// <summary>Skips the rest of the intro: jumps the entrance animation to its end and starts the fight.</summary>
     public void SkipIntro()
     {
         if (!InIntro) return;
         if (anim != null) anim.SkipIntro();
+        if (sfxSource != null) sfxSource.Stop();
         ((BossIntroductionState)stateMachine.Current).Finish();
     }
 

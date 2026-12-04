@@ -52,6 +52,7 @@ public interface IBossContext
     void ClearTelegraphs(bool fade = false);
     /// <summary>Shows or hides the boss's shield visual.</summary>
     void SetShieldVisible(bool visible);
+    void PlayAttackSfx();
     /// <summary>Called by the intro state when the intro begins.</summary>
     void NotifyIntroStarted();
     /// <summary>Called by the intro state when the intro is over (the fight starts).</summary>
