@@ -47,9 +47,11 @@ public sealed class SequencePanicChallenge : PanicChallenge
     [Tooltip("Distance from the cross centre to each button centre, in Canvas units.")]
     [SerializeField, Min(0f)] private float crossOffset = 105f;
     [SerializeField, Min(10f)] private float crossButtonSize = 95f;
-    [Tooltip("Optional D-pad shown in the middle for keyboard/gamepad. Created automatically when empty.")]
+    [Tooltip("Optional D-pad drawn behind the buttons (sized 3 x Cross Offset so each arm sits under a button). Created automatically when empty.")]
     [SerializeField] private DirectionPadIcon centerPad;
-    [SerializeField, Min(10f)] private float centerPadSize = 72f;
+    [SerializeField] private Color padIdleColor = new Color(1f, 1f, 1f, 0.12f);
+    [Tooltip("Arm colour while its direction is pressed.")]
+    [SerializeField] private Color padActiveColor = new Color(1f, 1f, 1f, 0.45f);
 
     [Header("Rules")]
     [SerializeField, Min(1)] private int sequenceLength = 4;
@@ -81,7 +83,6 @@ public sealed class SequencePanicChallenge : PanicChallenge
     private bool pendingSuccess;
     // A direction must return to neutral before the next one counts, so held keys don't repeat.
     private bool directionArmed;
-    private bool listeningForDevice;
 
     /// <summary>Optional difficulty configuration before Begin. Inspector values work without this.</summary>
     public void ConfigureRules(int length, int rounds, int toleratedMistakes)
@@ -108,8 +109,6 @@ public sealed class SequencePanicChallenge : PanicChallenge
         completedSteps = completedRounds = mistakes = 0;
         pendingSuccess = false;
         CreateButtons();
-        ListenForDevice(true);
-        ShowPadFor(InputDeviceTracker.Current);
         directionArmed = false;
         ChallengeInput.WarnIfMissing(this, directionAction);
         ChallengeInput.SetEnabled(directionAction, true);
@@ -366,11 +365,12 @@ public sealed class SequencePanicChallenge : PanicChallenge
         sequence.Clear();
     }
 
-    /// <summary>Places each button on the side its direction points to, with the D-pad in the middle.</summary>
+    /// <summary>Places each button on the side its direction points to, over a large D-pad backdrop.</summary>
     private void ApplyCrossLayout()
     {
         var grid = buttonsRoot.GetComponent<UnityEngine.UI.GridLayoutGroup>();
         if (grid != null) grid.enabled = !crossLayout;
+        if (centerPad != null) centerPad.SetVisible(crossLayout);
         if (!crossLayout) return;
 
         int count = Mathf.Min(symbolOptions.Count, buttons.Count);
@@ -383,24 +383,19 @@ public sealed class SequencePanicChallenge : PanicChallenge
             rect.anchoredPosition = direction * crossOffset;
         }
 
+        // The pad's rect is split into thirds, so 3 x crossOffset centres each arm under its button.
+        float padSize = 3f * crossOffset;
         if (centerPad == null)
-            centerPad = DirectionPadIcon.Create(buttonsRoot, "CenterPad", centerPadSize);
-        centerPad.transform.SetAsLastSibling();
-    }
-
-    /// <summary>Starts or stops listening for device changes.</summary>
-    private void ListenForDevice(bool listen)
-    {
-        if (listen == listeningForDevice) return;
-        listeningForDevice = listen;
-        if (listen) InputDeviceTracker.Changed += ShowPadFor;
-        else InputDeviceTracker.Changed -= ShowPadFor;
-    }
-
-    /// <summary>The centre D-pad is a keyboard/gamepad cue only.</summary>
-    private void ShowPadFor(InputScheme scheme)
-    {
-        if (centerPad != null) centerPad.SetVisible(crossLayout && scheme != InputScheme.Mouse);
+            centerPad = DirectionPadIcon.Create(buttonsRoot, "CenterPad", padSize);
+        if (centerPad.transform is RectTransform padRect)
+        {
+            padRect.anchorMin = padRect.anchorMax = padRect.pivot = new Vector2(0.5f, 0.5f);
+            padRect.anchoredPosition = Vector2.zero;
+            padRect.sizeDelta = new Vector2(padSize, padSize);
+        }
+        centerPad.SetColors(padIdleColor, padActiveColor);
+        centerPad.SetVisible(true);
+        centerPad.transform.SetAsFirstSibling(); // behind the buttons
     }
 
     /// <summary>Enables or disables the symbol buttons.</summary>
@@ -419,7 +414,6 @@ public sealed class SequencePanicChallenge : PanicChallenge
     /// <summary>Disables input and clears the buttons when the challenge stops.</summary>
     protected override void OnStopped()
     {
-        ListenForDevice(false);
         ChallengeInput.SetEnabled(directionAction, false);
         foreach (SequenceButton button in buttons) button.Clear();
         if (indicator != null) indicator.SetFeedbackPaused(true);
@@ -463,13 +457,6 @@ public sealed class SequencePanicChallenge : PanicChallenge
         if (!valid)
             Debug.LogWarning("Sequence: give each symbol a distinct up/right/down/left direction (max 4 symbols) " +
                              "for keyboard/gamepad play.", this);
-    }
-
-    /// <summary>Stops listening for device changes before destruction.</summary>
-    protected override void OnDestroy()
-    {
-        ListenForDevice(false);
-        base.OnDestroy();
     }
 
     /// <summary>Keeps Inspector values in range.</summary>

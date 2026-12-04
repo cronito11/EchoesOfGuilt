@@ -53,8 +53,8 @@ public sealed class PathPanicChallenge : PanicChallenge,
     [SerializeField] private InputActionReference confirmAction;
     [Tooltip("Cursor speed in local Canvas units per second at full stick deflection.")]
     [SerializeField, Min(10f)] private float cursorSpeed = 260f;
-    [Tooltip("Input within this angle of the current segment slides the cursor along the path's centerline.")]
-    [SerializeField, Range(0f, 89f)] private float assistAngle = 60f;
+    [Tooltip("Input within this angle of the current segment slides the cursor along the path's centerline. Larger = easier. Keep it above 22.5, or some slopes can't be followed with 8-way keyboard input.")]
+    [SerializeField, Range(0f, 89f)] private float assistAngle = 25f;
     [SerializeField, Range(0f, 0.9f)] private float directionDeadzone = 0.2f;
     [Header("Feedback durations - unscaled seconds")]
     [SerializeField, Min(0f)] private float mistakeFeedbackDuration = 0.6f;
