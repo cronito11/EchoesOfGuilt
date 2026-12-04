@@ -9,8 +9,24 @@ public class PanicCountdownUI : MonoBehaviour
     [SerializeField] private TMP_Text countdownLabel;
     [SerializeField] private string waitingLabel = "PANIC IN";
     [SerializeField] private string transitionLabel = "FOCUS IN";
+    [Tooltip("Buildup label when the coming panic is a Red Lock (no mini-game).")]
+    [SerializeField] private string braceLabel = "BRACE";
+    [Tooltip("Label while a Red Lock holds the player in place.")]
+    [SerializeField] private string lockedLabel = "LOCKED";
 
-     private PanicController panicController;
+    [Header("Red Lock")]
+    [SerializeField]
+    private Color lockedColor =
+        new Color32(201, 91, 106, 255);
+
+    [Tooltip("How fast the LOCKED ring pulses.")]
+    [SerializeField, Min(0f)] private float lockPulseSpeed = 8f;
+
+    [Tooltip("HUD message shown when a Red Lock starts.")]
+    [SerializeField] private string lockedMessage = "Frozen in fear... you can't move!";
+
+    private PanicController panicController;
+    private IHudMessageService hudMessages;
 
     [Header("World Position")]
     [SerializeField] private Transform followTarget;
@@ -54,9 +70,10 @@ public class PanicCountdownUI : MonoBehaviour
     private bool particlesActive;
 
     [Inject]
-    public void Construct(PanicController panicController)
+    public void Construct(PanicController panicController, IObjectResolver resolver)
     {
         this.panicController = panicController;
+        resolver.TryResolve(out hudMessages);
     }
 
     private void Start()
@@ -65,6 +82,26 @@ public class PanicCountdownUI : MonoBehaviour
             facingCamera = Camera.main;
         ConfigureParticles();
         ResetVisual();
+
+        if (panicController != null)
+            panicController.OnChallengeRequested += HandleChallengeRequested;
+    }
+
+    private void OnDestroy()
+    {
+        if (panicController != null)
+            panicController.OnChallengeRequested -= HandleChallengeRequested;
+    }
+
+    /// <summary>Shows the HUD message when a Red Lock starts.</summary>
+    private void HandleChallengeRequested(bool showMinigame)
+    {
+        if (showMinigame || hudMessages == null)
+            return;
+
+        // Clear the queue so an older message can't delay this past the short lock.
+        hudMessages.Clear();
+        hudMessages.Show(lockedMessage, panicController.LockDuration);
     }
 
     private void LateUpdate()
@@ -84,7 +121,8 @@ public class PanicCountdownUI : MonoBehaviour
 
         bool countingDown = panicController.IsCountingDown;
         bool transitioning = panicController.IsBuildingUp;
-        bool showCountdown = countingDown || transitioning;
+        bool locked = panicController.IsLocked;
+        bool showCountdown = countingDown || transitioning || locked;
 
         UpdateSanity(showCountdown);
         SetCountdownVisible(showCountdown);
@@ -106,7 +144,10 @@ public class PanicCountdownUI : MonoBehaviour
         }
         else if (transitioning)
         {
-            SetCountdownLabel(transitionLabel, imminentColor);
+            SetCountdownLabel(
+                panicController.IsUnavoidable ? braceLabel : transitionLabel,
+                imminentColor
+            );
 
             UpdateCountdown(
                 panicController.BuildupProgress,
@@ -115,6 +156,13 @@ public class PanicCountdownUI : MonoBehaviour
             );
 
             // Keep the existing particles playing through the transition.
+            StartParticlesIfNeeded();
+            SetEmission(maximumEmissionRate);
+        }
+        else if (locked)
+        {
+            UpdateLock();
+
             StartParticlesIfNeeded();
             SetEmission(maximumEmissionRate);
         }
@@ -196,6 +244,33 @@ public class PanicCountdownUI : MonoBehaviour
         if (secondsText != null)
         {
             secondsText.text = $"{Mathf.CeilToInt(remaining)}s";
+            secondsText.color = color;
+        }
+    }
+
+    /// <summary>Pulsing red LOCKED ring that drains until the Red Lock ends.</summary>
+    private void UpdateLock()
+    {
+        // Pulse in real time: game time is slowed during the lock. Freeze the pulse while paused.
+        float pulse = panicController.IsPaused
+            ? 1f
+            : Mathf.PingPong(Time.unscaledTime * lockPulseSpeed, 1f);
+
+        Color color = lockedColor;
+        color.a = Mathf.Lerp(0.45f, 1f, pulse);
+
+        SetCountdownLabel(lockedLabel, color);
+
+        if (countdownFill != null)
+        {
+            countdownFill.fillAmount = 1f - panicController.LockProgress;
+            countdownFill.color = color;
+        }
+
+        if (secondsText != null)
+        {
+            // One decimal: the whole lock is only about 1.5 s.
+            secondsText.text = $"{panicController.LockRemaining:0.0}s";
             secondsText.color = color;
         }
     }

@@ -3,7 +3,7 @@
  * File:           PanicController.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-12-03
+ * Date Modified:  2026-12-04
  * Description:    Panic attack system: schedules attacks from sanity, slows time with particles and audio, runs
  *                 a mini-game, then restores normal speed.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
@@ -15,6 +15,7 @@
  *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
  *   2026-12-02  Siying Li                   Add Sounds effects for player attacks, dodge, pickups, boss on hit, panic attack events
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ *   2026-12-04  Yu-Hsuan Chen               Expose Red Lock state for UI feedback
  */
 using System;
 using UnityEngine;
@@ -207,6 +208,27 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         isActiveAndEnabled &&
         State == PanicState.Waiting &&
         scheduledPanicDuration > 0f;
+
+    /// <summary>True from buildup to the end of the lock when this panic is a Red Lock (no mini-game).</summary>
+    public bool IsUnavoidable =>
+        IsRunning &&
+        isUnavoidable &&
+        (State == PanicState.SlowingDown || State == PanicState.Challenge);
+
+    /// <summary>True while a Red Lock holds the player in place.</summary>
+    public bool IsLocked =>
+        IsRunning &&
+        isActiveAndEnabled &&
+        isUnavoidable &&
+        State == PanicState.Challenge;
+
+    public float LockDuration => Mathf.Max(0.1f, unavoidableDuration);
+
+    public float LockRemaining =>
+        IsLocked ? Mathf.Max(0f, timer) : 0f;
+
+    public float LockProgress =>
+        IsLocked ? Mathf.Clamp01(1f - timer / LockDuration) : 0f;
 
     public float PanicCountdownDuration => scheduledPanicDuration;
 
