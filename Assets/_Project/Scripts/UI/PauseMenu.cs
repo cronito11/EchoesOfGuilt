@@ -2,20 +2,22 @@
  * Program:        Echoes of Guilt
  * File:           PauseMenu.cs
  * Author:         Ernest Kukurudziak
- * Last Modified:  Ernest Kukurudziak
- * Date Modified:  2026-11-12
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-12-04
  * Description:    Pause menu toggled by the Pause input: resume, settings, restart and main menu.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
  *   2026-11-12  Ernest Kukurudziak  added Pause Menu
+ *   2026-12-04  Yu-Hsuan Chen       Settings panel reuses the Options popup: inject it; Esc closing it doesn't resume
  */
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-// External code: VContainer (hadashiA, MIT) - injects TimeManager and the scene manager.
+// External code: VContainer (hadashiA, MIT) - injects TimeManager, the scene manager and the settings panel.
 using VContainer;
+using VContainer.Unity;
 
 /// <summary>Pause menu: pauses the game, hides the HUD, and offers Resume, Settings, Restart and Main Menu.</summary>
 public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
@@ -45,14 +47,18 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
     private CanvasGroup pauseGroup;
     private bool isOpen;
     private bool isSettingsOpen;
+    private int settingsClosedFrame = -1;
 
     // VContainer calls this after creation.
     /// <summary>Receives the services the menu needs.</summary>
     [Inject]
-    public void Construct(TimeManager timeManager, IGameSceneManager sceneManager)
+    public void Construct(TimeManager timeManager, IGameSceneManager sceneManager, IObjectResolver resolver)
     {
         this.timeManager = timeManager;
         this.sceneManager = sceneManager;
+
+        if (settingsPanel != null)
+            resolver.InjectGameObject(settingsPanel);
     }
 
     /// <summary>Hides both panels and adds a CanvasGroup to the pause panel if needed.</summary>
@@ -100,7 +106,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
         if (pauseAction == null)
             return;
 
-        if (pauseAction.action.WasPressedThisFrame())
+        if (pauseAction.action.WasPressedThisFrame() && Time.frameCount != settingsClosedFrame)
             Toggle();
     }
 
@@ -171,6 +177,7 @@ public sealed class PauseMenu : MonoBehaviour, IUnscaledFrameTick
             return;
 
         isSettingsOpen = false;
+        settingsClosedFrame = Time.frameCount;
         SetActive(settingsPanel, false);
         SetPauseButtonsInteractable(true);
         Select(firstSelected);
