@@ -603,9 +603,10 @@ MonoBehaviour:
   crossOffset: 105
   crossButtonSize: 95
   centerPad: {fileID: 0}
-  centerPadSize: 72
+  padIdleColor: {r: 1, g: 1, b: 1, a: 0.12}
+  padActiveColor: {r: 1, g: 1, b: 1, a: 0.45}
   sequenceLength: 4
-  requiredRounds: 3
+  requiredRounds: 1
   allowedMistakes: 3
   watchDelay: 0.5
   symbolDuration: 0.3

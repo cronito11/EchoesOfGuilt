@@ -20,7 +20,8 @@ public interface IPanicChallengeFactory
     /// <summary>Creates a configured challenge of a type.</summary>
     PanicChallenge Create(
         PanicChallengeType type,
-        Transform parent
+        Transform parent, 
+        int difficultyLevel
     );
 
     /// <summary>Cancels a challenge and returns it to the pool.</summary>

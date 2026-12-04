@@ -20,7 +20,7 @@ using UnityEngine;
 using VContainer;
 
 /// <summary>Boss health. Receives damage from player projectiles and awards the boss-clear score on death.</summary>
-public sealed class BossHealth : MonoBehaviour, IDamageable
+public sealed class BossHealth : MonoBehaviour, IDamageable, IHealable
 {
     [SerializeField] private BossData bossData;
     [SerializeField] private Faction faction = Faction.Enemy;
@@ -38,7 +38,6 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     public event Action Died;
 
     private IScoreService scoreService;
-    private EncounterTimer encounterTimer;
 
     // VContainer calls this after creation.
     /// <summary>Receives the score service and encounter timer.</summary>
@@ -46,7 +45,6 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     public void Construct(IScoreService scoreService, EncounterTimer encounterTimer)
     {
         this.scoreService = scoreService;
-        this.encounterTimer = encounterTimer;
     }
 
     /// <summary>Creates the health model from the boss data.</summary>
@@ -90,4 +88,10 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     [ContextMenu("Debug/Damage 25%")]
     private void DebugDamage()
         => TakeDamage(health == null ? 0f : health.Maximum * 0.25f);
+
+    public void Heal(float amount)
+    {
+        health.Add(amount);
+        Damaged?.Invoke();
+    }
 }

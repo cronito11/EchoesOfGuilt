@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Atk_Boss_Knife
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAttackData
   prefab: {fileID: 3239724392080404588, guid: 700aa9cc090474f4191b7889f18a74a5, type: 3}
-  damage: 1
-  speed: 10
+  damage: 15
+  speed: 17
   lifetime: 3
   cooldown: 0.2
   penetrationCount: 0
