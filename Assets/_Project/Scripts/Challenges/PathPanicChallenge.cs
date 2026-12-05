@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PathPanicChallenge.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-12-03
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Path panic mini-game: trace the corridor from START to END through ordered checkpoints with
  *                 mouse, keyboard or gamepad, with retries and shared UI feedback.
  * External Code:  None
@@ -12,6 +12,7 @@
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
  *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ *   2026-12-04  Siying Li                   Report mistakes for the wrong-input sound
  */
 using System;
 using Unity.AppUI.UI;
@@ -359,6 +360,7 @@ public sealed class PathPanicChallenge : PanicChallenge,
     private void RegisterMistake(string reason)
     {
         mistakes++;
+        ReportMistake();
         pathGraphic.SetError(true);
         indicator.SetMistakes(mistakes, allowedMistakes);
         if (mistakes > allowedMistakes) { BeginResult(false); return; }

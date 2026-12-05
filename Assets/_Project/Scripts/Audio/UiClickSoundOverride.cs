@@ -1,0 +1,20 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           UiClickSoundOverride.cs
+ * Author:         Siying Li
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
+ * Description:    Gives one UI button its own click sound instead of the default UiClickSound clip.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-12-04  Siying Li  Add per-button click sound
+ */
+using UnityEngine;
+
+public sealed class UiClickSoundOverride : MonoBehaviour
+{
+    [SerializeField] private AudioClip clip;
+
+    public AudioClip Clip => clip;
+}
