@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea9783bddf3547448c9fcbb17a604d8, type: 3}
   m_Name: Mirror_Panic_Attack_Fast
   m_EditorClassIdentifier: Assembly-CSharp::MirrorPanicAttackData
-  attackName: Panic!
+  attackName: Panic! Fast
   telegraphDuration: 2
   attackDuration: 0.8
   recoveryDuration: 0.1
