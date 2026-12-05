@@ -3,12 +3,13 @@
  * File:           KnifeRainAttackData.cs
  * Author:         Siying Li
  * Last Modified:  Siying Li
- * Date Modified:  2026-11-22
+ * Date Modified:  2026-12-04
  * Description:    Level3 boss attack: knives appear across the sky pointing down, then fall and stop on platforms.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-22  Siying Li  Add knife rain attack
+ *   2026-12-04  Siying Li  Impact sound, also when a knife hits the player
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -89,6 +90,7 @@ public sealed class KnifeRainAttackData : BossAttackData
             public float LandTime;
             public bool Dropped;
             public bool Landed;
+            public bool Hit;
         }
 
         private readonly KnifeRainAttackData data;
@@ -140,13 +142,20 @@ public sealed class KnifeRainAttackData : BossAttackData
         public override void TickAttack(float deltaTime)
         {
             elapsed += deltaTime;
+            var landed = false;
             foreach (var drop in drops)
             {
                 if (!drop.Dropped && elapsed >= drop.DropTime)
                     Release(drop);
                 if (drop.Dropped && !drop.Landed && elapsed >= drop.LandTime)
+                {
                     Land(drop);
+                    if (!drop.Hit)
+                        landed = true;
+                }
             }
+            if (landed)
+                Context.PlaySfx(data.impactSfx);
         }
 
         /// <summary>Draws each knife's fall in the Scene view.</summary>
@@ -182,6 +191,12 @@ public sealed class KnifeRainAttackData : BossAttackData
 
             if (data.knife == null) return;
             drop.Knife = Context.FireHazard(data.knife, drop.Start, KnifePath.Rotation(Vector3.down));
+            if (drop.Knife != null)
+                drop.Knife.HitTarget += _ =>
+                {
+                    drop.Hit = true;
+                    Context.PlaySfx(data.impactSfx);
+                };
             if (data.knife.speed > 0f)
                 drop.LandTime += (drop.Start.y - drop.Stop.y) / data.knife.speed;
         }
@@ -190,7 +205,7 @@ public sealed class KnifeRainAttackData : BossAttackData
         private void Land(Drop drop)
         {
             drop.Landed = true;
-            if (drop.Knife != null && drop.Knife.gameObject.activeSelf)
+            if (!drop.Hit && drop.Knife != null && drop.Knife.gameObject.activeSelf)
                 Context.DespawnHazard(drop.Knife);
             if (data.landing != null)
                 Context.FireHazard(data.landing, drop.Surface, Quaternion.identity);

@@ -18,6 +18,7 @@ MonoBehaviour:
   recoveryDuration: 0.3
   animationIndex: 0
   telegraphOverride: {fileID: 2279233909544857468, guid: 75f4f9294641328499b8cf08f28c41c6, type: 3}
+  impactSfx: {fileID: 8300000, guid: 9a03e5a7a9797214889d858cc01a5494, type: 3}
   projectile: {fileID: 11400000, guid: 881491e046760044e890f4d9084f64b4, type: 2}
   muzzleOffset: {x: 0, y: -0.5}
   warningLength: 12

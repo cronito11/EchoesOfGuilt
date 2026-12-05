@@ -2,7 +2,7 @@
  * Program:        Echoes of Guilt
  * File:           PanicController.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Yu-Hsuan Chen
+ * Last Modified:  Siying Li
  * Date Modified:  2026-12-04
  * Description:    Panic attack system: schedules attacks from sanity, slows time with particles and audio, runs
  *                 a mini-game, then restores normal speed.
@@ -16,9 +16,11 @@
  *   2026-12-02  Siying Li                   Add Sounds effects for player attacks, dodge, pickups, boss on hit, panic attack events
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  *   2026-12-04  Yu-Hsuan Chen               Expose Red Lock state for UI feedback
+ *   2026-12-04  Siying Li                   Mini-game sounds: every press, wrong input, success
  */
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using VContainer;
 
 /// <summary>Stage of a panic attack.</summary>
@@ -137,6 +139,18 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     [SerializeField, Range(0f, 1f)]
     private float heartbeatMaxVolume = 1f;
 
+    [SerializeField]
+    private AudioSource challengeSfxSource;
+
+    [SerializeField]
+    private AudioClip challengePressSfx;
+
+    [SerializeField]
+    private AudioClip challengeWrongSfx;
+
+    [SerializeField]
+    private AudioClip challengeSuccessSfx;
+
     [Header("Testing")]
     [SerializeField]
     private bool testChallenge;
@@ -190,6 +204,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     private TimeManager timeManager;
     private IPanicChallengeFactory challengeFactory;
     private PanicChallenge activeChallenge;
+    private int wrongSfxFrame = -1;
     private readonly System.Collections.Generic.List<PanicChallengeType> creatableChallenges = new();
     private bool warnedMissingTypes;
 
@@ -412,6 +427,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         deltaTime = Mathf.Max(0f, deltaTime);
 
         UpdateWhisperFade(deltaTime);
+        PlayChallengePressSfx();
 
         if (State == PanicState.SlowingDown ||
             State == PanicState.Challenge)
@@ -663,6 +679,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         }
 
         activeChallenge.OnCompleted += HandleChallengeCompleted;
+        activeChallenge.OnMistake += PlayChallengeWrongSfx;
         activeChallenge.Begin();
     }
 
@@ -723,6 +740,9 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
     /// <summary>Forwards the mini-game's result.</summary>
     private void HandleChallengeCompleted(bool success)
     {
+        if (success && challengeSfxSource != null && challengeSuccessSfx != null)
+            challengeSfxSource.PlayOneShot(challengeSuccessSfx);
+
         CompleteChallenge(success);
     }
 
@@ -888,6 +908,46 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         }
     }
 
+    private void PlayChallengePressSfx()
+    {
+        if (activeChallenge == null || !activeChallenge.IsRunning ||
+            challengeSfxSource == null || challengePressSfx == null)
+            return;
+
+        if (wrongSfxFrame != Time.frameCount && AnyPressThisFrame())
+            challengeSfxSource.PlayOneShot(challengePressSfx);
+    }
+
+    private void PlayChallengeWrongSfx()
+    {
+        if (challengeSfxSource == null || challengeWrongSfx == null)
+            return;
+
+        // Replaces the press sound if it already played this frame, and stops it playing later this frame.
+        wrongSfxFrame = Time.frameCount;
+        challengeSfxSource.Stop();
+        challengeSfxSource.PlayOneShot(challengeWrongSfx);
+    }
+
+    private static bool AnyPressThisFrame()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.anyKey.wasPressedThisFrame && !keyboard.escapeKey.wasPressedThisFrame)
+            return true;
+
+        Mouse mouse = Mouse.current;
+        if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame))
+            return true;
+
+        Gamepad gamepad = Gamepad.current;
+        return gamepad != null &&
+               (gamepad.buttonSouth.wasPressedThisFrame || gamepad.buttonEast.wasPressedThisFrame ||
+                gamepad.buttonWest.wasPressedThisFrame || gamepad.buttonNorth.wasPressedThisFrame ||
+                gamepad.dpad.up.wasPressedThisFrame || gamepad.dpad.down.wasPressedThisFrame ||
+                gamepad.dpad.left.wasPressedThisFrame || gamepad.dpad.right.wasPressedThisFrame ||
+                gamepad.leftShoulder.wasPressedThisFrame || gamepad.rightShoulder.wasPressedThisFrame);
+    }
+
     /// <summary>Plays the whisper sound from the start.</summary>
     private void PlayWhisper()
     {
@@ -1016,6 +1076,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         activeChallenge = null;
 
         challenge.OnCompleted -= HandleChallengeCompleted;
+        challenge.OnMistake -= PlayChallengeWrongSfx;
         challengeFactory.Release(challenge);
     }
 }

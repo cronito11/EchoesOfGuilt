@@ -257,6 +257,7 @@ MonoBehaviour:
   stationarySpeedThreshold: 0.1
   sfxSource: {fileID: -2495865833702392525}
   dodgeSfx: {fileID: 8300000, guid: f8b9ea1db0b1c064f806fcb7e989468e, type: 3}
+  deathSfx: {fileID: 8300000, guid: 750264a05be32f04bb6ebb782c5be7ab, type: 3}
   isCrouching: 0
   isStationary: 0
   recoveryInterrupted: 0
@@ -314,7 +315,7 @@ MonoBehaviour:
   chargingSource: {fileID: -4839586196643582166}
   quickAttackSound: {fileID: 8300000, guid: 9b87dac6606dbfd42ac445016d1eedd6, type: 3}
   chargingSound: {fileID: 8300000, guid: 0c6f67421cf3f8944b64a4e7b80ca8db, type: 3}
-  chargedReleaseSound: {fileID: 8300000, guid: 836763e00c4902b439281dd91845fc3c, type: 3}
+  chargedReleaseSound: {fileID: 8300000, guid: 324172e7ddf46e44abe123a0be00af88, type: 3}
 --- !u!114 &4920510819552669266
 MonoBehaviour:
   m_ObjectHideFlags: 0

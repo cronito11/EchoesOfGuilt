@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           ProjectileBase.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-19
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Base class for pooled projectiles: movement tick, hit detection, damage and despawning.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -17,7 +17,9 @@
  *   2026-11-10  Yu-Hsuan Chen  Fix vfx error and warning
  *   2026-11-16  Yu-Hsuan Chen  Add despawnWhenBlocked so hazards can pass through invulnerable targets
  *   2026-11-19  Chiayi Lin     Stop moving and hitting while fading out
+ *   2026-12-04  Siying Li      Hit event so attacks can play an impact sound on hit
  */
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - [Inject] gives each pooled projectile its TimeManager and pool.
@@ -46,6 +48,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable, I
     public int PenetrationCount { get; private set; }
     public float SanityDamage { get; private set; }
     public Faction CasterFaction { get; private set; }
+    public event Action<IDamageable> HitTarget;
 
     private readonly HashSet<IDamageable> hitTargets = new();
     private TimeManager timeManager;
@@ -98,6 +101,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable, I
     public void OnDespawned()
     {
         timeManager.UnregisterPhysics(this);
+        HitTarget = null;
         hitTargets.Clear();
         hitCount = 0;
         isActive = false;
@@ -169,6 +173,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable, I
             sanityTarget.DrainSanity(SanityDamage);
         SpawnHitEffect(other);
         OnHit(target, other);
+        HitTarget?.Invoke(target);
         hitCount++;
         if (DespawnWhenPenetrationRunsOut && hitCount > PenetrationCount)
             Despawn();

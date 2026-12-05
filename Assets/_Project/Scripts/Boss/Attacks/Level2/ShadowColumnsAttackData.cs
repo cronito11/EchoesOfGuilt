@@ -2,13 +2,14 @@
  * Program:        Echoes of Guilt
  * File:           ShadowColumnsAttackData.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Level2 boss attack: vertical shadow columns crush marked columns, optionally one after another.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-12-04  Siying Li      Impact sound
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -105,13 +106,17 @@ public sealed class ShadowColumnsAttackData : BossAttackData
         public override void TickAttack(float deltaTime)
         {
             elapsed += deltaTime;
+            var struck = false;
             for (var i = pending.Count - 1; i >= 0; i--)
             {
                 if (elapsed < pending[i].Time)
                     continue;
                 Strike(pending[i]);
                 pending.RemoveAt(i);
+                struck = true;
             }
+            if (struck)
+                Context.PlaySfx(data.impactSfx);
         }
 
         /// <summary>Draws the chosen columns in the Scene view.</summary>

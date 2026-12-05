@@ -8343,14 +8343,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2926223198547906133, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 15.505615
-      objectReference: {fileID: 0}
-    - target: {fileID: 2926223198547906133, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -77.49988
-      objectReference: {fileID: 0}
     - target: {fileID: 2965092065860121776, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -10429,6 +10421,14 @@ PrefabInstance:
       propertyPath: player
       value: 
       objectReference: {fileID: 1519026512}
+    - target: {fileID: 5223385521224976774, guid: 7cd2600168dd83e4583a51ea4a0e3628, type: 3}
+      propertyPath: 'phaseSfx.Array.data[1].attackSfx.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: b4b8f92e70b19a5489a202bba925e10b, type: 3}
+    - target: {fileID: 5223385521224976774, guid: 7cd2600168dd83e4583a51ea4a0e3628, type: 3}
+      propertyPath: 'phaseSfx.Array.data[1].attackSfx.Array.data[2]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 042b913e7b93ae44dbd406c1a9614666, type: 3}
     - target: {fileID: 8134777705474157869, guid: 7cd2600168dd83e4583a51ea4a0e3628, type: 3}
       propertyPath: 'animator.Array.data[0]'
       value: 

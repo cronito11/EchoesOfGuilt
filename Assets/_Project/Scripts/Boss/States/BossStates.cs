@@ -85,6 +85,7 @@ public sealed class BossTelegraphState : BossTimedState
     {
         // The attack animation starts with the warning so the wind-up reads as the telegraph.
         if (Context.Anim != null) Context.Anim.PlayAttack(data.animationIndex, data.telegraphDuration);
+        Context.PlayAttackSfx();
         run.BeginTelegraph();
     }
     /// <summary>Updates the telegraph and the timer.</summary>

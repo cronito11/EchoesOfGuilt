@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           SequencePanicChallenge.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-12-03
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Sequence panic mini-game: watch a symbol pattern, then repeat it with clicks or directional
  *                 input for the configured rounds.
  * External Code:  None
@@ -12,6 +12,7 @@
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
  *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ *   2026-12-04  Siying Li                   Report mistakes for the wrong-input sound
  */
 using System;
 using System.Collections.Generic;
@@ -178,6 +179,7 @@ public sealed class SequencePanicChallenge : PanicChallenge
         if (!correct)
         {
             mistakes++;
+            ReportMistake();
             indicator.SetMistakes(mistakes, allowedMistakes);
             if (mistakes > allowedMistakes)
             {

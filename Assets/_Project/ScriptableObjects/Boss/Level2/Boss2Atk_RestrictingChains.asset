@@ -18,6 +18,7 @@ MonoBehaviour:
   recoveryDuration: 1
   animationIndex: 0
   telegraphOverride: {fileID: 8927076328003512595, guid: 6baced823fad676419613d8b4ebc6f62, type: 3}
+  impactSfx: {fileID: 8300000, guid: c1bc18e73d9908149b60c844a5ff38fc, type: 3}
   chain: {fileID: 11400000, guid: 06e14a5e6cae11f43a4535f6e91a3c64, type: 2}
   safeRatio: 0.33333334
   safeZoneTelegraph: {fileID: 3811248554816854975, guid: c083d5f11e61a684b9cfbf4a1be0fda6, type: 3}

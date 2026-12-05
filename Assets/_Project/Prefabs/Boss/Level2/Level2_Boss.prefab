@@ -353,6 +353,15 @@ MonoBehaviour:
   shieldHoldAfter: 1
   hazardFadeDuration: 0.6
   currentStatusDebug: 
+  sfxSource: {fileID: 4339194783297588879}
+  introSfx: {fileID: 8300000, guid: 2c7e26c84c330ae49a7981483e48dff9, type: 3}
+  attackSfx:
+  - {fileID: 8300000, guid: 2a13c7c192a3111489e3e32bbb77263a, type: 3}
+  - {fileID: 8300000, guid: ca75c551ee1981c48874e5096867b3a6, type: 3}
+  - {fileID: 8300000, guid: 2e3b15afab0170845b7042a472d40f6a, type: 3}
+  attackSfxCooldown: 2
+  deathSfx: {fileID: 8300000, guid: 8a153771cab21dc4ab713ade4ebea7b4, type: 3}
+  phaseSfx: []
 --- !u!114 &8134777705474157869
 MonoBehaviour:
   m_ObjectHideFlags: 0
