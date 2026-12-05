@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           RhythmPanicChallenge.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-12-03
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Rhythm panic mini-game: click or press Confirm when the shrinking ring meets the target, a set
  *                 number of times.
  * External Code:  None
@@ -12,6 +12,7 @@
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
  *   2026-11-27  Luis Eduardo Orjuela Rojas  Fixing panic attacks feedback, and rhytm UI updated
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ *   2026-12-04  Siying Li                   Report mistakes for the wrong-input sound
  */
 using System;
 using UnityEngine;
@@ -275,6 +276,7 @@ public class RhythmPanicChallenge : PanicChallenge
             return;
 
         mistakes++;
+        ReportMistake();
         indicator.SetMistakes(mistakes, allowedMistakes);
 
         if (mistakes > allowedMistakes)

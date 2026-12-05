@@ -10,6 +10,7 @@ public abstract class PanicChallenge :
 {
     public event Action<bool> OnCompleted;
     public event Action<float> OnTimeChanged;
+    public event Action OnMistake;
 
     public bool IsRunning { get; private set; }
     public float RemainingTime { get; private set; }
@@ -135,9 +136,12 @@ public abstract class PanicChallenge :
 
         OnCompleted = null;
         OnTimeChanged = null;
+        OnMistake = null;
 
         OnReset();
     }
+
+    protected void ReportMistake() => OnMistake?.Invoke();
 
     protected abstract void OnBegin();
     protected virtual void OnStopped() { }
