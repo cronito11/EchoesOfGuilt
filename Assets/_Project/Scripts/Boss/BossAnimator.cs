@@ -3,7 +3,7 @@
  * File:           BossAnimator.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-19
+ * Date Modified:  2026-12-04
  * Description:    Wrapper around the boss Animator: attack, hit and death animations plus a death-finished event.
  * External Code:  None
  *
@@ -12,6 +12,7 @@
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
  *   2026-11-18  Yu-Hsuan Chen  Add events for procedural boss motion
  *   2026-11-19  Yu-Hsuan Chen  Intro animation and skip
+ *   2026-12-04  Yu-Hsuan Chen  Skip intro blends straight to Idle
  */
 using System;
 using UnityEngine;
@@ -31,6 +32,7 @@ public sealed class BossAnimator : MonoBehaviour
     private static readonly int HitStateId = Animator.StringToHash("Hit");
     private static readonly int DeathStateId = Animator.StringToHash("Death");
     private static readonly int IntroId = Animator.StringToHash("Intro");
+    private const float SkipIntroBlend = 0.2f; // same as the controllers' Intro -> Idle blend
 
     [SerializeField] private Animator[] animator;
 
@@ -105,12 +107,22 @@ public sealed class BossAnimator : MonoBehaviour
             animator[currentAnimatorIndex].SetTrigger(IntroId);
     }
 
-    /// <summary>Jumps the entrance animation to its last frame (intro skipped), so it returns to Idle at once.</summary>
+    /// <summary>
+    /// Intro skipped: blends straight into Idle.
+    /// (Jumping Intro to normalizedTime 1 would restart its exit-time check, so the boss would hold the
+    /// last intro frame for a whole clip length before going to Idle.)
+    /// </summary>
     public void SkipIntro()
     {
-        if (animator == null || !animator[currentAnimatorIndex].HasState(0, IntroId)) return;
-        animator[currentAnimatorIndex].ResetTrigger(IntroId);
-        animator[currentAnimatorIndex].Play(IntroId, 0, 1f);
+        var anim = CurrentAnimator;
+        if (anim == null || !anim.HasState(0, IntroId)) return;
+        anim.ResetTrigger(IntroId);
+        if (anim.HasState(0, IdleStateId))
+            anim.CrossFadeInFixedTime(IdleStateId, SkipIntroBlend, 0);
+        else if (anim.HasState(0, LocomotionId))
+            anim.CrossFadeInFixedTime(LocomotionId, SkipIntroBlend, 0);
+        else
+            anim.Play(IntroId, 0, 1f); // no Idle/Locomotion state: best effort
     }
 
     /// <summary>Plays an attack animation. <paramref name="windup"/> is the telegraph time.</summary>

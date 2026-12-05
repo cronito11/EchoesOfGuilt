@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Atk_Boss2_ShadowColumn
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAttackData
   prefab: {fileID: 6276052888314538541, guid: 48dab7c4b61524c4a976b1e6143a098e, type: 3}
-  damage: 20
+  damage: 15
   speed: 30
   lifetime: 0.5
   cooldown: 0
