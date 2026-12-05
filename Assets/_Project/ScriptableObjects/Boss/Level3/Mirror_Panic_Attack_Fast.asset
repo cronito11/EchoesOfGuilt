@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cea9783bddf3547448c9fcbb17a604d8, type: 3}
   m_Name: Mirror_Panic_Attack_Fast
   m_EditorClassIdentifier: Assembly-CSharp::MirrorPanicAttackData
-  attackName: Panic!
+  attackName: Panic! Fast
   telegraphDuration: 2
   attackDuration: 0.8
   recoveryDuration: 0.1
@@ -26,6 +26,7 @@ MonoBehaviour:
   overrideChallengeType: 0
   challengeType: 0
   channelHealingPerSecond: 15
+  maxLifeHealtRecover: 1
   warningOffset: {x: 0, y: -1.3, z: 0}
   warningSize: {x: 0.5, y: 0.5, z: 0.5}
   lockedFxLeadTime: 0.4

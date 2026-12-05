@@ -28,19 +28,23 @@ MonoBehaviour:
   - enterAtHealthRatio: 0.7
     attacks:
     - attack: {fileID: 11400000, guid: 5ee0817cc0ed3a7488a629bab4d4e1ff, type: 2}
-      weight: 0.6
+      weight: 0.58
     - attack: {fileID: 11400000, guid: bfed6dda9891cad40965efd086c25e2f, type: 2}
-      weight: 0.32
+      weight: 0.3
     - attack: {fileID: 11400000, guid: 52af1e1564d11c742aa92b03c3dfe1b5, type: 2}
       weight: 0.08
+    - attack: {fileID: 11400000, guid: 5e3ac63e462338f4499bba04c0a0e727, type: 2}
+      weight: 0.04
   - enterAtHealthRatio: 0.4
     attacks:
     - attack: {fileID: 11400000, guid: c1a4c6d03c92acf43b32d7a63a3fd589, type: 2}
-      weight: 0.7
+      weight: 0.6
     - attack: {fileID: 11400000, guid: 986f298e71a256c45a96fa18c91567af, type: 2}
       weight: 0.23
     - attack: {fileID: 11400000, guid: 362fbb47920e51849af8ee924ca880b1, type: 2}
       weight: 0.07
+    - attack: {fileID: 11400000, guid: f5d15b9d34f047e409d175e3ec3e9447, type: 2}
+      weight: 0.1
   deathTiming:
     menuDelay: 0.5
     maxWait: 8

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f352a5ffe7ef5e644a47145342d06f4c, type: 3}
   m_Name: Mirror Shot Charged_Fast
   m_EditorClassIdentifier: Assembly-CSharp::MirrorShotAttackData
-  attackName: Mirror Shot
+  attackName: Mirror Shot Fast
   telegraphDuration: 0.2
   attackDuration: 0.05
   recoveryDuration: 0.1
