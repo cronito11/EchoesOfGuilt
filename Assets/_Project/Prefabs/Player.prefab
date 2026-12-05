@@ -257,6 +257,7 @@ MonoBehaviour:
   stationarySpeedThreshold: 0.1
   sfxSource: {fileID: -2495865833702392525}
   dodgeSfx: {fileID: 8300000, guid: f8b9ea1db0b1c064f806fcb7e989468e, type: 3}
+  deathSfx: {fileID: 8300000, guid: 80ba1252bca338442afae5cb60666f21, type: 3}
   isCrouching: 0
   isStationary: 0
   recoveryInterrupted: 0

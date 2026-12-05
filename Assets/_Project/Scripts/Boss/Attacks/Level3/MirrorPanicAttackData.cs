@@ -3,7 +3,7 @@
  * File:           MirrorPanicAttackData.cs
  * Author:         Siying Li
  * Last Modified:  Siying Li
- * Date Modified:  2026-11-22
+ * Date Modified:  2026-12-04
  * Description:    Level3 boss attack: a knife appears and a warning line marks its path, then the knife is thrown.
  * External Code:  None
  *
@@ -12,6 +12,7 @@
  *   2026-11-22  Siying Li  Use shared KnifePath helpers
  *   2026-11-22  Siying Li  Show the knife in front of the boss before it is thrown
  *   2026-11-22  Siying Li  Knife and line follow the player, then lock. knife drawn in front of the line
+ *   2026-12-04  Siying Li  Impact sound
  */
 using UnityEngine;
 
@@ -149,6 +150,7 @@ public sealed class MirrorPanicAttackData : BossAttackData
                 data.unavoidablePanicIncrease,
                 data.increaseChallengeDificulty,
                 requestedType);
+            Context.PlaySfx(data.impactSfx);
         }
 
         private void ApplyOutcome(PanicResult result)

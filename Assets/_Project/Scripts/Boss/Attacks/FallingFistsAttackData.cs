@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           FallingFistsAttackData.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Boss attack: fists fall down a random arena column after a warning.
  * External Code:  None
  *
@@ -12,6 +12,7 @@
  *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-16  Yu-Hsuan Chen  Use shared ArenaLayout and RandomPick
+ *   2026-12-04  Siying Li      Impact sound
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -95,6 +96,7 @@ public sealed class FallingFistsAttackData : BossAttackData
                 if (elapsed < impact.Time)
                     continue;
                 TimedVfx.Spawn(data.impactVfx, impact.Point, Quaternion.identity, data.impactVfxDuration, null, data.impactVfxFadeTime);
+                Context.PlaySfx(data.impactSfx);
                 Context.DespawnHazard(impact.Hazard); // stop it falling through the floor
                 pending.RemoveAt(i);
             }

@@ -17,5 +17,7 @@ MonoBehaviour:
   attackDuration: 5
   recoveryDuration: 2
   animationIndex: 2
+  telegraphOverride: {fileID: 0}
+  impactSfx: {fileID: 8300000, guid: f76fa1445b40d764688aac0de4327099, type: 3}
   wave: {fileID: 11400000, guid: 901c6b4902fedd3448beb8400d16a394, type: 2}
   laneCount: 3

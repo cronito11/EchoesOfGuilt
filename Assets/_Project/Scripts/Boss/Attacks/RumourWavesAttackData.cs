@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           RumourWavesAttackData.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Boss attack: a wave sweeps across one random horizontal lane of the arena.
  * External Code:  None
  *
@@ -13,6 +13,7 @@
  *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-16  Yu-Hsuan Chen  Use shared ArenaLayout and RandomPick
+ *   2026-12-04  Siying Li      Impact sound
  */
 using UnityEngine;
 
@@ -44,6 +45,7 @@ public sealed class RumourWavesAttackData : BossAttackData
         /// <summary>Spawns the wave at the left edge of the arena in the chosen lane.</summary>
         public override void BeginAttack()
         {
+            Context.PlaySfx(data.impactSfx);
             if (data.wave == null) return;
             LaneRect(out var center, out var size);
             var position = new Vector3(ArenaLayout.Left(Context.ArenaCenter, Context.ArenaSize), center.y, Context.ArenaCenter.z);

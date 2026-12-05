@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           IBossContext.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-19
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Contract exposing the boss's shared data and services to its state machine states.
  * External Code:  None
  *
@@ -18,6 +18,7 @@
  *   2026-11-19  Yu-Hsuan Chen  Report the end of the boss intro
  *   2026-11-19  Chiayi Lin     Fade hazards and telegraphs out instead of removing them at once
  *   2026-11-19  Yu-Hsuan Chen  Report the start of the boss intro
+ *   2026-12-04  Siying Li      Attack impact sound
  */
 using UnityEngine;
 
@@ -53,6 +54,7 @@ public interface IBossContext
     /// <summary>Shows or hides the boss's shield visual.</summary>
     void SetShieldVisible(bool visible);
     void PlayAttackSfx();
+    void PlaySfx(AudioClip clip);
     /// <summary>Called by the intro state when the intro begins.</summary>
     void NotifyIntroStarted();
     /// <summary>Called by the intro state when the intro is over (the fight starts).</summary>

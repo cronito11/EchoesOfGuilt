@@ -24,6 +24,7 @@
  *   2026-11-19  Yu-Hsuan Chen  Intro start event, remaining time and skip for the intro cinematic
  *   2026-12-04  Siying Li      Per-phase attack, hit and death sounds
  *   2026-12-04  Siying Li      Attack sound cooldown
+ *   2026-12-04  Siying Li      Attack impact sound
  */
 using System;
 using System.Collections.Generic;
@@ -244,7 +245,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         return fallback;
     }
 
-    private void PlaySfx(AudioClip clip)
+    public void PlaySfx(AudioClip clip)
     {
         if (sfxSource != null && clip != null)
             sfxSource.PlayOneShot(clip);

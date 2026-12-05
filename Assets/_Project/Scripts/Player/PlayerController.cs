@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PlayerController.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-03
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -29,6 +29,7 @@
  *   2026-12-02  Siying Li                   Dodge sound
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  *   2026-12-02  Chiayi Lin                  Difficulty damage multiplier and health / sanity carried between bosses
+ *   2026-12-04  Siying Li                   Death sound
  */
 using System;
 using UnityEngine;
@@ -126,6 +127,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     [Header("Audio")]
     [SerializeField] private AudioSource sfxSource;
     [SerializeField] private AudioClip dodgeSfx;
+    [SerializeField] private AudioClip deathSfx;
 
     public bool isCrouching;
     public bool isStationary;
@@ -204,7 +206,6 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         ApplyCarryOver();
         HandleSanityChanged(sanity.Current);
         panicController.OnPanicResolved += HandlePanicResolved;
-
     }
 
     /// <summary>Unregisters ticks and events.</summary>
@@ -231,6 +232,9 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         speedModifiers.Clear();
 
         rb.linearVelocity = Vector3.zero;
+
+        if (sfxSource != null && deathSfx != null)
+            sfxSource.PlayOneShot(deathSfx);
 
         Debug.Log("Player has died.");
         Died?.Invoke();

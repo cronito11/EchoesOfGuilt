@@ -18,6 +18,7 @@ MonoBehaviour:
   recoveryDuration: 1
   animationIndex: 0
   telegraphOverride: {fileID: 8927076328003512595, guid: 924887ef31b7e5142af1602422b6b44a, type: 3}
+  impactSfx: {fileID: 8300000, guid: e3c7140daf2ff1a49b99abec9a782e7a, type: 3}
   zonePrefab: {fileID: 3489659327097315160, guid: d6be99efdd3d79b44afbb98331a4d27d, type: 3}
   segmentCount: 6
   shadowCount: 2
