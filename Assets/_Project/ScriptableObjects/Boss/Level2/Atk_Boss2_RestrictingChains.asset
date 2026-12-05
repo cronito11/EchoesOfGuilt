@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Atk_Boss2_RestrictingChains
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAttackData
   prefab: {fileID: 7278771336244972406, guid: b9be72b7593561342bbd5983221dc498, type: 3}
-  damage: 20
+  damage: 15
   speed: 30
   lifetime: 1
   cooldown: 0
