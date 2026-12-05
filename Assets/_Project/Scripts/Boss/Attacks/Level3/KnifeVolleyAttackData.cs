@@ -3,13 +3,14 @@
  * File:           KnifeVolleyAttackData.cs
  * Author:         Siying Li
  * Last Modified:  Siying Li
- * Date Modified:  2026-11-22
+ * Date Modified:  2026-12-04
  * Description:    Level3 boss attack: knives hover in front of the boss, then each one is marked and thrown in turn.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-22  Siying Li  Add knife volley attack
  *   2026-11-22  Siying Li  Keep knives on the play plane so they draw in front of their lines
+ *   2026-12-04  Siying Li  Impact sound, also when a knife hits the player
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -74,11 +75,12 @@ public sealed class KnifeVolleyAttackData : BossAttackData
     private sealed class Run : BossAttackRun
     {
         /// <summary>A thrown knife, with where and when it hits the ground.</summary>
-        private struct Flight
+        private sealed class Flight
         {
             public ProjectileBase Knife;
             public Vector3 Point;
             public float Time;
+            public bool Hit;
         }
 
         private readonly KnifeVolleyAttackData data;
@@ -204,6 +206,12 @@ public sealed class KnifeVolleyAttackData : BossAttackData
             if (data.knife != null && direction.sqrMagnitude > 0.0001f)
             {
                 flight.Knife = Context.FireHazard(data.knife, origin, KnifePath.Rotation(direction));
+                if (flight.Knife != null)
+                    flight.Knife.HitTarget += _ =>
+                    {
+                        flight.Hit = true;
+                        Context.PlaySfx(data.impactSfx);
+                    };
                 if (data.knife.speed > 0f)
                     flight.Time += direction.magnitude / data.knife.speed;
             }
@@ -213,12 +221,14 @@ public sealed class KnifeVolleyAttackData : BossAttackData
         /// <summary>Removes a knife that reached the ground, then spawns the landing hazard and impact.</summary>
         private void Land(Flight flight)
         {
-            if (flight.Knife != null && flight.Knife.gameObject.activeSelf)
+            if (!flight.Hit && flight.Knife != null && flight.Knife.gameObject.activeSelf)
                 Context.DespawnHazard(flight.Knife);
             if (data.landing != null)
                 Context.FireHazard(data.landing, flight.Point, Quaternion.identity);
             TimedVfx.Spawn(data.impactVfx, flight.Point, Quaternion.identity, data.impactVfxDuration, null,
                 data.impactVfxFadeTime);
+            if (!flight.Hit)
+                Context.PlaySfx(data.impactSfx);
         }
 
         /// <summary>Where a knife thrown from the origin through the locked position hits the ground.</summary>

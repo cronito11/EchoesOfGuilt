@@ -3,7 +3,7 @@
  * File:           KnifeThrowAttackData.cs
  * Author:         Siying Li
  * Last Modified:  Siying Li
- * Date Modified:  2026-11-22
+ * Date Modified:  2026-12-04
  * Description:    Level3 boss attack: a knife appears and a warning line marks its path, then the knife is thrown.
  * External Code:  None
  *
@@ -12,6 +12,7 @@
  *   2026-11-22  Siying Li  Use shared KnifePath helpers
  *   2026-11-22  Siying Li  Show the knife in front of the boss before it is thrown
  *   2026-11-22  Siying Li  Knife and line follow the player, then lock. knife drawn in front of the line
+ *   2026-12-04  Siying Li  Impact sound, also when a knife hits the player
  */
 using UnityEngine;
 
@@ -84,6 +85,7 @@ public sealed class KnifeThrowAttackData : BossAttackData
         private float landTime;
         private bool thrown;
         private bool landed;
+        private bool knifeHit;
         /// <summary>Creates the run.</summary>
         public Run(IBossContext context, KnifeThrowAttackData data) : base(context) => this.data = data;
 
@@ -119,6 +121,7 @@ public sealed class KnifeThrowAttackData : BossAttackData
             elapsed = 0f;
             thrown = false;
             landed = false;
+            knifeHit = false;
             thrownKnife = null;
             warning = ShowLine(data.releaseDelay);
             if (warning != null)
@@ -196,6 +199,12 @@ public sealed class KnifeThrowAttackData : BossAttackData
             var direction = landPoint - origin;
             if (direction.sqrMagnitude < 0.0001f) return;
             thrownKnife = Context.FireHazard(data.knife, origin, KnifePath.Rotation(direction));
+            if (thrownKnife != null)
+                thrownKnife.HitTarget += _ =>
+                {
+                    knifeHit = true;
+                    Context.PlaySfx(data.impactSfx);
+                };
             if (data.knife.speed > 0f)
                 landTime += direction.magnitude / data.knife.speed;
         }
@@ -204,12 +213,14 @@ public sealed class KnifeThrowAttackData : BossAttackData
         private void Land()
         {
             landed = true;
-            if (thrownKnife != null && thrownKnife.gameObject.activeSelf)
+            if (!knifeHit && thrownKnife != null && thrownKnife.gameObject.activeSelf)
                 Context.DespawnHazard(thrownKnife);
             if (data.landing != null)
                 Context.FireHazard(data.landing, landPoint, Quaternion.identity);
             TimedVfx.Spawn(data.impactVfx, landPoint, Quaternion.identity, data.impactVfxDuration, null,
                 data.impactVfxFadeTime);
+            if (!knifeHit)
+                Context.PlaySfx(data.impactSfx);
         }
     }
 }

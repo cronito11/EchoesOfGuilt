@@ -18,6 +18,7 @@ MonoBehaviour:
   recoveryDuration: 0.1
   animationIndex: 1
   telegraphOverride: {fileID: 6771957409460347746, guid: 8c3cdfabb153c334089d324570307f37, type: 3}
+  impactSfx: {fileID: 8300000, guid: 7d65d9852d13ec64ca077328a406f3c2, type: 3}
   playerDamageOnFailure: 30
   bossDamageOnSuccess: 7
   healingAmount: 8
@@ -26,6 +27,7 @@ MonoBehaviour:
   overrideChallengeType: 0
   challengeType: 0
   channelHealingPerSecond: 15
+  maxLifeHealtRecover: 1
   warningOffset: {x: 0, y: -1.3, z: 0}
   warningSize: {x: 0.5, y: 0.5, z: 0.5}
   lockedFxLeadTime: 0.4

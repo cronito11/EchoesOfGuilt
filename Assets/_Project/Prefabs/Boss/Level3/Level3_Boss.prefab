@@ -443,7 +443,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: a15dfa16ef367b24b8dae7ffbdc89346, type: 3}
   - {fileID: 8300000, guid: 9dd700ad3a0125645bdd6fe3f30ad256, type: 3}
   - {fileID: 8300000, guid: 7d6f46e1fe1449c459d87c3bc12a8120, type: 3}
-  deathSfx: {fileID: 8300000, guid: dd6f05e073356fc4baac9c00517b8e83, type: 3}
+  attackSfxCooldown: 2
+  deathSfx: {fileID: 8300000, guid: dfb127763147c8a49930d5443306511a, type: 3}
   phaseSfx:
   - attackSfx: []
     hitSfx: {fileID: 0}

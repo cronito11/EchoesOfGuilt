@@ -18,6 +18,7 @@ MonoBehaviour:
   recoveryDuration: 1
   animationIndex: 1
   telegraphOverride: {fileID: 0}
+  impactSfx: {fileID: 8300000, guid: ad3d9adfdaeecdf478401fe529a4013a, type: 3}
   knife: {fileID: 11400000, guid: da6809ab2ad195b489adefd47371af95, type: 2}
   knifeDisplay: {fileID: -8679921383154817045, guid: e54dbf15a15c59d43877c6337a549834, type: 3}
   landing: {fileID: 0}

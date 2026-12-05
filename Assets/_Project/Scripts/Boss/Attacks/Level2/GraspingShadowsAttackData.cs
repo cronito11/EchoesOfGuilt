@@ -2,13 +2,14 @@
  * Program:        Echoes of Guilt
  * File:           GraspingShadowsAttackData.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Level2 boss attack: hand-shaped shadows spread over floor segments, slowing and draining sanity.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-12-04  Siying Li      Impact sound
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -60,6 +61,7 @@ public sealed class GraspingShadowsAttackData : BossAttackData
         /// <summary>Spawns a shadow zone on every marked segment.</summary>
         public override void BeginAttack()
         {
+            Context.PlaySfx(data.impactSfx);
             if (data.zonePrefab == null) return;
             foreach (var region in regions)
             {
