@@ -523,4 +523,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MemoryFragmentPickup
   lifetime: 0
+  collectSfx: {fileID: 8300000, guid: f092cb120f3752c4c89f169fd703bc99, type: 3}
   fragmentId: 

@@ -3,7 +3,7 @@
  * File:           PlayerShooter.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-30
+ * Date Modified:  2026-12-03
  * Description:    Player shooting: tap for a normal shot, hold for a charged shot, with per-attack cooldowns.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -12,8 +12,11 @@
  *   2026-11-05  Ernest Kukurudziak          change jumping, add dash
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
+ *   2026-11-18  Chiayi Lin                  Add charging VFX and Boss2 GraspingShadows and RestrictingChains VFX
  *   2026-11-19  Yu-Hsuan Chen               No shooting during the boss intro
  *   2026-11-30  Yu-Hsuan Chen               Shoot in the player's facing direction
+ *   2026-12-02  Siying Li                   Attack sounds (quick attack, charging, charged release)
+ *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -44,6 +47,13 @@ public sealed class PlayerShooter : MonoBehaviour
     [SerializeField, Min(0.02f)] private float chargingVfxRepeatInterval = 0.25f;
     [SerializeField] private Faction faction = Faction.Player;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioSource chargingSource;
+    [SerializeField] private AudioClip quickAttackSound;
+    [SerializeField] private AudioClip chargingSound;
+    [SerializeField] private AudioClip chargedReleaseSound;
+
     private PlayerController playerController;
     private InputActionReference attackAction;
 
@@ -52,6 +62,7 @@ public sealed class PlayerShooter : MonoBehaviour
     private float pressTime;
     private bool isPressed;
     private bool chargingVfxActive;
+    private bool chargingSoundActive;
     private bool chargingVfxHolding;
     private float chargingVfxHoldStartTime;
     private ParticleSystem.Particle[] holdParticles = new ParticleSystem.Particle[8];
@@ -70,15 +81,30 @@ public sealed class PlayerShooter : MonoBehaviour
         }
     }
 
+    /// <summary>Starts the charging effect and sound once the button has been held long enough.</summary>
     private void Update()
     {
         if (!isPressed)
             return;
 
-        if (!chargingVfxActive && Time.time - pressTime >= chargingVfxMinHoldTime)
+        if (Time.time - pressTime < chargingVfxMinHoldTime)
+            return;
+
+        if (!chargingVfxActive)
             PlayChargingVfx();
+        if (!chargingSoundActive)
+            PlayChargingSound();
     }
 
+    /// <summary>Warns if the shot and charging sounds share one AudioSource.</summary>
+    private void OnValidate()
+    {
+        if (sfxSource != null && sfxSource == chargingSource)
+            Debug.LogWarning($"{name}: Sfx Source and Charging Source are the same AudioSource, so every press cuts " +
+                             "off the last shot sound. Assign a separate AudioSource to each.", this);
+    }
+
+    /// <summary>Keeps the held charging particles frozen after the particle update.</summary>
     // Runs after the particle simulation so the age clamp and pulse are what gets rendered.
     private void LateUpdate()
     {
@@ -99,6 +125,8 @@ public sealed class PlayerShooter : MonoBehaviour
     {
         StopChargingVfx();
         ConfigureChargingVfx();
+        if (sfxSource == null) sfxSource = GetComponent<AudioSource>();
+        StopChargingSound();
         playerController = GetComponent<PlayerController>();
         if (playerController != null)
         {
@@ -123,6 +151,7 @@ public sealed class PlayerShooter : MonoBehaviour
         if (attackAction == null)
         {
             StopChargingVfx();
+            StopChargingSound();
             isPressed = false;
             return;
         }
@@ -131,6 +160,7 @@ public sealed class PlayerShooter : MonoBehaviour
         attackAction.action.canceled -= OnRelease;
         attackAction.action.Disable();
         StopChargingVfx();
+        StopChargingSound();
         isPressed = false;
     }
 
@@ -145,6 +175,7 @@ public sealed class PlayerShooter : MonoBehaviour
         pressTime = Time.time;
         isPressed = true;
         StopChargingVfx();
+        StopChargingSound();
     }
 
     /// <summary>Fires a normal or charged shot on release, if its cooldown is ready.</summary>
@@ -155,6 +186,10 @@ public sealed class PlayerShooter : MonoBehaviour
 
         isPressed = false;
         StopChargingVfx();
+        StopChargingSound();
+        // A charge started before a panic challenge must not fire during it.
+        if (playerController != null && !playerController.CanAct)
+            return;
         if (weapon == null || firePoint == null)
             return;
 
@@ -173,15 +208,39 @@ public sealed class PlayerShooter : MonoBehaviour
                 rotation = Quaternion.AngleAxis(180f, Vector3.up) * rotation;
             pool.FireProjectile(attack, firePoint.position, rotation, faction);
             nextFireTime[attack] = Time.time + Mathf.Max(0f, attack.cooldown);
+            PlayShotSound(attack == weapon.chargedAttack ? chargedReleaseSound : quickAttackSound);
             Fired?.Invoke();
         }
     }
 
-    /// <summary>
-    /// Sets up the burst-only charge effect (must run while its systems are stopped):
-    /// the hold system emits once and is kept alive by <see cref="HoldChargingParticles"/>,
-    /// every other active system loops so its burst repeats while the button is held.
-    /// </summary>
+    /// <summary>Plays a one-shot attack sound.</summary>
+    private void PlayShotSound(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null)
+            sfxSource.PlayOneShot(clip);
+    }
+
+    /// <summary>Starts the looping charging sound.</summary>
+    private void PlayChargingSound()
+    {
+        chargingSoundActive = true;
+        if (chargingSource == null || chargingSound == null)
+            return;
+
+        chargingSource.clip = chargingSound;
+        chargingSource.loop = true;
+        chargingSource.Play();
+    }
+
+    /// <summary>Stops the charging sound.</summary>
+    private void StopChargingSound()
+    {
+        chargingSoundActive = false;
+        if (chargingSource != null)
+            chargingSource.Stop();
+    }
+
+    /// <summary>Sets the hold system to emit once and every other charge system to loop.</summary>
     private void ConfigureChargingVfx()
     {
         if (chargingVfx == null)
@@ -234,10 +293,7 @@ public sealed class PlayerShooter : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Once the ring reaches the hold point, stops its particles from aging so they keep
-    /// that size and colour, and gently pulses their size so the charge still feels alive.
-    /// </summary>
+    /// <summary>Freezes the charge ring at its hold point and gently pulses its size.</summary>
     private void HoldChargingParticles()
     {
         if (chargingHoldSystem == null)

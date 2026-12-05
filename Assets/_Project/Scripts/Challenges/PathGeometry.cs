@@ -1,3 +1,17 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PathGeometry.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-12-03
+ * Description:    Shared geometry for the path mini-game: builds a non-crossing corridor and tests points,
+ *                 motions and checkpoints against it.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
+ *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ */
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,6 +27,7 @@ public sealed class PathGeometry
     private readonly List<float> crossings = new List<float>();
     private const float Epsilon = 0.0001f;
 
+    /// <summary>Builds the corridor and checkpoint data; returns false if the shape is invalid.</summary>
     public bool Build(Vector2[] points, float halfWidth, out string error)
     {
         error = null;
@@ -82,6 +97,7 @@ public sealed class PathGeometry
         return true;
     }
 
+    /// <summary>True if a point is inside or on the corridor border.</summary>
     public bool Contains(Vector2 point)
     {
         bool inside = false;
@@ -130,6 +146,7 @@ public sealed class PathGeometry
         return true;
     }
 
+    /// <summary>True if a motion enters a checkpoint circle at or after minimumT.</summary>
     public static bool EntersCircle(Vector2 from, Vector2 to, Vector2 center, float radius,
         float minimumT, out float entryT)
     {
@@ -150,6 +167,7 @@ public sealed class PathGeometry
         return true;
     }
 
+    /// <summary>Distance along the route of a point projected onto one segment.</summary>
     public float ProjectDistance(Vector2 point, int segment)
     {
         segment = Mathf.Clamp(segment, 0, Points.Length - 2);
@@ -158,14 +176,27 @@ public sealed class PathGeometry
         return Distances[segment] + t * d.magnitude;
     }
 
+    /// <summary>Centerline point at a distance along the route; at a vertex the outgoing segment is used.</summary>
+    public Vector2 PointAtDistance(float distance, out int segment)
+    {
+        distance = Mathf.Clamp(distance, 0f, Length);
+        segment = 0;
+        while (segment < Points.Length - 2 && distance >= Distances[segment + 1]) segment++;
+        float segmentLength = Distances[segment + 1] - Distances[segment];
+        float t = segmentLength > 0f ? (distance - Distances[segment]) / segmentLength : 0f;
+        return Vector2.Lerp(Points[segment], Points[segment + 1], Mathf.Clamp01(t));
+    }
+
     private static bool Finite(float f) => !float.IsNaN(f) && !float.IsInfinity(f);
     private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+    /// <summary>Shortest distance from a point to a line segment.</summary>
     private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
     {
         Vector2 d = b - a;
         float t = d.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, d) / d.sqrMagnitude) : 0f;
         return Vector2.Distance(p, a + t * d);
     }
+    /// <summary>True if two line segments touch or cross.</summary>
     private static bool SegmentsTouch(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
     {
         if (DistanceToSegment(a, c, d) < Epsilon || DistanceToSegment(b, c, d) < Epsilon ||

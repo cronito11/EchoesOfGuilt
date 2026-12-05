@@ -2691,4 +2691,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScoreBonusPickup
   lifetime: 0
+  collectSfx: {fileID: 8300000, guid: c632ae975fafc7a4788a0460f69f4010, type: 3}
   points: 50

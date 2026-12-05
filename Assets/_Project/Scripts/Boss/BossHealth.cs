@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           BossHealth.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-11
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Boss health component: damage, invulnerability, events and boss-clear score.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -12,6 +12,8 @@
  *   2026-11-01  Siying Li   Add Scoring
  *   2026-11-07  Chiayi Lin  Add boss state machine
  *   2026-11-11  Chiayi Lin  Add EndMenu
+ *   2026-12-02  Siying Li   Boss hit sound
+ *   2026-12-04  Siying Li   Hit sound can change per phase
  */
 using System;
 using UnityEngine;
@@ -19,21 +21,25 @@ using UnityEngine;
 using VContainer;
 
 /// <summary>Boss health. Receives damage from player projectiles and awards the boss-clear score on death.</summary>
-public sealed class BossHealth : MonoBehaviour, IDamageable
+public sealed class BossHealth : MonoBehaviour, IDamageable, IHealable
 {
     [SerializeField] private BossData bossData;
     [SerializeField] private Faction faction = Faction.Enemy;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip hitSfx;
 
     private Health health;
 
     public Faction Faction => faction;
     public float NormalizedHealth => health == null ? 0f : health.Current / health.Maximum;
     public bool IsInvulnerable { get; set; }
+    public AudioClip HitSfx { set => hitSfx = value; }
     public event Action Damaged;
     public event Action Died;
 
     private IScoreService scoreService;
-    private EncounterTimer encounterTimer;
 
     // VContainer calls this after creation.
     /// <summary>Receives the score service and encounter timer.</summary>
@@ -41,7 +47,6 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     public void Construct(IScoreService scoreService, EncounterTimer encounterTimer)
     {
         this.scoreService = scoreService;
-        this.encounterTimer = encounterTimer;
     }
 
     /// <summary>Creates the health model from the boss data.</summary>
@@ -68,6 +73,8 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
             return;
 
         health.Add(-amount);
+        if (sfxSource != null && hitSfx != null)
+            sfxSource.PlayOneShot(hitSfx);
         Damaged?.Invoke();
     }
 
@@ -83,4 +90,10 @@ public sealed class BossHealth : MonoBehaviour, IDamageable
     [ContextMenu("Debug/Damage 25%")]
     private void DebugDamage()
         => TakeDamage(health == null ? 0f : health.Maximum * 0.25f);
+
+    public void Heal(float amount)
+    {
+        health.Add(amount);
+        Damaged?.Invoke();
+    }
 }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Atk_Boss2_ProtectiveShield
   m_EditorClassIdentifier: Assembly-CSharp::ProjectileAttackData
   prefab: {fileID: 1783411410916225402, guid: d4fb49504ca777645b12a435092a22e0, type: 3}
-  damage: 20
+  damage: 15
   speed: 8
   lifetime: 1.375
   cooldown: 0

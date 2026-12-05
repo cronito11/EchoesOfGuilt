@@ -591,8 +591,22 @@ MonoBehaviour:
   - {fileID: 645324481, guid: 4426dd6da2487eb41a1c98ce11a402ce, type: 3}
   - {fileID: -6842494784024395209, guid: 4426dd6da2487eb41a1c98ce11a402ce, type: 3}
   - {fileID: -1177111912, guid: 4426dd6da2487eb41a1c98ce11a402ce, type: 3}
+  directionAction: {fileID: 4930248507279058546, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  symbolDirections:
+  - {x: 0, y: 1}
+  - {x: 1, y: 0}
+  - {x: -1, y: 0}
+  - {x: 0, y: -1}
+  directionPressThreshold: 0.6
+  directionReleaseThreshold: 0.3
+  crossLayout: 1
+  crossOffset: 105
+  crossButtonSize: 95
+  centerPad: {fileID: 0}
+  padIdleColor: {r: 1, g: 1, b: 1, a: 0.12}
+  padActiveColor: {r: 1, g: 1, b: 1, a: 0.45}
   sequenceLength: 4
-  requiredRounds: 3
+  requiredRounds: 1
   allowedMistakes: 3
   watchDelay: 0.5
   symbolDuration: 0.3
@@ -772,7 +786,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 780, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5759475370556157530
 CanvasRenderer:
@@ -832,9 +846,9 @@ MonoBehaviour:
   m_fontSize: 50.2
   m_fontSizeBase: 50.2
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 74
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 24
+  m_fontSizeMax: 50.2
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -846,7 +860,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 0
+  m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -881,7 +895,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5464520555284636487}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
   m_Name: 

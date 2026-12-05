@@ -3,13 +3,14 @@
  * File:           PlayerPickupCollector.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Siying Li
- * Date Modified:  2026-11-01
+ * Date Modified:  2026-12-02
  * Description:    Lets the player collect any IPickup it touches.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
  *   2026-10-31  Yu-Hsuan Chen  Add random drop table and pickups
  *   2026-11-01  Siying Li      Add Scoring
+ *   2026-12-02  Siying Li      Pickup sounds
  */
 using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - injects the score service.
@@ -19,6 +20,8 @@ using VContainer;
 [RequireComponent(typeof(PlayerController))]
 public class PlayerPickupCollector : MonoBehaviour
 {
+    [SerializeField] private AudioSource sfxSource;
+
     private PickupContext context;
 
     private IScoreService scoreService;
@@ -45,7 +48,13 @@ public class PlayerPickupCollector : MonoBehaviour
     private void Pickup(GameObject target)
     {
         Debug.Log($"PlayerPickupCollector: Attempting to collect pickup from {target.name}");
-        if (target.TryGetComponent<IPickup>(out var pickup))
-            pickup.Collect(context);
+        if (target.TryGetComponent<IPickup>(out var pickup) && pickup.Collect(context))
+            PlayCollectSfx(pickup.CollectSfx);
+    }
+
+    private void PlayCollectSfx(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null)
+            sfxSource.PlayOneShot(clip);
     }
 }

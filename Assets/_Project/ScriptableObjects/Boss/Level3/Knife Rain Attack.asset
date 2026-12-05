@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Knife Rain Attack
   m_EditorClassIdentifier: Assembly-CSharp::KnifeRainAttackData
   attackName: Knife Rain
-  telegraphDuration: 2
-  attackDuration: 2
-  recoveryDuration: 1
+  telegraphDuration: 1
+  attackDuration: 1
+  recoveryDuration: 3
   animationIndex: 2
   telegraphOverride: {fileID: 0}
+  impactSfx: {fileID: 8300000, guid: ad3d9adfdaeecdf478401fe529a4013a, type: 3}
   knife: {fileID: 11400000, guid: da6809ab2ad195b489adefd47371af95, type: 2}
   knifeDisplay: {fileID: -8679921383154817045, guid: e54dbf15a15c59d43877c6337a549834, type: 3}
   landing: {fileID: 0}

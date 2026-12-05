@@ -2612,5 +2612,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PillPickup
   lifetime: 0
+  collectSfx: {fileID: 8300000, guid: 4b6542e5f27fdb047b59e4357f417d82, type: 3}
   healAmount: 20
   sanityCost: 10

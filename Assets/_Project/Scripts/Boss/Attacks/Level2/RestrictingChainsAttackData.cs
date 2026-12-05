@@ -2,13 +2,14 @@
  * Program:        Echoes of Guilt
  * File:           RestrictingChainsAttackData.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Level2 boss attack: chains cover most of the arena width, leaving one visible safe region.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-12-04  Siying Li      Impact sound
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -94,6 +95,7 @@ public sealed class RestrictingChainsAttackData : BossAttackData
         /// <summary>Spawns a chain over every marked region and keeps its floor strip visible while it strikes.</summary>
         public override void BeginAttack()
         {
+            Context.PlaySfx(data.impactSfx);
             foreach (var region in chains)
             {
                 if (data.chain != null)

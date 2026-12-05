@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           BossAttackData.cs
  * Author:         Chiayi Lin
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-11
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Base ScriptableObject for boss attacks, plus weighted attack entries and phase data.
  * External Code:  None
  *
@@ -12,6 +12,7 @@
  *   2026-11-07  Yu-Hsuan Chen  Try to add level1boss in Level1Scene and fix boss so bug
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
+ *   2026-12-04  Siying Li      Attack impact sound
  */
 using System;
 using UnityEngine;
@@ -27,6 +28,7 @@ public abstract class BossAttackData : ScriptableObject
     [Range(0, 2)] public int animationIndex;
     [Tooltip("Telegraph prefab for this attack. Leave empty to use the boss's default warning.")]
     public BossTelegraph telegraphOverride;
+    public AudioClip impactSfx;
     /// <summary>Creates the runtime object that performs this attack.</summary>
     public abstract BossAttackRun CreateRun(IBossContext context);
 }

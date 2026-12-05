@@ -49,6 +49,7 @@ public class EndMenuUI : MonoBehaviour
     private TimeManager timeManager;
     private LevelCatalog levelCatalog;
     private bool isOpen;
+    private string nextLevel;
     private IGameSceneManager sceneManager;
 
     // VContainer calls this after creation.
@@ -70,8 +71,8 @@ public class EndMenuUI : MonoBehaviour
     /// <summary>Hides the panel and hooks up the buttons.</summary>
     private void Awake()
     {
-        var nextLevel = levelCatalog.GetNextLevel(SceneManager.GetActiveScene().name);
-        if (nextLevel == null)
+        nextLevel = levelCatalog.GetNextLevel(SceneManager.GetActiveScene().name);
+        if (string.IsNullOrEmpty(nextLevel))
         {
             nextLevelButton.gameObject.SetActive(false);
         }
@@ -113,6 +114,7 @@ public class EndMenuUI : MonoBehaviour
 
         var retryButtonText = retryButton.GetComponentInChildren<TMP_Text>();
         var menuButtonText = menuButton.GetComponentInChildren<TMP_Text>();
+        var nextLevelButtonText = nextLevelButton.GetComponentInChildren<TMP_Text>();
         // GUI: the selected button's highlight is light, so its text turns black; the other button keeps white text.
         retryButtonText.color = EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject == retryButton.gameObject
@@ -121,6 +123,11 @@ public class EndMenuUI : MonoBehaviour
 
         menuButtonText.color = EventSystem.current != null &&
             EventSystem.current.currentSelectedGameObject == menuButton.gameObject
+            ? Color.black
+            : Color.white;
+
+        nextLevelButtonText.color = EventSystem.current != null &&
+            EventSystem.current.currentSelectedGameObject == nextLevelButton.gameObject
             ? Color.black
             : Color.white;
     }
@@ -168,7 +175,7 @@ public class EndMenuUI : MonoBehaviour
         totalScoreText.text = scoring.TotalScore.ToString();
         encounterTimeText.text = $"{scoring.EncounterTime:F1}s";
         ResultText.text = isWin ? "YOU WIN!" : "YOU LOSE!";
-        nextLevelButton.gameObject.SetActive(isWin ? true : false);
+        nextLevelButton.gameObject.SetActive(isWin && !string.IsNullOrEmpty(nextLevel));
     }
 
     /// <summary>Unpauses and reloads the current level.</summary>

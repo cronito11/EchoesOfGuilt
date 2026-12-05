@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           BossController.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-19
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Main boss MonoBehaviour: runs the state machine, phases, hazards, telegraphs and shield.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -22,6 +22,9 @@
  *   2026-11-19  Chiayi Lin     Fade hazards and telegraphs out instead of removing them at once
  *   2026-11-19  Chiayi Lin     Start the fade on death / phase change, before the attack state clears its warnings
  *   2026-11-19  Yu-Hsuan Chen  Intro start event, remaining time and skip for the intro cinematic
+ *   2026-12-04  Siying Li      Per-phase attack, hit and death sounds
+ *   2026-12-04  Siying Li      Attack sound cooldown
+ *   2026-12-04  Siying Li      Attack impact sound
  */
 using System;
 using System.Collections.Generic;
@@ -47,6 +50,24 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     [Tooltip("Seconds cleared hazards and warnings take to fade out (no damage meanwhile).")]
     [SerializeField, Min(0.01f)] private float hazardFadeDuration = 0.6f;
     [SerializeField] private string currentStatusDebug;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip introSfx;
+    [SerializeField] private AudioClip[] attackSfx;
+    [SerializeField, Min(0f)] private float attackSfxCooldown = 2f;
+    [SerializeField] private AudioClip deathSfx;
+    [SerializeField] private PhaseSfx[] phaseSfx;
+
+    private float nextAttackSfxTime;
+
+    [Serializable]
+    private struct PhaseSfx
+    {
+        public AudioClip[] attackSfx;
+        public AudioClip hitSfx;
+        public AudioClip deathSfx;
+    }
 
     // Every pooled hazard spawned by an attack (projectiles and other hazards), so they can all be cleared.
     private readonly List<Component> hazards = new();
@@ -159,7 +180,11 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
                 next = i;
         if (!defeated && anim != null) anim.PlayHit();
         if (next == phaseIndex) return;
+        anim.TrySelectAnimator(next);
         phaseIndex = next;
+        var phaseHitSfx = LatestPhaseSfx<AudioClip>(s => s.hitSfx, c => c != null, null);
+        if (phaseHitSfx != null)
+            health.HitSfx = phaseHitSfx;
         pickupSpawner?.OnBossPhaseChanged(phaseIndex);
         PhaseChanged?.Invoke(phaseIndex);
         // Block further hits immediately: the transition state only enters on the next Tick, and other
@@ -197,8 +222,33 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         defeated = true;
         FadeOutAttacks();
         if (anim != null) anim.PlayDeath();
+        PlaySfx(LatestPhaseSfx(s => s.deathSfx, c => c != null, deathSfx));
         // Bypasses the ChangeState guard on purpose: this is the final state.
         stateMachine.ChangeState(new BossDefeatedState(this));
+    }
+
+    public void PlayAttackSfx()
+    {
+        if (Time.time < nextAttackSfxTime) return;
+        var clips = LatestPhaseSfx(s => s.attackSfx, c => c is { Length: > 0 }, attackSfx);
+        if (clips == null || clips.Length == 0) return;
+        PlaySfx(clips[UnityEngine.Random.Range(0, clips.Length)]);
+        nextAttackSfxTime = Time.time + attackSfxCooldown;
+    }
+
+    private T LatestPhaseSfx<T>(Func<PhaseSfx, T> pick, Predicate<T> isSet, T fallback)
+    {
+        if (phaseSfx != null)
+            for (var i = Mathf.Min(phaseIndex, phaseSfx.Length - 1); i >= 0; i--)
+                if (isSet(pick(phaseSfx[i])))
+                    return pick(phaseSfx[i]);
+        return fallback;
+    }
+
+    public void PlaySfx(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null)
+            sfxSource.PlayOneShot(clip);
     }
 
     /// <summary>Fires a hazard projectile and keeps track of it.</summary>
@@ -305,13 +355,18 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
     }
 
     /// <summary>Raises <see cref="IntroStarted"/>.</summary>
-    public void NotifyIntroStarted() => IntroStarted?.Invoke();
+    public void NotifyIntroStarted()
+    {
+        PlaySfx(introSfx);
+        IntroStarted?.Invoke();
+    }
 
     /// <summary>Skips the rest of the intro: jumps the entrance animation to its end and starts the fight.</summary>
     public void SkipIntro()
     {
         if (!InIntro) return;
         if (anim != null) anim.SkipIntro();
+        if (sfxSource != null) sfxSource.Stop();
         ((BossIntroductionState)stateMachine.Current).Finish();
     }
 

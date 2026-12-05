@@ -2,13 +2,14 @@
  * Program:        Echoes of Guilt
  * File:           DropTable.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-10-31
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-12-02
  * Description:    Serializable weighted random drop table for pickups.
  * External Code:  None
  *
  * Revision History:
  *   2026-10-31  Yu-Hsuan Chen  Add random drop table and pickups
+ *   2026-12-02  Chiayi Lin     Roll can skip entries (memory fragments on Easy)
  */
 using System;
 using UnityEngine;
@@ -28,8 +29,8 @@ public class DropTable
     [SerializeField] private Entry[] entries;
     [SerializeField, Range(0f, 1f)] private float dropChance = 1f;
 
-    /// <summary>Picks a random entry based on weight.</summary>
-    public PickupBase Roll()
+    /// <summary>Picks a random entry based on weight. Entries that <paramref name="allowed"/> rejects are skipped.</summary>
+    public PickupBase Roll(Func<PickupBase, bool> allowed = null)
     {
         if (entries == null || entries.Length == 0)
             return null;
@@ -38,7 +39,7 @@ public class DropTable
 
         float total = 0f;
         foreach (var entry in entries)
-            if (entry.Prefab != null && entry.Weight > 0f)
+            if (IsUsable(entry, allowed))
                 total += entry.Weight;
 
         if (total <= 0f)
@@ -48,7 +49,7 @@ public class DropTable
         float roll = UnityEngine.Random.value * total;
         foreach (var entry in entries)
         {
-            if (entry.Prefab == null || entry.Weight <= 0f)
+            if (!IsUsable(entry, allowed))
                 continue;
 
             roll -= entry.Weight;
@@ -56,5 +57,11 @@ public class DropTable
                 return entry.Prefab;
         }
         return null;
+    }
+
+    /// <summary>True if the entry has a prefab, a positive weight and is allowed.</summary>
+    private static bool IsUsable(Entry entry, Func<PickupBase, bool> allowed)
+    {
+        return entry.Prefab != null && entry.Weight > 0f && (allowed == null || allowed(entry.Prefab));
     }
 }

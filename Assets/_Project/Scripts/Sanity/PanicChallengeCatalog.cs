@@ -2,13 +2,15 @@
  * Program:        Echoes of Guilt
  * File:           PanicChallengeCatalog.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Luis Eduardo Orjuela Rojas
- * Date Modified:  2026-11-07
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-12-03
  * Description:    ScriptableObject mapping each panic challenge type to one or more prefabs.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
+ *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  */
 using System;
 using UnityEngine;
@@ -27,6 +29,18 @@ public sealed class PanicChallengeCatalog : ScriptableObject
     }
 
     [SerializeField] private Entry[] entries = Array.Empty<Entry>();
+
+    /// <summary>True when at least one prefab is registered for the type.</summary>
+    public bool Has(PanicChallengeType type)
+    {
+        foreach (var entry in entries)
+        {
+            if (entry.Type == type && entry.Prefab != null)
+                return true;
+        }
+
+        return false;
+    }
 
     /// <summary>Picks a random prefab for a type.</summary>
     public (PanicChallenge prefab, float duration) GetPrefab(PanicChallengeType type)
