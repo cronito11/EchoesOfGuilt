@@ -13,13 +13,20 @@ MonoBehaviour:
   m_Name: Level2EyeSentinelData
   m_EditorClassIdentifier: Assembly-CSharp::EyeSentinelData
   turnSpeed: 180
+  returnToRestFacing: 1
   chargeDuration: 1
   trackRatio: 0.7
   fireDuration: 0.6
   cooldownDuration: 1.5
   cancelChargeWhenLost: 1
+  chaseSpeed: 1.5
+  chaseDeadZone: 0.2
+  entrySpeed: 2
+  wakeDuration: 1.5
+  stunDuration: 2.5
+  stunImmunity: 1
   laser:
-    damage: 10
+    damage: 8
     sanityDamage: 5
     hitInterval: 0.5
     range: 15
