@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 5c8b20379c4bd324e9e766f9e2e3c1e0
   - enabled: 1
+    path: Assets/Scenes/BetweenLevelScene.unity
+    guid: 62eb3a22813f48944b6c37836988c7ce
+  - enabled: 1
     path: Assets/Scenes/Level1Scene.unity
     guid: 63eb7f69f352ac74eba859a097e78cc7
   - enabled: 1
@@ -20,6 +23,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level3Scene.unity
     guid: 1bdf9555fdc36df4687c2862938fd6d1
+  - enabled: 1
+    path: Assets/Scenes/Cutscene_1.unity
+    guid: 4f558d46dd055ec45aed3a73976d4ae5
+  - enabled: 1
+    path: Assets/Scenes/Cutscene_2.unity
+    guid: a523c21b6784c5841ab942b5b96cda89
+  - enabled: 1
+    path: Assets/Scenes/Cutscene_3.unity
+    guid: c8b4ae9c608af594da9ec7eba055e55c
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

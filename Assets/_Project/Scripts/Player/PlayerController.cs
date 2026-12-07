@@ -139,14 +139,14 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     // VContainer calls this after creation.
     /// <summary>Receives the services the player needs.</summary>
     [Inject]
-    public void Construct(TimeManager timeManager, PanicController panicController, IEncounterEvents encounterEvents,
+    public void Construct(TimeManager timeManager, IObjectResolver resolver,
         DifficultySettings difficulty, PlayerCarryOver carryOver)
     {
         this.difficulty = difficulty;
         this.carryOver = carryOver;
         this.timeManager = timeManager;
-        this.panicController = panicController;
-        this.encounterEvents = encounterEvents;
+        resolver.TryResolve(out panicController);
+        resolver.TryResolve(out encounterEvents);
     }
 
     /// <summary>Sets up the Rigidbody, the ground check, and the health and sanity models.</summary>
@@ -198,6 +198,8 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     /// <summary>Registers ticks and subscribes to events. EncounterFlow starts the panic system when the fight begins.</summary>
     private void Start()
     {
+        if (panicController != null) panicController.OnPanicResolved += HandlePanicResolved;
+
         timeManager.RegisterFrame(this);
         timeManager.RegisterPhysics(this);
         health.OnDeath += HandleDeath;
@@ -205,12 +207,13 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
 
         ApplyCarryOver();
         HandleSanityChanged(sanity.Current);
-        panicController.OnPanicResolved += HandlePanicResolved;
     }
 
     /// <summary>Unregisters ticks and events.</summary>
     private void OnDestroy()
     {
+        if (panicController != null) panicController.OnPanicResolved -= HandlePanicResolved;
+
         if (timeManager != null)
         {
             timeManager.UnregisterFrame(this);
@@ -218,7 +221,6 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
         }
         health.OnDeath -= HandleDeath;
         sanity.OnChanged -= HandleSanityChanged;
-        panicController.OnPanicResolved -= HandlePanicResolved;
     }
 
     /// <summary>Stops all movement and raises Died.</summary>
@@ -244,7 +246,9 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
     /// <summary>Updates the panic chance and the low-sanity particles.</summary>
     private void HandleSanityChanged(float current)
     {
-        panicController.SetSanity(current, sanity.Maximum);
+        if (panicController != null)
+            panicController.SetSanity(current, sanity.Maximum);
+
         if (sanityParticleReference != null)
         {
             var emission = sanityParticleReference.emission;

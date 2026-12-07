@@ -12,13 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e8aa3b0f8e84c0b9a2c2ebf1d8b3a71, type: 3}
   m_Name: LevelCatalog
   m_EditorClassIdentifier: Assembly-CSharp::LevelCatalog
+  restRoomScene: BetweenLevelScene
   entries:
   - sceneName: Level1Scene
     displayName: 'Level1: The Whispering Murmur'
     bossData: {fileID: 11400000, guid: 8ec3f50c37396b942aa3a1430d335dad, type: 2}
+    afterRestScene: Cutscene_1
   - sceneName: Level2Scene
     displayName: 'Level2: The Chained Protector'
     bossData: {fileID: 0}
+    afterRestScene: Cutscene_2
   - sceneName: Level3Scene
     displayName: 'Level3: The Mirror'
     bossData: {fileID: 0}
+    afterRestScene: Cutscene_3

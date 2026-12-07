@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           MenuManager.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-12-04
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-12-05
  * Description:    Main menu controller: Play (difficulty select), Instructions, Options and Quit popups.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -13,7 +13,8 @@
  *   2026-12-02  Chiayi Lin                  Play is selected by default; closing a popup refocuses its button
  *   2026-12-02  Chiayi Lin                  Keep keyboard / gamepad focus inside the open popup
  *   2026-12-02  Chiayi Lin                  Start begins a new run (clears health / sanity carried between bosses)
- *   2026-12-04  Yu-Hsuan Chen                Reset time scale on load so focus animations play after leaving a paused level
+ *   2026-12-04  Yu-Hsuan Chen               Reset time scale on load so focus animations play after leaving a paused level
+ *   2026-12-05  Ernest Kukurudziak          Inject RunProgress
  */
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -52,14 +53,16 @@ public sealed class MenuManager : MonoBehaviour
 
     private IGameSceneManager sceneManager;
     private PlayerCarryOver carryOver;
+    private RunProgress runProgress;
 
     // VContainer calls this after creation.
     /// <summary>Receives the scene manager.</summary>
     [Inject]
-    public void Construct(IGameSceneManager sceneManager, PlayerCarryOver carryOver)
+    public void Construct(IGameSceneManager sceneManager, PlayerCarryOver carryOver, RunProgress runProgress)
     {
         this.sceneManager = sceneManager;
         this.carryOver = carryOver;
+        this.runProgress = runProgress;
     }
 
     /// <summary>Resets the time scale and hides all popups at start.</summary>
@@ -117,6 +120,7 @@ public sealed class MenuManager : MonoBehaviour
     {
         // A new run starts with full health and sanity.
         carryOver?.Clear();
+        runProgress?.Clear();
         LoadScene(gameplaySceneName);
     }
 

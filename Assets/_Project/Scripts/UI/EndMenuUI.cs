@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           EndMenuUI.cs
  * Author:         Chiayi Lin
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-12
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-12-06
  * Description:    End-of-encounter menu: result, score breakdown, and Retry / Main Menu buttons.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -15,6 +15,8 @@
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
  *   2026-11-12  Chiayi Lin                  Add Level2Scene
  *   2026-11-12  Yu-Hsuan Chen               Add Encounter scripts
+ *   2026-12-05  Ernest Kukurudziak          Inject RunProgress
+ *   2026-12-06  Ernest Kukurudziak          Next button is shown after level 3
  */
 using TMPro;
 using UnityEngine;
@@ -48,6 +50,7 @@ public class EndMenuUI : MonoBehaviour
     private IEncounterEvents encounterEvents;
     private TimeManager timeManager;
     private LevelCatalog levelCatalog;
+    private RunProgress runProgress;
     private bool isOpen;
     private string nextLevel;
     private IGameSceneManager sceneManager;
@@ -59,23 +62,25 @@ public class EndMenuUI : MonoBehaviour
         IEncounterEvents encounterEvents,
         IGameSceneManager sceneManager,
         TimeManager timeManager,
-        LevelCatalog levelCatalog)
+        LevelCatalog levelCatalog,
+        RunProgress runProgress)
     {
         this.scoring = scoring;
         this.encounterEvents = encounterEvents;
         this.sceneManager = sceneManager;
         this.timeManager = timeManager;
         this.levelCatalog = levelCatalog;
+        this.runProgress = runProgress;
     }
 
     /// <summary>Hides the panel and hooks up the buttons.</summary>
     private void Awake()
     {
-        nextLevel = levelCatalog.GetNextLevel(SceneManager.GetActiveScene().name);
-        if (string.IsNullOrEmpty(nextLevel))
-        {
-            nextLevelButton.gameObject.SetActive(false);
-        }
+        // nextLevel = levelCatalog.GetNextLevel(SceneManager.GetActiveScene().name);
+        // if (string.IsNullOrEmpty(nextLevel))
+        // {
+        //     nextLevelButton.gameObject.SetActive(false);
+        // }
 
         if (endMenuPanel == null)
             Debug.LogError($"{nameof(EndMenuUI)} requires an EndMenuPanel reference.", this);
@@ -92,8 +97,10 @@ public class EndMenuUI : MonoBehaviour
         else
             nextLevelButton.onClick.AddListener(() =>
             {
+                string activeSceneName = SceneManager.GetActiveScene().name;
+                runProgress.MarkBeaten(activeSceneName);
                 timeManager.SetPaused(false);
-                if (!sceneManager.LoadScene(nextLevel))
+                if (!sceneManager.LoadScene(levelCatalog.restRoomScene))
                 {
                     Debug.LogError($"{nameof(EndMenuUI)}: next level was rejected.", this);
                     return;
@@ -175,7 +182,7 @@ public class EndMenuUI : MonoBehaviour
         totalScoreText.text = scoring.TotalScore.ToString();
         encounterTimeText.text = $"{scoring.EncounterTime:F1}s";
         ResultText.text = isWin ? "YOU WIN!" : "YOU LOSE!";
-        nextLevelButton.gameObject.SetActive(isWin && !string.IsNullOrEmpty(nextLevel));
+        nextLevelButton.gameObject.SetActive(isWin); // && !string.IsNullOrEmpty(nextLevel)
     }
 
     /// <summary>Unpauses and reloads the current level.</summary>

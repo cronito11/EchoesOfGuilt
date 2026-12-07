@@ -1,3 +1,16 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           TextWobble.cs
+ * Author:         Ernest Kukurudziak
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-12-05
+ * Description:    Makes text in the textbox wobble or shake
+ * External Code:  https://gist.github.com/nndwn/5a6193474da03f20a71c0c184689457c
+ *
+ * Revision History:
+ *   2026-11-30  Ernets Kukurudziak          Logic added (copied)
+ */
+
 using UnityEngine;
 using TMPro;
 

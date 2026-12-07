@@ -55,8 +55,8 @@ public class RootLifetimeScope : LifetimeScope
         }
         builder.RegisterInstance(difficultyConfig);
         builder.Register<DifficultySettings>(Lifetime.Singleton);
-        // Health and sanity carried from one boss level into the next.
         builder.Register<PlayerCarryOver>(Lifetime.Singleton);
+        builder.Register<RunProgress>(Lifetime.Singleton);
 
         // Music / SFX volume: applied to the mixer at startup, changed in the Options popup.
         // RegisterEntryPoint: VContainer calls its Start once; Singleton = one instance for the whole game.
