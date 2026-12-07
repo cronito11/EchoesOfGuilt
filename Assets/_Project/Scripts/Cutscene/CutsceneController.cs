@@ -1,8 +1,23 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           CutsceneController.cs
+ * Author:         Ernest Kukurudziak
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-12-05
+ * Description:    Changes text in textbox during cutsecenes and switches virtual cameras after player input (space)
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-30  Ernets Kukurudziak          Add text typing and camera switch logic
+ *   2026-12-05  Ernest Kukurudziak          Add bliping sound after amount of characters are typed in text
+ */
+
 using System.Collections;
 using UnityEngine;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEngine.InputSystem;
+using VContainer;
 
 public class CutsceneController : MonoBehaviour
 {
@@ -14,7 +29,20 @@ public class CutsceneController : MonoBehaviour
     public CinemachineCamera openingShot;
     public DialogueLine[] lines;
 
+    [Header("Next Scene")]
+    public string nextSceneName;
+
+    [Header("Typing Sound")]
+    public AudioSource typeAudio;
+    public AudioClip defaultTypeClip;
+    public int charsPerBlip = 5;
+    [Range(0f, 0.2f)] public float pitchVar = 0.05f;
+
+
     public float charsPerSecond = 40f;
+
+    private IGameSceneManager sceneManager;
+    private RunProgress runProgress;
 
     int index = -1;
     bool isTyping;
@@ -25,6 +53,13 @@ public class CutsceneController : MonoBehaviour
         dialogueBox.SetActive(false);
         SetActiveCamera(openingShot);
         StartCoroutine(BeginAfterDelay(1.5f));
+    }
+
+    [Inject]
+    public void Construct(IGameSceneManager sceneManager, RunProgress runProgress)
+    {
+        this.sceneManager = sceneManager;
+        this.runProgress = runProgress;
     }
 
     IEnumerator BeginAfterDelay(float t)
@@ -53,18 +88,26 @@ public class CutsceneController : MonoBehaviour
         dialogueBox.SetActive(true);
 
         if (typingRoutine != null) StopCoroutine(typingRoutine);
-        typingRoutine = StartCoroutine(TypeText(line.text));
+        typingRoutine = StartCoroutine(TypeText(line.text, line.typeClip));
     }
 
-    IEnumerator TypeText(string full)
+    IEnumerator TypeText(string full, AudioClip clip)
     {
         isTyping = true;
         bodyText.text = full;
         bodyText.maxVisibleCharacters = 0;
 
+        AudioClip useClip = clip != null ? clip : defaultTypeClip;//if no new sound assigned, use default
+
         for (int i = 0; i <= full.Length; i++)
         {
             bodyText.maxVisibleCharacters = i;
+
+            if(i > 0 && i % charsPerBlip == 0)//play sound every [charsPerblip] amount
+            {
+                typeAudio.pitch = 1f + Random.Range(-pitchVar, pitchVar);
+                typeAudio.PlayOneShot(useClip); 
+            }
             yield return new WaitForSeconds(1f / charsPerSecond);
         }
         isTyping = false;
@@ -88,7 +131,14 @@ public class CutsceneController : MonoBehaviour
 
     void EndCutscene()
     {
+        Debug.Log("Cutscene ended");
         dialogueBox.SetActive(false);
-        //load next scene
+        runProgress?.MarkBeaten(nextSceneName);
+        if (!string.IsNullOrEmpty(nextSceneName) && sceneManager != null)
+        {
+            Debug.Log(nextSceneName);
+            sceneManager.LoadScene(nextSceneName);
+        }
+
     }
 }

@@ -80,4 +80,12 @@ public sealed class PlayerCarryOver
     {
         startValues.Clear();
     }
+
+        public void Set(string scene, float health, float sanity)
+    {
+        if (string.IsNullOrEmpty(scene))
+            return;
+
+        startValues[scene] = new StartValues(health, sanity);
+    }
 }

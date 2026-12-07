@@ -2,14 +2,15 @@
  * Program:        Echoes of Guilt
  * File:           LevelCatalog.cs
  * Author:         Chiayi Lin
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-12
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-12-05
  * Description:    ScriptableObject listing each level scene with its display name and boss.
  * External Code:  None
  *
  * Revision History:
- *   2026-11-12  Chiayi Lin     Add Level2Scene
- *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
+ *   2026-11-12  Chiayi Lin         Add Level2Scene
+ *   2026-11-12  Yu-Hsuan Chen      Add Encounter scripts
+ *   2026-12-05  Ernest Kukurduziak Add resting level, cutscene levels fields
  */
 using System;
 using UnityEngine;
@@ -19,6 +20,7 @@ using UnityEngine;
 public sealed class LevelCatalog : ScriptableObject
 {
     /// <summary>One level entry.</summary>
+    [SerializeField] public string restRoomScene = "BetweenLevelScene";
     [Serializable]
     public sealed class Entry
     {
@@ -26,6 +28,8 @@ public sealed class LevelCatalog : ScriptableObject
         public string displayName;
         [Tooltip("The boss fought in this level.")]
         public BossData bossData;
+        [Tooltip("Scene the bed loads after this level is beaten. Empty = next level.")]
+        public string afterRestScene;
     }
 
     [SerializeField] private Entry[] entries;
@@ -62,6 +66,15 @@ public sealed class LevelCatalog : ScriptableObject
             }
         }
         return null;
+    }
+
+    //get the cutscene for the beaten level
+    public string GetAfterRestScene(string beatenLevel)
+    {
+        var entry = FindEntry(beatenLevel);
+        if (entry != null && !string.IsNullOrEmpty(entry.afterRestScene))
+            return entry.afterRestScene;
+        return GetNextLevel(beatenLevel);
     }
 
     /// <summary>Gets the boss death timing for a level.</summary>
