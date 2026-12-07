@@ -15,7 +15,6 @@
  *   2026-12-04  Siying Li                   Report mistakes for the wrong-input sound
  */
 using System;
-using Unity.AppUI.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
