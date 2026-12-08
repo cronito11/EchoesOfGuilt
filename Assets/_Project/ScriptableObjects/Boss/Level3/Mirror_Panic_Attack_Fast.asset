@@ -27,7 +27,7 @@ MonoBehaviour:
   overrideChallengeType: 0
   challengeType: 0
   channelHealingPerSecond: 15
-  maxLifeHealtRecover: 1
+  maxLifeHealtRecover: 0.3
   warningOffset: {x: 0, y: -1.3, z: 0}
   warningSize: {x: 0.5, y: 0.5, z: 0.5}
   lockedFxLeadTime: 0.4
