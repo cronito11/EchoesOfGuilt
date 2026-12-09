@@ -15,7 +15,7 @@ MonoBehaviour:
   prefab: {fileID: -940687592472507530, guid: 6dbc1c53364861b4b8fddaea18840e6b, type: 3}
   damage: 2
   speed: 7
-  lifetime: 5
+  lifetime: 4
   cooldown: 0.2
   penetrationCount: 0
   sanityDamage: 0
