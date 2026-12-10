@@ -3,21 +3,23 @@
  * File:           KnifeRainAttackData.cs
  * Author:         Siying Li
  * Last Modified:  Siying Li
- * Date Modified:  2026-12-04
- * Description:    Level3 boss attack: knives appear across the sky pointing down, then fall and stop on platforms.
+ * Date Modified:  2026-12-09
+ * Description:    Level3 boss attack: knives appear across the sky pointing down, then fall through platforms to
+ *                 the floor.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-22  Siying Li  Add knife rain attack
  *   2026-12-04  Siying Li  Impact sound, also when a knife hits the player
+ *   2026-12-09  Siying Li  Knives fall through platforms and land on the floor
  */
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// "Knife Rain": knives appear spread across the top of the arena, each pointing down with a warning line to the
-/// first surface below it. They do not track the player. They fall and stop on platforms, so the player can hide
-/// underneath one.
+/// floor below it. They do not track the player. They fall through platforms and stop on the floor, so hiding
+/// under a platform does not protect the player.
 /// </summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level3/Knife Rain")]
 public sealed class KnifeRainAttackData : BossAttackData
@@ -35,7 +37,8 @@ public sealed class KnifeRainAttackData : BossAttackData
     [Min(0f)] public float edgeMargin = 0.5f;
     [Tooltip("Random sideways shift of each knife, so the spacing is not perfectly even.")]
     [Min(0f)] public float randomOffset = 0.2f;
-    [Tooltip("Layers the knives stop on (platforms and floor). The arena's bottom edge is used if nothing is hit.")]
+    [Tooltip("Layers of the floor and platforms. Knives fall through every hit but the lowest (the floor) and " +
+             "stop there. The arena's bottom edge is used if nothing is hit.")]
     public LayerMask surfaceMask;
     [Tooltip("Distance from the knife's pivot to its tip; the knife stops this far above the surface it hits.")]
     [Min(0f)] public float tipLength = 0.5f;
@@ -138,7 +141,7 @@ public sealed class KnifeRainAttackData : BossAttackData
             TickAttack(0f);
         }
 
-        /// <summary>Drops each knife when its time comes and stops it on the surface below.</summary>
+        /// <summary>Drops each knife when its time comes and stops it on the floor below.</summary>
         public override void TickAttack(float deltaTime)
         {
             elapsed += deltaTime;
@@ -166,15 +169,19 @@ public sealed class KnifeRainAttackData : BossAttackData
                 Gizmos.DrawLine(drop.Start, drop.Surface);
         }
 
-        /// <summary>First platform or floor point below a position, or the arena's bottom edge.</summary>
+        /// <summary>Lowest surface below a position (the floor, past any platforms), or the arena's bottom edge.</summary>
         private Vector3 SurfaceBelow(Vector3 position)
         {
             var ground = ArenaLayout.Bottom(Context.ArenaCenter, Context.ArenaSize);
             var distance = Mathf.Max(0f, position.y - ground);
-            if (Physics.Raycast(position, Vector3.down, out var hit, distance, data.surfaceMask,
-                    QueryTriggerInteraction.Ignore))
-                return new Vector3(position.x, hit.point.y, position.z);
-            return new Vector3(position.x, ground, position.z);
+            var hits = Physics.RaycastAll(position, Vector3.down, distance, data.surfaceMask,
+                QueryTriggerInteraction.Ignore);
+            if (hits.Length == 0)
+                return new Vector3(position.x, ground, position.z);
+            var lowest = hits[0].point.y;
+            foreach (var hit in hits)
+                lowest = Mathf.Min(lowest, hit.point.y);
+            return new Vector3(position.x, lowest, position.z);
         }
 
         /// <summary>Removes the line and the waiting knife, and drops a real knife straight down.</summary>
