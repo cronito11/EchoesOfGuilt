@@ -6333,6 +6333,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5167578001231327002, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
+      propertyPath: m_SortingOrder
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5406078824000024384, guid: 7a6320633f6fca34bb9a99b0f293c6a3, type: 3}
       propertyPath: m_Pivot.x
       value: 0
