@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Difficulty_Default
   m_EditorClassIdentifier: Assembly-CSharp::DifficultyConfig
   easy:
-    damageMultiplier: 0.8
+    damageMultiplier: 0.5
     recovery: 0
     healthRecoverPercent: 0.5
     sanityRecoverPercent: 0.5
