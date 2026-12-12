@@ -49,7 +49,7 @@ public class BetweenLevelController : MonoBehaviour
     {
         used = true;
         player.enabled = false;
-        player.Health.Add(player.Health.Maximum - player.Health.Current);
+        // Sleeping restores sanity only; health carries over unchanged.
         player.Sanity.Add(player.Sanity.Maximum - player.Sanity.Current);
         yield return new WaitForSeconds(restoreDelay);
 

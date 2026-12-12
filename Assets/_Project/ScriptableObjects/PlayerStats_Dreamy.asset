@@ -16,7 +16,7 @@ MonoBehaviour:
     MaxHealth: 100
     MaxSanity: 100
     AttackDamage: 2
-    SanityDrainPerSecond: 1
+    SanityDrainPerSecond: 0
     HealthRecoveryPerSecond: 1
     InvulnerabilityDuration: 0
     MoveSpeed: 2.5
