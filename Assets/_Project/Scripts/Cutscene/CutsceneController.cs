@@ -3,13 +3,14 @@
  * File:           CutsceneController.cs
  * Author:         Ernest Kukurudziak
  * Last Modified:  Ernest Kukurudziak
- * Date Modified:  2026-12-05
+ * Date Modified:  2026-12-11
  * Description:    Changes text in textbox during cutsecenes and switches virtual cameras after player input (space)
  * External Code:  None
  *
  * Revision History:
  *   2026-11-30  Ernets Kukurudziak          Add text typing and camera switch logic
  *   2026-12-05  Ernest Kukurudziak          Add bliping sound after amount of characters are typed in text
+ *   2026-12-11  Ernest Kukurudziak          Add "next" prompt shown once a line is fully typed
  */
 
 using System.Collections;
@@ -24,6 +25,7 @@ public class CutsceneController : MonoBehaviour
     [Header("UI")]
     public GameObject dialogueBox;
     public TMP_Text bodyText;
+    public TMP_Text nextPrompt;
 
     [Header("Shots")]
     public CinemachineCamera openingShot;
@@ -47,10 +49,12 @@ public class CutsceneController : MonoBehaviour
     int index = -1;
     bool isTyping;
     Coroutine typingRoutine;
+    Coroutine blinkRoutine;
 
     void Start()
     {
         dialogueBox.SetActive(false);
+        SetNextPromptVisible(false);
         SetActiveCamera(openingShot);
         StartCoroutine(BeginAfterDelay(1.5f));
     }
@@ -94,6 +98,7 @@ public class CutsceneController : MonoBehaviour
     IEnumerator TypeText(string full, AudioClip clip)
     {
         isTyping = true;
+        SetNextPromptVisible(false);
         bodyText.text = full;
         bodyText.maxVisibleCharacters = 0;
 
@@ -111,6 +116,7 @@ public class CutsceneController : MonoBehaviour
             yield return new WaitForSeconds(1f / charsPerSecond);
         }
         isTyping = false;
+        SetNextPromptVisible(true);
     }
 
     void FinishTyping()
@@ -118,6 +124,28 @@ public class CutsceneController : MonoBehaviour
         StopCoroutine(typingRoutine);
         bodyText.maxVisibleCharacters = int.MaxValue;
         isTyping = false;
+        SetNextPromptVisible(true);
+    }
+
+    void SetNextPromptVisible(bool visible)
+    {
+        if (!nextPrompt) return;
+
+        if (blinkRoutine != null) { StopCoroutine(blinkRoutine); blinkRoutine = null; }
+        nextPrompt.gameObject.SetActive(visible);
+        if (visible) blinkRoutine = StartCoroutine(BlinkPrompt());
+    }
+
+    IEnumerator BlinkPrompt()
+    {
+        float t = 0f;
+        while (true)
+        {
+            float wave = (Mathf.Cos(t * 1.5f * 2f * Mathf.PI) + 1f) * 0.5f;
+            nextPrompt.alpha = Mathf.Lerp(0.2f, 1f, wave);
+            t += Time.unscaledDeltaTime;
+            yield return null;
+        }
     }
 
     void SetActiveCamera(CinemachineCamera cam)
@@ -133,6 +161,7 @@ public class CutsceneController : MonoBehaviour
     {
         Debug.Log("Cutscene ended");
         dialogueBox.SetActive(false);
+        SetNextPromptVisible(false);
         runProgress?.MarkBeaten(nextSceneName);
         if (!string.IsNullOrEmpty(nextSceneName) && sceneManager != null)
         {
