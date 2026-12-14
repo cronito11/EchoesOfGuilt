@@ -2,25 +2,23 @@
  * Program:        Echoes of Guilt
  * File:           BossAnimator.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
+ * Last Modified:  Luis Eduardo Orjuela Rojas
  * Date Modified:  2026-12-04
  * Description:    Wrapper around the boss Animator: attack, hit and death animations plus a death-finished event.
  * External Code:  None
  *
  * Revision History:
- *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
- *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
- *   2026-11-18  Yu-Hsuan Chen  Add events for procedural boss motion
- *   2026-11-19  Yu-Hsuan Chen  Intro animation and skip
- *   2026-12-04  Yu-Hsuan Chen  Skip intro blends straight to Idle
+ *   2026-11-11  Yu-Hsuan Chen               Add Boss model and animations
+ *   2026-11-12  Yu-Hsuan Chen               Add Encounter scripts
+ *   2026-11-18  Yu-Hsuan Chen               Add events for procedural boss motion
+ *   2026-11-19  Yu-Hsuan Chen               Intro animation and skip
+ *   2026-12-04  Yu-Hsuan Chen               Skip intro blends straight to Idle
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
  */
 using System;
 using UnityEngine;
 
-/// <summary>
-/// Drives the boss Animator and reports when the death animation finishes.
-/// Also raises events so a boss without attack/hit/death clips can react in code (see <see cref="BossProceduralMotion"/>).
-/// </summary>
+/// <summary>Drives the boss Animator, reports when death finishes, and raises events for procedural motion.</summary>
 public sealed class BossAnimator : MonoBehaviour
 {
     private static readonly int AttackId = Animator.StringToHash("Attack");
@@ -78,6 +76,7 @@ public sealed class BossAnimator : MonoBehaviour
             CheckDeathAnimationFinished();
     }
 
+    /// <summary>Switches to another boss model's Animator; false if it is missing or the boss is dead.</summary>
     public bool TrySelectAnimator(int index)
     {
         if (index == currentAnimatorIndex)
@@ -107,11 +106,7 @@ public sealed class BossAnimator : MonoBehaviour
             animator[currentAnimatorIndex].SetTrigger(IntroId);
     }
 
-    /// <summary>
-    /// Intro skipped: blends straight into Idle.
-    /// (Jumping Intro to normalizedTime 1 would restart its exit-time check, so the boss would hold the
-    /// last intro frame for a whole clip length before going to Idle.)
-    /// </summary>
+    /// <summary>Skips the intro by blending straight into Idle.</summary>
     public void SkipIntro()
     {
         var anim = CurrentAnimator;

@@ -21,10 +21,7 @@ using UnityEngine.UI;
 // External code: VContainer (hadashiA, MIT) - injects the difficulty settings.
 using VContainer;
 
-/// <summary>
-/// Syncs a toggle group with DifficultySettings: the saved difficulty is checked whenever the group is shown,
-/// and picking a toggle saves the new difficulty right away.
-/// </summary>
+/// <summary>Syncs a toggle group with DifficultySettings; picking a toggle saves the difficulty.</summary>
 public sealed class DifficultySelector : MonoBehaviour
 {
     // GUI: one toggle per difficulty, in enum order (Easy, Medium, Hard).
@@ -158,10 +155,7 @@ public sealed class DifficultySelector : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Explicit navigation instead of Automatic, so pressing past the ends or Left/Right doesn't jump to the
-    /// panel's close button or the main menu behind the popup.
-    /// </summary>
+    /// <summary>Sets explicit navigation so focus can't jump outside the popup.</summary>
     private void SetupNavigation()
     {
         for (int i = 0; i < toggles.Length; i++)
@@ -182,10 +176,7 @@ public sealed class DifficultySelector : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// View only: toggles can't be clicked or focused, and no listener saves a change. Their selectors are
-    /// never shown because they can't get focus.
-    /// </summary>
+    /// <summary>Makes the toggles view-only: not clickable, not focusable, never saved.</summary>
     private void MakeReadOnly()
     {
         // GUI: fades the toggles (and the title, via Read Only Fade Root) so it reads as "can't pick".

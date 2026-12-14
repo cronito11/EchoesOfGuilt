@@ -1,3 +1,16 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           FlockingHazard.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-12-05
+ * Description:    Pooled projectile that waits in its flock, then steers toward the player using separation,
+ *                 alignment and cohesion.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-12-05  Luis Eduardo Orjuela Rojas  Add folk attack
+ */
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,6 +34,7 @@ public sealed class FlockingHazard : ProjectileBase, IPhysicsTick
     private bool isStaged;
     private readonly List<Collider> stagedColliders = new();
 
+    /// <summary>Launches the projectile on its own, outside any flock.</summary>
     public override void Launch(ProjectileAttackData data, Faction caster)
     {
         LeaveFlock();
@@ -29,6 +43,7 @@ public sealed class FlockingHazard : ProjectileBase, IPhysicsTick
         velocity = ((Vector2)transform.right).normalized * Speed;
     }
 
+    /// <summary>Joins a flock and waits with colliders off, facing the player until released.</summary>
     public void StageInFlock(List<FlockingHazard> members, Transform player, Vector2 launchDirection)
     {
         LeaveFlock();
@@ -49,6 +64,7 @@ public sealed class FlockingHazard : ProjectileBase, IPhysicsTick
         }
     }
 
+    /// <summary>Re-enables the colliders so the projectile can start moving.</summary>
     public void Release()
     {
         foreach (var hitCollider in stagedColliders)
@@ -61,6 +77,7 @@ public sealed class FlockingHazard : ProjectileBase, IPhysicsTick
         isStaged = false;
     }
 
+    /// <summary>Faces the player while staged, otherwise moves normally.</summary>
     // The pool registers this projectile through IPhysicsTick.
     void IPhysicsTick.FixedTick(float fixedDeltaTime)
     {
@@ -78,6 +95,7 @@ public sealed class FlockingHazard : ProjectileBase, IPhysicsTick
         base.FixedTick(fixedDeltaTime);
     }
 
+    /// <summary>Steers toward the player with separation, alignment and cohesion from nearby members.</summary>
     protected override void Move(float deltaTime)
     {
         Vector3 bodyPosition = body.position;
@@ -133,6 +151,7 @@ public sealed class FlockingHazard : ProjectileBase, IPhysicsTick
         FaceDirection(velocity);
     }
 
+    /// <summary>Rotates the body to face a direction.</summary>
     private void FaceDirection(Vector2 direction)
     {
         if (direction.sqrMagnitude <= 0.000001f)
@@ -142,11 +161,13 @@ public sealed class FlockingHazard : ProjectileBase, IPhysicsTick
         body.MoveRotation(Quaternion.Euler(0f, 0f, angle + facingAngleOffset));
     }
 
+    /// <summary>Leaves the flock when returned to the pool.</summary>
     private void OnDisable()
     {
         LeaveFlock();
     }
 
+    /// <summary>Removes this member from its flock and clears the target.</summary>
     private void LeaveFlock()
     {
         flock?.Remove(this);

@@ -1,4 +1,18 @@
-﻿using System;
+﻿/*
+ * Program:        Echoes of Guilt
+ * File:           SequenceButton.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-11-29
+ * Description:    Reusable symbol button for the sequence mini-game; timing and pause are handled by the
+ *                 challenge.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
+ */
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,8 +33,10 @@ public sealed class SequenceButton : MonoBehaviour
 
     public bool IsConfigured => symbolImage != null;
 
+    /// <summary>Hooks up the button click.</summary>
     private void Awake() => Initialize();
 
+    /// <summary>Gets the Button and listens for clicks (only once).</summary>
     private void Initialize()
     {
         if (button != null) return;
@@ -28,6 +44,7 @@ public sealed class SequenceButton : MonoBehaviour
         button.onClick.AddListener(HandleClick);
     }
 
+    /// <summary>Sets the symbol sprite, index and click callback.</summary>
     public void Configure(Sprite sprite, int index, Action<int> callback)
     {
         Initialize();
@@ -42,12 +59,14 @@ public sealed class SequenceButton : MonoBehaviour
         SetInteractable(false);
     }
 
+    /// <summary>Enables or disables the button.</summary>
     public void SetInteractable(bool interactable)
     {
         Initialize();
         button.interactable = interactable;
     }
 
+    /// <summary>Colours the button as idle, active or mistake.</summary>
     public void SetHighlighted(bool active, bool mistake = false)
     {
         Color color = active ? (mistake ? mistakeColor : activeColor) : normalColor;
@@ -56,6 +75,7 @@ public sealed class SequenceButton : MonoBehaviour
         if (highlight != null) highlight.SetActive(active);
     }
 
+    /// <summary>Removes the callback and resets the button.</summary>
     public void Clear()
     {
         onSelected = null;
@@ -63,11 +83,13 @@ public sealed class SequenceButton : MonoBehaviour
         SetHighlighted(false);
     }
 
+    /// <summary>Reports this symbol to the challenge when clicked.</summary>
     private void HandleClick()
     {
         if (button.interactable) onSelected?.Invoke(symbolIndex);
     }
 
+    /// <summary>Removes the click listener.</summary>
     private void OnDestroy()
     {
         if (button != null) button.onClick.RemoveListener(HandleClick);

@@ -16,11 +16,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// "Knife Rain": knives appear spread across the top of the arena, each pointing down with a warning line to the
-/// floor below it. They do not track the player. They fall through platforms and stop on the floor, so hiding
-/// under a platform does not protect the player.
-/// </summary>
+/// <summary>"Knife Rain": knives fall through platforms onto the floor, so hiding under a platform doesn't help.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level3/Knife Rain")]
 public sealed class KnifeRainAttackData : BossAttackData
 {

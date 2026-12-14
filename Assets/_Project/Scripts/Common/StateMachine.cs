@@ -3,17 +3,15 @@
  * File:           StateMachine.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-18
  * Description:    Plain C# state machine that applies queued state changes at the start of the next tick.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Extract shared state machine for Level2 boss and eye sentinel
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  */
-/// <summary>
-/// Runs one state at a time. ChangeState only queues the next state; it is entered at the start of the
-/// next Tick, so a state never changes in the middle of its own update.
-/// </summary>
+/// <summary>Runs one state at a time; a queued state change happens at the start of the next tick.</summary>
 public sealed class StateMachine<TState> where TState : class, IState
 {
     /// <summary>The state that is currently running (null before the first Tick).</summary>

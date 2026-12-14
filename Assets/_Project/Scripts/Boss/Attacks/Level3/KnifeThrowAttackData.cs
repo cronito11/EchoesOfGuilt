@@ -16,10 +16,7 @@
  */
 using UnityEngine;
 
-/// <summary>
-/// "Knife Throw": a knife appears in front of the boss and a warning line runs from it through the player's
-/// position to the ground, then the boss plays its throw animation and the knife flies along that line.
-/// </summary>
+/// <summary>"Knife Throw": a warning line runs through the player's position, then the knife flies along it.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level3/Knife Throw")]
 public sealed class KnifeThrowAttackData : BossAttackData
 {

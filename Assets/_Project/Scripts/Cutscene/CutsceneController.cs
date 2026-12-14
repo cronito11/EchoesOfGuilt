@@ -5,12 +5,14 @@
  * Last Modified:  Ernest Kukurudziak
  * Date Modified:  2026-12-11
  * Description:    Changes text in textbox during cutsecenes and switches virtual cameras after player input (space)
- * External Code:  None
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
- *   2026-11-30  Ernets Kukurudziak          Add text typing and camera switch logic
- *   2026-12-05  Ernest Kukurudziak          Add bliping sound after amount of characters are typed in text
- *   2026-12-11  Ernest Kukurudziak          Add "next" prompt shown once a line is fully typed
+ *   2026-11-30  Ernest Kukurudziak  Add text typing and camera switch logic
+ *   2026-11-30  Ernest Kukurudziak  added raw cutscene 1
+ *   2026-12-05  Ernest Kukurudziak  Add bliping sound after amount of characters are typed in text
+ *   2026-12-06  Ernest Kukurudziak  Added cutscenes 2 and 3, between level scene
+ *   2026-12-11  Ernest Kukurudziak  Add "next" prompt shown once a line is fully typed
  */
 
 using System.Collections;
@@ -20,8 +22,10 @@ using Unity.Cinemachine;
 using UnityEngine.InputSystem;
 using VContainer;
 
+/// <summary>Plays a cutscene: camera shots, typed dialogue with blip sounds, then loads the next scene.</summary>
 public class CutsceneController : MonoBehaviour
 {
+    // GUI: dialogue box, its body text and the blinking "next" prompt.
     [Header("UI")]
     public GameObject dialogueBox;
     public TMP_Text bodyText;
@@ -51,6 +55,7 @@ public class CutsceneController : MonoBehaviour
     Coroutine typingRoutine;
     Coroutine blinkRoutine;
 
+    /// <summary>Hides the dialogue box, shows the opening shot and starts the first line after a delay.</summary>
     void Start()
     {
         dialogueBox.SetActive(false);
@@ -59,6 +64,8 @@ public class CutsceneController : MonoBehaviour
         StartCoroutine(BeginAfterDelay(1.5f));
     }
 
+    // VContainer calls this after creation (External Code: VContainer).
+    /// <summary>Receives the scene manager and run progress.</summary>
     [Inject]
     public void Construct(IGameSceneManager sceneManager, RunProgress runProgress)
     {
@@ -66,12 +73,14 @@ public class CutsceneController : MonoBehaviour
         this.runProgress = runProgress;
     }
 
+    /// <summary>Waits, then shows the first line.</summary>
     IEnumerator BeginAfterDelay(float t)
     {
         yield return new WaitForSeconds(t);
         NextLine();
     }
 
+    /// <summary>Space shows the full line, or moves on to the next one.</summary>
     void Update()
     {
         if (Keyboard.current == null || !Keyboard.current.spaceKey.wasPressedThisFrame || index < 0) return;
@@ -82,6 +91,7 @@ public class CutsceneController : MonoBehaviour
             NextLine(); //second press goes to next phrase
     }
 
+    /// <summary>Shows the next line and its camera shot, or ends the cutscene.</summary>
     void NextLine()
     {
         index++;
@@ -95,6 +105,7 @@ public class CutsceneController : MonoBehaviour
         typingRoutine = StartCoroutine(TypeText(line.text, line.typeClip));
     }
 
+    /// <summary>Reveals the text one character at a time with a blip sound.</summary>
     IEnumerator TypeText(string full, AudioClip clip)
     {
         isTyping = true;
@@ -119,6 +130,7 @@ public class CutsceneController : MonoBehaviour
         SetNextPromptVisible(true);
     }
 
+    /// <summary>Stops typing and shows the whole line.</summary>
     void FinishTyping()
     {
         StopCoroutine(typingRoutine);
@@ -127,6 +139,7 @@ public class CutsceneController : MonoBehaviour
         SetNextPromptVisible(true);
     }
 
+    /// <summary>Shows or hides the blinking "next" prompt.</summary>
     void SetNextPromptVisible(bool visible)
     {
         if (!nextPrompt) return;
@@ -136,6 +149,7 @@ public class CutsceneController : MonoBehaviour
         if (visible) blinkRoutine = StartCoroutine(BlinkPrompt());
     }
 
+    /// <summary>Pulses the "next" prompt's alpha in real time while it is shown.</summary>
     IEnumerator BlinkPrompt()
     {
         float t = 0f;
@@ -148,6 +162,7 @@ public class CutsceneController : MonoBehaviour
         }
     }
 
+    /// <summary>Gives the chosen camera the highest priority.</summary>
     void SetActiveCamera(CinemachineCamera cam)
     {
         //raise only the chosen camer a
@@ -157,6 +172,7 @@ public class CutsceneController : MonoBehaviour
         cam.Priority = 10;
     }
 
+    /// <summary>Hides the dialogue, records progress and loads the next scene.</summary>
     void EndCutscene()
     {
         Debug.Log("Cutscene ended");

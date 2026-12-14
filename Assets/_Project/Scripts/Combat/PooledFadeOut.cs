@@ -14,14 +14,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Soft despawn for pooled objects. On <see cref="Begin"/> it turns the colliders off (no more hits) and tells
-/// every <see cref="IFadeOutHandler"/>. The particles keep playing while their alpha goes to zero over the fade
-/// time (see <see cref="ParticleFade"/>). Then it clears the particles, restores their colours and colliders,
-/// and returns the object to the pool. Ticked by its owner.
-/// </summary>
+/// <summary>Soft despawn for pooled objects: colliders off, particles fade, then back to the pool.</summary>
 public sealed class PooledFadeOut
 {
+    /// <summary>One object that is currently fading out.</summary>
     private sealed class Entry
     {
         public Component Instance;

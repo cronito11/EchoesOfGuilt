@@ -1,3 +1,16 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PathGraphic.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-11-29
+ * Description:    Canvas graphic for the path mini-game: draws the corridor border and the completed trail, with
+ *                 an optional chalk texture.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
+ */
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,6 +18,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class PathGraphic : MaskableGraphic
 {
+    // GUI: chalk-style corridor border and the trail that fills in as the player traces.
     [Header("Stroke appearance")]
     [Tooltip("Optional standalone white chalk strip with transparent edges. Wrap Mode: Repeat.")]
     [SerializeField] private Texture2D strokeTexture;
@@ -19,6 +33,7 @@ public sealed class PathGraphic : MaskableGraphic
     private bool error;
     public override Texture mainTexture => strokeTexture != null ? strokeTexture : Texture2D.whiteTexture;
 
+    /// <summary>Shows a new route with no progress.</summary>
     public void SetPath(PathGeometry path)
     {
         geometry = path;
@@ -26,6 +41,7 @@ public sealed class PathGraphic : MaskableGraphic
         error = false;
         SetVerticesDirty();
     }
+    /// <summary>Fills the trail up to a distance along the route.</summary>
     public void SetProgress(float distance)
     {
         float value = geometry == null ? 0f : Mathf.Clamp(distance, 0f, geometry.Length);
@@ -33,18 +49,21 @@ public sealed class PathGraphic : MaskableGraphic
         progressDistance = value;
         SetVerticesDirty();
     }
+    /// <summary>Tints the corridor red while there is a mistake.</summary>
     public void SetError(bool value)
     {
         if (error == value) return;
         error = value;
         SetVerticesDirty();
     }
+    /// <summary>Hides the route.</summary>
     public void ClearPath()
     {
         geometry = null;
         progressDistance = 0f;
         SetVerticesDirty();
     }
+    /// <summary>Builds the mesh for the corridor border and the completed trail.</summary>
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
@@ -73,6 +92,7 @@ public sealed class PathGraphic : MaskableGraphic
             AddJoin(vh, b, trailThickness * 0.5f, stroke);
         }
     }
+    /// <summary>Adds one textured quad between two points.</summary>
     private void AddStrip(VertexHelper vh, Vector2 a, Vector2 b, float width, Color tint, float distance)
     {
         Vector2 direction = b - a;
@@ -90,6 +110,7 @@ public sealed class PathGraphic : MaskableGraphic
         vh.AddTriangle(index, index + 1, index + 2);
         vh.AddTriangle(index, index + 2, index + 3);
     }
+    /// <summary>Adds a round cap so strip corners look smooth.</summary>
     private static void AddJoin(VertexHelper vh, Vector2 center, float radius, Color tint)
     {
         const int sides = 10;

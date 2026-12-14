@@ -2,18 +2,19 @@
  * Program:        Echoes of Guilt
  * File:           BossHealth.cs
  * Author:         Chiayi Lin
- * Last Modified:  Siying Li
+ * Last Modified:  Luis Eduardo Orjuela Rojas
  * Date Modified:  2026-12-04
  * Description:    Boss health component: damage, invulnerability, events and boss-clear score.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
- *   2026-11-01  Chiayi Lin  Add attack
- *   2026-11-01  Siying Li   Add Scoring
- *   2026-11-07  Chiayi Lin  Add boss state machine
- *   2026-11-11  Chiayi Lin  Add EndMenu
- *   2026-12-02  Siying Li   Boss hit sound
- *   2026-12-04  Siying Li   Hit sound can change per phase
+ *   2026-11-01  Chiayi Lin                  Add attack
+ *   2026-11-01  Siying Li                   Add Scoring
+ *   2026-11-07  Chiayi Lin                  Add boss state machine
+ *   2026-11-11  Chiayi Lin                  Add EndMenu
+ *   2026-12-02  Siying Li                   Boss hit sound
+ *   2026-12-04  Siying Li                   Hit sound can change per phase
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
  */
 using System;
 using UnityEngine;
@@ -91,6 +92,7 @@ public sealed class BossHealth : MonoBehaviour, IDamageable, IHealable
     private void DebugDamage()
         => TakeDamage(health == null ? 0f : health.Maximum * 0.25f);
 
+    /// <summary>Restores health and refreshes listeners.</summary>
     public void Heal(float amount)
     {
         health.Add(amount);

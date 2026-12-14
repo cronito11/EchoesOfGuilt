@@ -3,7 +3,7 @@
  * File:           BossProceduralMotion.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-18
+ * Date Modified:  2026-11-19
  * Description:    Scripted boss effects on top of the model's own animation: red rim on telegraph, hit flash, death.
  * External Code:  None
  *
@@ -11,17 +11,11 @@
  *   2026-11-18  Yu-Hsuan Chen  Add procedural motion for the Level 2 boss
  *   2026-11-18  Yu-Hsuan Chen  Telegraph only tints the rim; the model's own animation plays instead of the lunge
  *   2026-11-18  Yu-Hsuan Chen  Remove the idle bob
+ *   2026-11-19  Yu-Hsuan Chen  Add Level2 Boss model and animations, block input when play intro, and eye move forward when awaking
  */
 using UnityEngine;
 
-/// <summary>
-/// Adds scripted effects for a boss whose model has no hit/death clips. It listens to <see cref="BossAnimator"/>,
-/// moves only the <see cref="visual"/> pivot (never animated bones) and tints the rim light through a
-/// MaterialPropertyBlock (the shared materials are not changed).
-/// - Telegraph: the rim turns red over the wind-up, then fades back.
-/// - Hit: white rim flash and a small shake.
-/// - Death: rim flash, shake, sink and shrink, then hides the model and reports the death as finished.
-/// </summary>
+/// <summary>Scripted telegraph, hit and death effects for a boss model without those animation clips.</summary>
 public sealed class BossProceduralMotion : MonoBehaviour
 {
     private static readonly int RimColorId = Shader.PropertyToID("_Rim_Color");
@@ -154,6 +148,7 @@ public sealed class BossProceduralMotion : MonoBehaviour
         ApplyRim(rimColor, rimPower);
     }
 
+    /// <summary>Sinks, shrinks and shakes the model, then finishes the death.</summary>
     private void UpdateDeath(float dt)
     {
         deathTime += dt;
@@ -164,6 +159,7 @@ public sealed class BossProceduralMotion : MonoBehaviour
         if (t >= 1f) FinishDeath();
     }
 
+    /// <summary>Starts the telegraph tint and optional VFX for an attack wind-up.</summary>
     private void OnAttack(float windupDuration)
     {
         if (dead) return;
@@ -178,6 +174,7 @@ public sealed class BossProceduralMotion : MonoBehaviour
         }
     }
 
+    /// <summary>Starts the hit flash and shake.</summary>
     private void OnHit()
     {
         // Keep the red telegraph readable and ignore hits once dead.
@@ -186,6 +183,7 @@ public sealed class BossProceduralMotion : MonoBehaviour
         shakeTimer = hitShakeTime;
     }
 
+    /// <summary>Starts the death effect.</summary>
     private void OnDeath()
     {
         if (dead) return;
@@ -195,6 +193,7 @@ public sealed class BossProceduralMotion : MonoBehaviour
             Instantiate(deathVfx, visual.position, Quaternion.identity);
     }
 
+    /// <summary>Hides the model and reports that the death animation finished.</summary>
     private void FinishDeath()
     {
         visual.gameObject.SetActive(false);
@@ -202,6 +201,7 @@ public sealed class BossProceduralMotion : MonoBehaviour
         if (bossAnimator != null) bossAnimator.ReportDeathFinished();
     }
 
+    /// <summary>Finds the renderers whose materials have a rim light and remembers its base values.</summary>
     private void CollectRimRenderers()
     {
         var found = new System.Collections.Generic.List<Renderer>();
@@ -224,6 +224,7 @@ public sealed class BossProceduralMotion : MonoBehaviour
         rimRenderers = found.ToArray();
     }
 
+    /// <summary>Sets the rim colour and power on every rim renderer.</summary>
     private void ApplyRim(Color color, float power)
     {
         foreach (var r in rimRenderers)

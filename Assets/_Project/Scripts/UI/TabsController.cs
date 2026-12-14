@@ -1,6 +1,6 @@
 /*
  * Program:        Echoes of Guilt
- * File:           InstructionTabs.cs
+ * File:           TabsController.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
  * Date Modified:  2026-12-04
@@ -9,10 +9,10 @@
  * External Code:  None
  *
  * Revision History:
- *   2026-11-30  Chiayi Lin  Add instruction tabs
- *   2026-11-30  Chiayi Lin  Esc / gamepad B closes the popup
- *   2026-12-02  Chiayi Lin  Also used by the Options popup
- *   2026-12-04  Chiayi Lin  Each tab's Down goes to its own content
+ *   2026-11-30  Chiayi Lin     Add instruction tabs
+ *   2026-11-30  Chiayi Lin     Esc / gamepad B closes the popup
+ *   2026-12-02  Chiayi Lin     Also used by the Options popup
+ *   2026-12-04  Chiayi Lin     Each tab's Down goes to its own content
  *   2026-12-04  Yu-Hsuan Chen  Show the ">" selector on the focused tab, like the difficulty toggles
  *   2026-12-04  Yu-Hsuan Chen  No Down into content that can't be used (read-only difficulty)
  */
@@ -22,10 +22,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-/// <summary>
-/// Switches the popup between its tabs; only the selected tab's content is visible, and the focused tab
-/// shows its ">" selector.
-/// </summary>
+/// <summary>Switches the popup between tabs; only the selected tab's content is shown.</summary>
 public sealed class TabsController : MonoBehaviour
 {
     /// <summary>One tab button and the content panel it shows.</summary>
@@ -89,21 +86,14 @@ public sealed class TabsController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Points each tab's Down at its own content. Runs in Start, after every Awake, so it wins over a
-    /// NavigationGroup on the tab row (which gives all tabs the same Down).
-    /// </summary>
+    /// <summary>Points each tab's Down navigation at its own content.</summary>
     private void Start()
     {
         foreach (Tab tab in tabs)
             ApplyDownNavigation(tab, true);
     }
 
-    /// <summary>
-    /// Sets the tab button's Down to its First Content, or to nothing if that content can't be used
-    /// (e.g. the read-only difficulty toggles in the pause menu): Unity would still move focus onto a
-    /// non-interactable target.
-    /// </summary>
+    /// <summary>Sets a tab's Down navigation to its content, or to nothing if the content can't be used.</summary>
     private void ApplyDownNavigation(Tab tab, bool warn)
     {
         if (tab.button == null || tab.firstContent == null)

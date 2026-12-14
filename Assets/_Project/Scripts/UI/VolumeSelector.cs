@@ -15,10 +15,7 @@ using UnityEngine.UI;
 // External code: VContainer (hadashiA, MIT) - injects the volume settings.
 using VContainer;
 
-/// <summary>
-/// Syncs the Music / SFX sliders with VolumeSettings: the saved volume is shown whenever the panel opens,
-/// and moving a slider applies and saves it right away.
-/// </summary>
+/// <summary>Syncs the Music / SFX sliders with VolumeSettings and saves changes right away.</summary>
 public sealed class VolumeSelector : MonoBehaviour
 {
     // GUI: horizontal sliders, Min 0 / Max 1. Left / Right change the value; Up / Down move between them.
@@ -74,10 +71,7 @@ public sealed class VolumeSelector : MonoBehaviour
             sfxSlider.SetValueWithoutNotify(settings.Sfx);
     }
 
-    /// <summary>
-    /// Explicit navigation instead of Automatic, so Up / Down don't jump to the close button or the main menu
-    /// behind the popup. Left / Right are left empty: a horizontal slider uses them to change its value.
-    /// </summary>
+    /// <summary>Sets explicit Up / Down navigation; Left / Right stay free for the slider.</summary>
     private void SetupNavigation()
     {
         if (musicSlider != null)

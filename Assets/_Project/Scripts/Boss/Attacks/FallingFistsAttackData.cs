@@ -12,6 +12,7 @@
  *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-16  Yu-Hsuan Chen  Use shared ArenaLayout and RandomPick
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  *   2026-12-04  Siying Li      Impact sound
  */
 using System.Collections.Generic;

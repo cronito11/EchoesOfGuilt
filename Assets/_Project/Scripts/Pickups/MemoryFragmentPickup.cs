@@ -3,7 +3,7 @@
  * File:           MemoryFragmentPickup.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-03
  * Description:    Collectible memory fragment that awards fragment score.
  * External Code:  None
  *
@@ -11,6 +11,7 @@
  *   2026-10-31  Yu-Hsuan Chen  Add random drop table and pickups
  *   2026-11-01  Siying Li      Add Scoring
  *   2026-12-02  Chiayi Lin     Not spawned on Easy difficulty
+ *   2026-12-03  Chiayi Lin     Add difficulty effect
  */
 using UnityEngine;
 

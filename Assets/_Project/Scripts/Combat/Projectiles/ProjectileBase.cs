@@ -16,6 +16,8 @@
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-10  Yu-Hsuan Chen  Fix vfx error and warning
  *   2026-11-16  Yu-Hsuan Chen  Add despawnWhenBlocked so hazards can pass through invulnerable targets
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
+ *   2026-11-18  Chiayi Lin     Add charging VFX and Boss2 GraspingShadows and RestrictingChains VFX
  *   2026-11-19  Chiayi Lin     Stop moving and hitting while fading out
  *   2026-12-04  Siying Li      Hit event so attacks can play an impact sound on hit
  */
@@ -179,10 +181,7 @@ public abstract class ProjectileBase : MonoBehaviour, IPhysicsTick, IPoolable, I
             Despawn();
     }
 
-    /// <summary>
-    /// Whether the projectile is removed once it has hit more targets than its penetration count.
-    /// Area hazards override this so they last their whole lifetime (each target is still hit only once).
-    /// </summary>
+    // Area hazards override this so they last their whole lifetime (each target is still hit only once).
     protected virtual bool DespawnWhenPenetrationRunsOut => true;
 
     /// <summary>Hook for subclasses to add extra behaviour on a hit.</summary>

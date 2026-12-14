@@ -15,10 +15,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// "Knife Volley": several knives appear in front of the boss at different heights and aim at the player.
-/// One at a time, a warning line blinks along a knife's path to the player and that knife is thrown.
-/// </summary>
+/// <summary>"Knife Volley": several knives aim at the player and are thrown one by one after a warning.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level3/Knife Volley")]
 public sealed class KnifeVolleyAttackData : BossAttackData
 {

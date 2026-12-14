@@ -13,10 +13,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Replaces Automatic navigation on a list of Selectables, which guesses by distance and can skip buttons or jump
-/// to something outside the list. Moves only to the previous / next item; past the ends focus stays.
-/// </summary>
+/// <summary>Explicit previous/next navigation for a list of Selectables; focus stays at the ends.</summary>
 public sealed class NavigationGroup : MonoBehaviour
 {
     // GUI: the buttons in on-screen order (top to bottom, or left to right).

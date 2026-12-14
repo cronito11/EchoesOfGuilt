@@ -9,15 +9,13 @@
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  *   2026-12-04  Siying Li      Impact sound
  */
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// "Shadow Columns": several random columns are marked, then crushed by shadow columns. With a stagger delay
-/// they land one after another and each keeps its warning until it lands.
-/// </summary>
+/// <summary>"Shadow Columns": random columns are marked, then crushed one after another by shadow columns.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level2/Shadow Columns")]
 public sealed class ShadowColumnsAttackData : BossAttackData
 {

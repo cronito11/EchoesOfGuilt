@@ -3,14 +3,16 @@
  * File:           LevelCatalog.cs
  * Author:         Chiayi Lin
  * Last Modified:  Ernest Kukurudziak
- * Date Modified:  2026-12-05
+ * Date Modified:  2026-12-06
  * Description:    ScriptableObject listing each level scene with its display name and boss.
  * External Code:  None
  *
  * Revision History:
- *   2026-11-12  Chiayi Lin         Add Level2Scene
- *   2026-11-12  Yu-Hsuan Chen      Add Encounter scripts
- *   2026-12-05  Ernest Kukurduziak Add resting level, cutscene levels fields
+ *   2026-11-12  Chiayi Lin          Add Level2Scene
+ *   2026-11-12  Yu-Hsuan Chen       Add Encounter scripts
+ *   2026-11-27  Chiayi Lin          Add next level in EndMenu and modify PauseMenu
+ *   2026-12-05  Ernest Kukurudziak  Add resting level, cutscene levels fields
+ *   2026-12-06  Ernest Kukurudziak  Added cutscenes 2 and 3, between level scene
  */
 using System;
 using UnityEngine;
@@ -45,6 +47,7 @@ public sealed class LevelCatalog : ScriptableObject
         return sceneName;
     }
 
+    /// <summary>The scene after the given one in the catalog, or null if it is the last.</summary>
     public string GetNextLevel(string sceneName)
     {
         if (entries == null)
@@ -68,6 +71,7 @@ public sealed class LevelCatalog : ScriptableObject
         return null;
     }
 
+    /// <summary>The scene to load after resting: the level's cutscene, or the next level.</summary>
     //get the cutscene for the beaten level
     public string GetAfterRestScene(string beatenLevel)
     {

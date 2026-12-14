@@ -9,18 +9,14 @@
  *
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  *   2026-11-19  Yu-Hsuan Chen  Phase 0 eyes wake when the boss intro actually ends
  */
 using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - injects TimeManager so the wake-up delay follows the game's pause.
 using VContainer;
 
-/// <summary>
-/// Connects a boss's phases to Eye Sentinels. The only link between the two: the boss and the eyes do not
-/// know about each other. The eyes wake once the boss starts attacking in the chosen phase (after the intro
-/// for phase 0, after the phase transition otherwise).
-/// Add this GameObject to the scene's MainScope "Auto Inject Game Objects" list.
-/// </summary>
+/// <summary>Wakes Eye Sentinels when the boss starts attacking in a chosen phase.</summary>
 public sealed class SentinelPhaseActivator : MonoBehaviour, IFrameTick
 {
     [SerializeField] private BossController boss;

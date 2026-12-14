@@ -16,11 +16,7 @@ using UnityEngine.Audio;
 // External code: VContainer (hadashiA, MIT) - IStartable applies the saved volume when the game starts.
 using VContainer.Unity;
 
-/// <summary>
-/// Music / SFX volume (0 to 1), shared by every scene (registered as an entry point in RootLifetimeScope).
-/// Saved in PlayerPrefs and written to the mixer's exposed parameters, so every AudioSource routed to the
-/// Music / SFX groups follows it.
-/// </summary>
+/// <summary>Music / SFX volume shared by every scene, saved in PlayerPrefs and applied to the audio mixer.</summary>
 public sealed class VolumeSettings : IStartable
 {
     private const string MusicPrefsKey = "MusicVolume";
@@ -77,6 +73,7 @@ public sealed class VolumeSettings : IStartable
             mixer.SetFloat(parameter, ToDecibels(value));
     }
 
+    /// <summary>Saves one value to PlayerPrefs.</summary>
     private static void Save(string key, float value)
     {
         PlayerPrefs.SetFloat(key, value);

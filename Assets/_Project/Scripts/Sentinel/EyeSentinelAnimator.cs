@@ -13,10 +13,7 @@
  */
 using UnityEngine;
 
-/// <summary>
-/// Feeds AC_EyeSentinel (Tools > Echoes of Guilt > Build Eye Sentinel Animator) from
-/// <see cref="EyeSentinelController"/>: awake/asleep, entry walk, sideways movement, attack and stun.
-/// </summary>
+/// <summary>Drives the Eye Sentinel Animator from its controller's state.</summary>
 [RequireComponent(typeof(EyeSentinelController))]
 public sealed class EyeSentinelAnimator : MonoBehaviour
 {

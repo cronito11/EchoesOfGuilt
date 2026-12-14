@@ -1,11 +1,30 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           PanicCountdownUI.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-12-04
+ * Description:    World-space panic HUD above the player: countdown ring, phase label, sanity, Red Lock and
+ *                 forced-panic warning.
+ * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
+ *
+ * Revision History:
+ *   2026-11-27  Luis Eduardo Orjuela Rojas  Fixing panic attacks feedback, and rhytm UI updated
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Fixng panic control UI in both levels
+ *   2026-12-04  Yu-Hsuan Chen               Update UI for redlock
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
+ */
 using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using VContainer;
 
+/// <summary>World-space panic HUD: countdown ring, phase label, sanity, Red Lock and forced-panic warning.</summary>
 public class PanicCountdownUI : MonoBehaviour
 {
+    // GUI: "FORCED!" warning that pulses when a boss forces the next panic.
     [Header("Forced Panic Feedback")]
     [SerializeField] private GameObject forcedWarning;
     [SerializeField] private RectTransform forcedPulseTarget;
@@ -16,6 +35,7 @@ public class PanicCountdownUI : MonoBehaviour
     private Vector3 forcedPulseBaseScale;
     private float forcedPulseElapsed;
 
+    // GUI: label above the ring (PANIC IN / FOCUS IN / BRACE / LOCKED / FORCED!).
     [Header("Phase Labels")]
     [SerializeField] private TMP_Text countdownLabel;
     [SerializeField] private string waitingLabel = "PANIC IN";
@@ -40,6 +60,7 @@ public class PanicCountdownUI : MonoBehaviour
     private PanicController panicController;
     private IHudMessageService hudMessages;
 
+    // GUI: the HUD follows the player and turns to face the camera.
     [Header("World Position")]
     [SerializeField] private Transform followTarget;
     [SerializeField] private Transform worldRoot;
@@ -51,6 +72,7 @@ public class PanicCountdownUI : MonoBehaviour
     [SerializeField] private Camera facingCamera;
     [SerializeField] private bool faceCamera = true;
 
+    // GUI: radial ring and seconds text; the ring changes from cream to red as panic gets close.
     [Header("Countdown")]
     [Tooltip("Child containing the ring, label and seconds. Not this script.")]
     [SerializeField] private GameObject countdownRoot;
@@ -81,6 +103,8 @@ public class PanicCountdownUI : MonoBehaviour
 
     private bool particlesActive;
 
+    // VContainer calls this after creation (External Code: VContainer).
+    /// <summary>Receives the panic controller and, if registered, the HUD message service.</summary>
     [Inject]
     public void Construct(PanicController panicController, IObjectResolver resolver)
     {
@@ -88,6 +112,7 @@ public class PanicCountdownUI : MonoBehaviour
         resolver.TryResolve(out hudMessages);
     }
 
+    /// <summary>Sets up particles and subscribes to panic events.</summary>
     private void Start()
     {
         if (facingCamera == null)
@@ -105,6 +130,7 @@ public class PanicCountdownUI : MonoBehaviour
         RefreshCountdown(0f);
     }
 
+    /// <summary>Unsubscribes from panic events.</summary>
     private void OnDestroy()
     {
         if (panicController != null)
@@ -125,18 +151,21 @@ public class PanicCountdownUI : MonoBehaviour
         hudMessages.Show(lockedMessage, panicController.LockDuration);
     }
 
+    /// <summary>Redraws the countdown when a forced panic becomes pending or clears.</summary>
     private void OnForcedPanicPendingChanged(bool pending)
     {
         if (isActiveAndEnabled)
             RefreshCountdown(0f);
     }
 
+    /// <summary>Follows the player and refreshes the countdown every frame.</summary>
     private void LateUpdate()
     {
         FollowPlayer();
         RefreshCountdown(Time.unscaledDeltaTime);
     }
 
+    /// <summary>Shows the right label, ring, seconds and particles for the current panic stage.</summary>
     private void RefreshCountdown(float unscaledDeltaTime)
     {
         bool systemActive =
@@ -219,11 +248,13 @@ public class PanicCountdownUI : MonoBehaviour
         SetParticlesPaused(panicController.IsPaused);
     }
 
+    /// <summary>Hides everything when disabled.</summary>
     private void OnDisable()
     {
         ResetVisual();
     }
 
+    /// <summary>Moves the HUD above the player and faces it toward the camera.</summary>
     private void FollowPlayer()
     {
         if (worldRoot == null)
@@ -236,6 +267,7 @@ public class PanicCountdownUI : MonoBehaviour
             worldRoot.rotation = facingCamera.transform.rotation;
     }
 
+    /// <summary>Shows the sanity percentage.</summary>
     private void UpdateSanity(bool countingDown)
     {
         if (sanityText == null)
@@ -256,6 +288,7 @@ public class PanicCountdownUI : MonoBehaviour
         sanityText.text = $"SANITY {percentage}%";
     }
 
+    /// <summary>Shows or hides the countdown group.</summary>
     private void SetCountdownVisible(bool visible)
     {
         if (countdownRoot != null &&
@@ -265,6 +298,7 @@ public class PanicCountdownUI : MonoBehaviour
         }
     }
 
+    /// <summary>Updates the ring fill, seconds text and colour.</summary>
     private void UpdateCountdown(
     float progress,
     float remaining,
@@ -320,6 +354,7 @@ public class PanicCountdownUI : MonoBehaviour
         }
     }
 
+    /// <summary>Shows or hides the forced-panic warning and starts its pulse.</summary>
     private void SetForcedWarningVisible(bool visible)
     {
         if (forcedWarning != null && forcedWarning.activeSelf != visible)
@@ -343,6 +378,7 @@ public class PanicCountdownUI : MonoBehaviour
         }
     }
 
+    /// <summary>Scales the forced-panic warning in a single pulse.</summary>
     private void UpdateForcedPulse(float unscaledDeltaTime)
     {
         if (forcedPulseTarget == null)
@@ -359,6 +395,7 @@ public class PanicCountdownUI : MonoBehaviour
             : forcedPulseBaseScale * (1f + pulse);
     }
 
+    /// <summary>Sets the phase label text and colour.</summary>
     private void SetCountdownLabel(string message, Color color)
     {
         if (countdownLabel == null)
@@ -370,6 +407,7 @@ public class PanicCountdownUI : MonoBehaviour
         countdownLabel.color = color;
     }
 
+    /// <summary>Hides the countdown, warning, particles and sanity text.</summary>
     private void ResetVisual()
     {
         SetForcedWarningVisible(false);
@@ -389,6 +427,7 @@ public class PanicCountdownUI : MonoBehaviour
         }
     }
 
+    /// <summary>Sets the countdown particles to loop in unscaled time with no emission.</summary>
     private void ConfigureParticles()
     {
         if (countdownParticles == null)
@@ -421,6 +460,7 @@ public class PanicCountdownUI : MonoBehaviour
         particlesActive = false;
     }
 
+    /// <summary>Starts the countdown particles if they are not running.</summary>
     private void StartParticlesIfNeeded()
     {
         if (particlesActive)
@@ -448,6 +488,7 @@ public class PanicCountdownUI : MonoBehaviour
         }
     }
 
+    /// <summary>Sets the particle emission rate.</summary>
     private void SetEmission(float rate)
     {
         if (countdownParticles == null)
@@ -463,6 +504,7 @@ public class PanicCountdownUI : MonoBehaviour
         }
     }
 
+    /// <summary>Pauses or resumes the particles with the game.</summary>
     private void SetParticlesPaused(bool paused)
     {
         if (!particlesActive || countdownParticles == null)
@@ -480,6 +522,7 @@ public class PanicCountdownUI : MonoBehaviour
         }
     }
 
+    /// <summary>Stops and clears the countdown particles.</summary>
     private void StopParticles()
     {
         if (!particlesActive)

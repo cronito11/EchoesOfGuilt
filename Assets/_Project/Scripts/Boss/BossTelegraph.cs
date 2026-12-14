@@ -2,15 +2,16 @@
  * Program:        Echoes of Guilt
  * File:           BossTelegraph.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-19
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-12-04
  * Description:    Blinking warning area shown before a boss attack lands.
  * External Code:  None
  *
  * Revision History:
- *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
- *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
- *   2026-11-19  Chiayi Lin     Fade the warning out on death and phase change
+ *   2026-11-07  Yu-Hsuan Chen               Add BossTelegraph
+ *   2026-11-10  Yu-Hsuan Chen               Add Level1Boss telegraph and attack vfx
+ *   2026-11-19  Chiayi Lin                  Fade the warning out on death and phase change
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
  */
 using UnityEngine;
 

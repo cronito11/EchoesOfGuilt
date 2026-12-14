@@ -2,29 +2,31 @@
  * Program:        Echoes of Guilt
  * File:           BossController.cs
  * Author:         Chiayi Lin
- * Last Modified:  Siying Li
+ * Last Modified:  Luis Eduardo Orjuela Rojas
  * Date Modified:  2026-12-04
  * Description:    Main boss MonoBehaviour: runs the state machine, phases, hazards, telegraphs and shield.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
- *   2026-11-07  Chiayi Lin     Add boss state machine
- *   2026-11-07  Yu-Hsuan Chen  Add BossTelegraph
- *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
- *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
- *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
- *   2026-11-12  Siying Li      Add HUD hp, sanity bars, message box
- *   2026-11-12  Yu-Hsuan Chen  Add player animations
- *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
- *   2026-11-16  Yu-Hsuan Chen  Use the shared StateMachine and Track non-projectile hazards for Level2 boss attacks
- *   2026-11-19  Yu-Hsuan Chen  Shield opens once and holds instead of looping
- *   2026-11-19  Yu-Hsuan Chen  Raise IntroFinished when the intro ends
- *   2026-11-19  Chiayi Lin     Fade hazards and telegraphs out instead of removing them at once
- *   2026-11-19  Chiayi Lin     Start the fade on death / phase change, before the attack state clears its warnings
- *   2026-11-19  Yu-Hsuan Chen  Intro start event, remaining time and skip for the intro cinematic
- *   2026-12-04  Siying Li      Per-phase attack, hit and death sounds
- *   2026-12-04  Siying Li      Attack sound cooldown
- *   2026-12-04  Siying Li      Attack impact sound
+ *   2026-11-07  Chiayi Lin                  Add boss state machine
+ *   2026-11-07  Yu-Hsuan Chen               Add BossTelegraph
+ *   2026-11-07  Yu-Hsuan Chen               Add RumourWave VFX for Level1Boss
+ *   2026-11-10  Yu-Hsuan Chen               Add Level1Boss telegraph and attack vfx
+ *   2026-11-11  Yu-Hsuan Chen               Add Boss model and animations
+ *   2026-11-12  Siying Li                   Add HUD hp, sanity bars, message box
+ *   2026-11-12  Yu-Hsuan Chen               Add player animations
+ *   2026-11-12  Yu-Hsuan Chen               Add Encounter scripts
+ *   2026-11-16  Yu-Hsuan Chen               Use the shared StateMachine and Track non-projectile hazards for Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen               Implement Level2 Boss and eye logic
+ *   2026-11-19  Yu-Hsuan Chen               Shield opens once and holds instead of looping
+ *   2026-11-19  Yu-Hsuan Chen               Raise IntroFinished when the intro ends
+ *   2026-11-19  Chiayi Lin                  Fade hazards and telegraphs out instead of removing them at once
+ *   2026-11-19  Chiayi Lin                  Start the fade on death / phase change, before the attack state clears its warnings
+ *   2026-11-19  Yu-Hsuan Chen               Intro start event, remaining time and skip for the intro cinematic
+ *   2026-12-04  Siying Li                   Per-phase attack, hit and death sounds
+ *   2026-12-04  Siying Li                   Attack sound cooldown
+ *   2026-12-04  Siying Li                   Attack impact sound
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
  */
 using System;
 using System.Collections.Generic;
@@ -61,6 +63,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
 
     private float nextAttackSfxTime;
 
+    /// <summary>Attack, hit and death sounds for one boss phase.</summary>
     [Serializable]
     private struct PhaseSfx
     {
@@ -195,10 +198,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         ChangeState(new BossPhaseTransitionState(this));
     }
 
-    /// <summary>
-    /// Starts fading every hazard and warning out right now. It must run before the next state is entered:
-    /// the attack state's Exit clears its warnings at once, which would skip the fade.
-    /// </summary>
+    /// <summary>Starts fading every hazard and warning out; must run before the next state clears them.</summary>
     private void FadeOutAttacks()
     {
         ClearHazards();
@@ -227,6 +227,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         stateMachine.ChangeState(new BossDefeatedState(this));
     }
 
+    /// <summary>Plays a random attack sound for the current phase, with a cooldown.</summary>
     public void PlayAttackSfx()
     {
         if (Time.time < nextAttackSfxTime) return;
@@ -236,6 +237,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         nextAttackSfxTime = Time.time + attackSfxCooldown;
     }
 
+    /// <summary>The sound set from the latest phase that has one, or the fallback.</summary>
     private T LatestPhaseSfx<T>(Func<PhaseSfx, T> pick, Predicate<T> isSet, T fallback)
     {
         if (phaseSfx != null)
@@ -245,6 +247,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
         return fallback;
     }
 
+    /// <summary>Plays a one-shot sound from the boss.</summary>
     public void PlaySfx(AudioClip clip)
     {
         if (sfxSource != null && clip != null)
@@ -325,10 +328,7 @@ public sealed class BossController : MonoBehaviour, IBossContext, IFrameTick
             pool.Despawn(instance);
     }
 
-    /// <summary>
-    /// Shows or hides the invulnerability shield. The shield's particles loop, so after it has opened once they are
-    /// frozen (see <see cref="shieldHoldAfter"/>) and it stays steady until hidden.
-    /// </summary>
+    /// <summary>Shows or hides the shield; its particles are frozen once it has opened so it stays steady.</summary>
     public void SetShieldVisible(bool visible)
     {
         if (invulnerableShield == null)

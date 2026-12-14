@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PathPanicChallenge.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Siying Li
- * Date Modified:  2026-12-04
+ * Last Modified:  Yu-Hsuan Chen
+ * Date Modified:  2026-12-06
  * Description:    Path panic mini-game: trace the corridor from START to END through ordered checkpoints with
  *                 mouse, keyboard or gamepad, with retries and shared UI feedback.
  * External Code:  None
@@ -13,6 +13,9 @@
  *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  *   2026-12-04  Siying Li                   Report mistakes for the wrong-input sound
+ *   2026-12-04  Yu-Hsuan Chen               Modify sequence and path challenge and fix level3 next btn in EndMenu
+ *   2026-12-05  Siying Li                   Add UI SFX and changed player charged attack sfx
+ *   2026-12-06  Yu-Hsuan Chen               Changes for build
  */
 using System;
 using UnityEngine;

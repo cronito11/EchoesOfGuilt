@@ -3,20 +3,18 @@
  * File:           SpeedModifierStack.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-18
  * Description:    Keeps the speed multipliers applied by each source and combines them into one value.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add movement modifiers for Level2 boss hazards
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  */
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Speed multipliers keyed by source. The strongest slow wins and slows do not multiply together, so standing
-/// in two overlapping shadows is as slow as the slowest one, never close to frozen.
-/// </summary>
+/// <summary>Speed multipliers by source; the strongest slow wins instead of multiplying.</summary>
 public sealed class SpeedModifierStack
 {
     private readonly Dictionary<object, float> modifiers = new();

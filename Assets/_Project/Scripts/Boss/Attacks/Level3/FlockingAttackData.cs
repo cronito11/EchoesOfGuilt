@@ -1,6 +1,20 @@
+/*
+ * Program:        Echoes of Guilt
+ * File:           FlockingAttackData.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-12-05
+ * Description:    Level3 boss attack: a ring of flocking projectiles gathers around the boss during the warning,
+ *                 then swarms the player.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-12-05  Luis Eduardo Orjuela Rojas  Add folk attack
+ */
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Level3 boss attack: a ring of flocking projectiles gathers by the boss, then swarms the player.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level3/Flocking")]
 public sealed class FlockingAttackData : BossAttackData
 {
@@ -10,11 +24,13 @@ public sealed class FlockingAttackData : BossAttackData
     [SerializeField] private Vector3 spawnOffset = new(0f, 1.5f, 0f);
     [SerializeField] private Vector3 warningSize = new(2f, 2f, 0.2f);
 
+    /// <summary>Creates the runtime for this attack.</summary>
     public override BossAttackRun CreateRun(IBossContext context)
     {
         return new Run(context, this);
     }
 
+    /// <summary>Runtime that spawns the flock during the telegraph and releases it on attack.</summary>
     private sealed class Run : BossAttackRun
     {
         private readonly FlockingAttackData data;
@@ -25,11 +41,13 @@ public sealed class FlockingAttackData : BossAttackData
         private float spawnInterval;
         private float elapsed;
 
+        /// <summary>Stores the attack data.</summary>
         public Run(IBossContext context, FlockingAttackData data) : base(context)
         {
             this.data = data;
         }
 
+        /// <summary>Shows the warning and prepares the flock spawn timing.</summary>
         public override void BeginTelegraph()
         {
             spawnOrigin = Context.Health.transform.position + data.spawnOffset;
@@ -43,6 +61,7 @@ public sealed class FlockingAttackData : BossAttackData
             TickTelegraph(0f);
         }
 
+        /// <summary>Spawns flock members in a ring over the telegraph time.</summary>
         public override void TickTelegraph(float deltaTime)
         {
             var projectile = data.projectile;
@@ -67,6 +86,7 @@ public sealed class FlockingAttackData : BossAttackData
             }
         }
 
+        /// <summary>Releases every staged member so the flock starts flying.</summary>
         public override void BeginAttack()
         {
             if (flock == null)

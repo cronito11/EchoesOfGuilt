@@ -15,6 +15,9 @@
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
  *   2026-11-12  Chiayi Lin                  Add Level2Scene
  *   2026-11-12  Yu-Hsuan Chen               Add Encounter scripts
+ *   2026-11-27  Chiayi Lin                  Add next level in EndMenu and modify PauseMenu
+ *   2026-12-03  Chiayi Lin                  Add difficulty effect
+ *   2026-12-04  Yu-Hsuan Chen               Modify sequence and path challenge and fix level3 next btn in EndMenu
  *   2026-12-05  Ernest Kukurudziak          Inject RunProgress
  *   2026-12-06  Ernest Kukurudziak          Next button is shown after level 3
  */

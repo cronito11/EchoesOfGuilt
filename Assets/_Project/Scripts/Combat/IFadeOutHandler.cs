@@ -11,10 +11,7 @@
  *   2026-11-19  Chiayi Lin     Fade attacks out on player death, boss death and phase change
  */
 
-/// <summary>
-/// Implemented by components on a pooled object that need to do something while <see cref="PooledFadeOut"/>
-/// fades it out (stop dealing damage, fade a quad, ...). Particles and colliders are handled by the fader.
-/// </summary>
+/// <summary>Lets a component react while PooledFadeOut fades its object out (e.g. stop dealing damage).</summary>
 public interface IFadeOutHandler
 {
     /// <summary>Called once when the fade starts: stop hurting and moving, but stay active.</summary>

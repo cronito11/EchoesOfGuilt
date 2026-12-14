@@ -3,12 +3,13 @@
  * File:           DifficultyConfig.cs
  * Author:         Chiayi Lin
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-03
  * Description:    Data asset with the gameplay rules for each difficulty.
  * External Code:  None
  *
  * Revision History:
  *   2026-12-02  Chiayi Lin  Add difficulty rules
+ *   2026-12-03  Chiayi Lin  Add difficulty effect
  */
 using System;
 using UnityEngine;

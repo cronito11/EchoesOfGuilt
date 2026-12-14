@@ -3,21 +3,19 @@
  * File:           DifficultySettings.cs
  * Author:         Chiayi Lin
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-03
  * Description:    Stores the selected difficulty for the whole game, saves it between sessions and gives its rules.
  * External Code:  None
  *
  * Revision History:
  *   2026-12-02  Chiayi Lin  Add difficulty selection
  *   2026-12-02  Chiayi Lin  Expose the current difficulty's gameplay rules
+ *   2026-12-03  Chiayi Lin  Add difficulty effect
  */
 using System;
 using UnityEngine;
 
-/// <summary>
-/// The current difficulty, shared by every scene (registered as a singleton in RootLifetimeScope).
-/// Saved in PlayerPrefs so the choice is kept after the game closes.
-/// </summary>
+/// <summary>Current difficulty, shared by every scene and saved in PlayerPrefs.</summary>
 public sealed class DifficultySettings
 {
     private const string PrefsKey = "Difficulty";

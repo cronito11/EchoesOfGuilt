@@ -9,6 +9,7 @@
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  *   2026-11-19  Chiayi Lin     Stop draining and slowing while fading out
  */
 using System.Collections.Generic;
@@ -16,11 +17,7 @@ using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - [Inject] gives each pooled zone its TimeManager and pool.
 using VContainer;
 
-/// <summary>
-/// A zone that stays on the arena for a while: hostile targets inside are slowed and lose sanity in steps.
-/// Unlike a projectile it never "hits" once; its effect lasts as long as the target stays inside.
-/// Needs a trigger collider (plus a kinematic Rigidbody so the pool can move it cheaply).
-/// </summary>
+/// <summary>Zone that stays on the arena, slowing hostile targets inside and draining their sanity in steps.</summary>
 [RequireComponent(typeof(Collider))]
 public sealed class LingeringZoneHazard : MonoBehaviour, IPoolable, IFrameTick, IFadeOutHandler
 {

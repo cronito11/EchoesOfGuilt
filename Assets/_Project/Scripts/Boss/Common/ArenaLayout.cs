@@ -3,19 +3,17 @@
  * File:           ArenaLayout.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-18
  * Description:    Geometry helpers that split the boss arena into columns, lanes, floor strips and spans.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Extract shared arena geometry for Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  */
 using UnityEngine;
 
-/// <summary>
-/// Splits the arena box (centre + size) into regions used by attacks and telegraphs.
-/// Every region keeps the arena's Z and uses a thin depth so it reads as a flat 2.5D area.
-/// </summary>
+/// <summary>Splits the arena box into flat 2.5D regions used by attacks and telegraphs.</summary>
 public static class ArenaLayout
 {
     /// <summary>Depth given to every region (the game plays on a flat plane).</summary>
@@ -30,10 +28,7 @@ public static class ArenaLayout
     /// <summary>Y of the arena's bottom edge (the ground).</summary>
     public static float Bottom(Vector3 arenaCenter, Vector3 arenaSize) => arenaCenter.y - arenaSize.y * 0.5f;
 
-    /// <summary>
-    /// Full-height column <paramref name="index"/> of <paramref name="count"/> evenly spaced columns.
-    /// The column is centred in its slot and is <paramref name="width"/> wide.
-    /// </summary>
+    /// <summary>One of several evenly spaced full-height columns.</summary>
     public static void Column(Vector3 arenaCenter, Vector3 arenaSize, int index, int count, float width,
         out Vector3 center, out Vector3 size)
     {
@@ -53,10 +48,7 @@ public static class ArenaLayout
         size = new Vector3(arenaSize.x, arenaSize.y / count, RegionDepth);
     }
 
-    /// <summary>
-    /// Floor segment <paramref name="index"/> of <paramref name="count"/>: a strip <paramref name="height"/> tall
-    /// sitting on the arena's bottom edge.
-    /// </summary>
+    /// <summary>One of several floor strips along the arena's bottom edge.</summary>
     public static void FloorStrip(Vector3 arenaCenter, Vector3 arenaSize, int index, int count, float height,
         out Vector3 center, out Vector3 size)
     {

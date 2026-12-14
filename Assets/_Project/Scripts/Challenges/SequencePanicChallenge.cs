@@ -3,7 +3,7 @@
  * File:           SequencePanicChallenge.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Siying Li
- * Date Modified:  2026-12-04
+ * Date Modified:  2026-12-05
  * Description:    Sequence panic mini-game: watch a symbol pattern, then repeat it with clicks or directional
  *                 input for the configured rounds.
  * External Code:  None
@@ -13,6 +13,8 @@
  *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  *   2026-12-04  Siying Li                   Report mistakes for the wrong-input sound
+ *   2026-12-04  Yu-Hsuan Chen               Modify sequence and path challenge and fix level3 next btn in EndMenu
+ *   2026-12-05  Siying Li                   Add UI SFX and changed player charged attack sfx
  */
 using System;
 using System.Collections.Generic;

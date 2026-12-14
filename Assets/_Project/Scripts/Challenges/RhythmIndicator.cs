@@ -1,9 +1,25 @@
-﻿using TMPro;
+﻿/*
+ * Program:        Echoes of Guilt
+ * File:           RhythmIndicator.cs
+ * Author:         Luis Eduardo Orjuela Rojas
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-11-29
+ * Description:    UI for the rhythm mini-game: shrinking ring, timer, hit and mistake markers, and status text.
+ * External Code:  None
+ *
+ * Revision History:
+ *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
+ *   2026-11-27  Luis Eduardo Orjuela Rojas  Fixing panic attacks feedback, and rhytm UI updated
+ *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
+ */
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Rhythm mini-game UI: shrinking ring, timer, hit and mistake markers, and status text.</summary>
 public partial class RhythmIndicator : MonoBehaviour
 {
+    // GUI: the shrinking ring scales down onto the fixed target ring; both turn gold in the timing window.
     [Header("Gameplay Rings")]
     [SerializeField] private RectTransform shrinkingRing;
     [SerializeField] private Image shrinkingRingImage;
@@ -60,6 +76,7 @@ public partial class RhythmIndicator : MonoBehaviour
     private int displayedHits;
     private int displayedMistakes;
 
+    /// <summary>Resets the panel and shows the markers and timer for a new challenge.</summary>
     public void Prepare(
         int requiredHits,
         int allowedMistakes,
@@ -78,6 +95,7 @@ public partial class RhythmIndicator : MonoBehaviour
         ValidateMarkerCount(mistakeMarkers, allowedMistakes, "mistake");
     }
 
+    /// <summary>Scales the shrinking ring from its starting size down to the target.</summary>
     public void SetProgress(float progress)
     {
         if (shrinkingRing == null)
@@ -91,6 +109,7 @@ public partial class RhythmIndicator : MonoBehaviour
         shrinkingRing.localScale = Vector3.one * scale;
     }
 
+    /// <summary>Updates the radial timer fill and seconds text.</summary>
     public void SetTime(float remaining, float duration)
     {
         remaining = Mathf.Max(0f, remaining);
@@ -106,6 +125,7 @@ public partial class RhythmIndicator : MonoBehaviour
             timerText.text = $"{Mathf.CeilToInt(remaining)}s";
     }
 
+    /// <summary>Marks completed hits and updates the hit counter.</summary>
     public void SetHits(int completed, int required)
     {
         required = Mathf.Max(0, required);
@@ -128,6 +148,7 @@ public partial class RhythmIndicator : MonoBehaviour
             TriggerGeneral(HitTrigger);
     }
 
+    /// <summary>Marks used mistakes and updates the mistake counter.</summary>
     public void SetMistakes(int used, int allowed)
     {
         used = Mathf.Max(0, used);
@@ -163,6 +184,7 @@ public partial class RhythmIndicator : MonoBehaviour
             TriggerGeneral(MissTrigger);
     }
 
+    /// <summary>Updates the status text and ring colour for a new state.</summary>
     public void SetState(RhythmIndicatorState state)
     {
         if (currentState == state)
@@ -204,6 +226,7 @@ public partial class RhythmIndicator : MonoBehaviour
             targetImage.color = ringColor;
     }
 
+    /// <summary>Freezes or resumes the animator and markers.</summary>
     public void SetFeedbackPaused(bool paused)
     {
         if (feedbackAnimator != null)
@@ -213,6 +236,7 @@ public partial class RhythmIndicator : MonoBehaviour
         SetMarkersPaused(mistakeMarkers, paused);
     }
 
+    /// <summary>Hides markers, resets the animator and shows the waiting state.</summary>
     public void ResetVisual()
     {
         currentState = null;
@@ -234,6 +258,7 @@ public partial class RhythmIndicator : MonoBehaviour
             mistakesText.text = string.Empty;
     }
 
+    /// <summary>Shows the first markers and resets them all.</summary>
     private static void PrepareMarkers(
         ResultMarker[] markers,
         int visibleCount)
@@ -253,6 +278,7 @@ public partial class RhythmIndicator : MonoBehaviour
         }
     }
 
+    /// <summary>Shows and marks markers, animating only the newly marked ones.</summary>
     private static void RefreshMarkers(
         ResultMarker[] markers,
         int visibleCount,
@@ -282,6 +308,7 @@ public partial class RhythmIndicator : MonoBehaviour
         }
     }
 
+    /// <summary>Replays the Miss animation on every mistake marker.</summary>
     private void PlayMarkedMistakes(int count)
     {
         if (mistakeMarkers == null)
@@ -293,6 +320,7 @@ public partial class RhythmIndicator : MonoBehaviour
             mistakeMarkers[i]?.Play(MissTrigger);
     }
 
+    /// <summary>Resets and hides every marker.</summary>
     private static void HideMarkers(ResultMarker[] markers)
     {
         if (markers == null)
@@ -308,6 +336,7 @@ public partial class RhythmIndicator : MonoBehaviour
         }
     }
 
+    /// <summary>Pauses or resumes every marker's animation.</summary>
     private static void SetMarkersPaused(
         ResultMarker[] markers,
         bool paused)
@@ -319,6 +348,7 @@ public partial class RhythmIndicator : MonoBehaviour
             marker?.SetPaused(paused);
     }
 
+    /// <summary>Rebinds the general animator in unscaled time.</summary>
     private void ResetGeneralAnimator()
     {
         if (feedbackAnimator == null)
@@ -335,6 +365,7 @@ public partial class RhythmIndicator : MonoBehaviour
         }
     }
 
+    /// <summary>Fires one general animator trigger after clearing the others.</summary>
     private void TriggerGeneral(int trigger)
     {
         if (feedbackAnimator == null ||
@@ -349,6 +380,7 @@ public partial class RhythmIndicator : MonoBehaviour
         feedbackAnimator.SetTrigger(trigger);
     }
 
+    /// <summary>Warns if a marker array has fewer entries than needed.</summary>
     private void ValidateMarkerCount(
         ResultMarker[] markers,
         int required,

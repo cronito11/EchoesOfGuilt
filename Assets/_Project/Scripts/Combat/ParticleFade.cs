@@ -12,12 +12,7 @@
  */
 using UnityEngine;
 
-/// <summary>
-/// Fades particle systems while they keep playing. Most attack effects emit short-lived particles all the
-/// time, so just stopping emission makes them vanish almost at once. Instead, this scales the start colour
-/// of new particles (from the original, so it never compounds) and the colour of live ones (trails that
-/// inherit the particle colour fade with them). Call <see cref="Restore"/> before the object is reused.
-/// </summary>
+/// <summary>Fades particle systems out while they keep playing, so effects do not vanish at once.</summary>
 public sealed class ParticleFade
 {
     private readonly ParticleSystem[] systems;

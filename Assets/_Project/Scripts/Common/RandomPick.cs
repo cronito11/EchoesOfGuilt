@@ -3,12 +3,13 @@
  * File:           RandomPick.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-18
  * Description:    Random index helpers (one index, or several distinct indices) used by attack patterns.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Extract shared helpers for Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  */
 using System.Collections.Generic;
 using UnityEngine;
@@ -22,10 +23,7 @@ public static class RandomPick
     /// <summary>Returns a random index in [0, total). A total below 1 is treated as 1.</summary>
     public static int Index(int total) => Random.Range(0, Mathf.Max(1, total));
 
-    /// <summary>
-    /// Clears <paramref name="result"/> and fills it with <paramref name="count"/> distinct random indices
-    /// in [0, total), in random order. Count is clamped to [0, total].
-    /// </summary>
+    /// <summary>Fills a list with distinct random indices in [0, total), in random order.</summary>
     public static void Distinct(int total, int count, List<int> result)
     {
         result.Clear();

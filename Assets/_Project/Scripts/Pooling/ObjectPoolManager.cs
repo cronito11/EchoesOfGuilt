@@ -3,13 +3,14 @@
  * File:           ObjectPoolManager.cs
  * Author:         Chiayi Lin
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-18
+ * Date Modified:  2026-11-19
  * Description:    Pool manager that keeps one UnityEngine.Pool.ObjectPool per prefab.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
  * Revision History:
  *   2026-11-01  Chiayi Lin     Add attack
  *   2026-11-18  Yu-Hsuan Chen  Activate pooled objects at their spawn position
+ *   2026-11-19  Yu-Hsuan Chen  Add Level2 Boss model and animations, block input when play intro, and eye move forward when awaking
  */
 using System.Collections.Generic;
 using UnityEngine;
