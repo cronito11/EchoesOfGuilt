@@ -17,20 +17,13 @@ using UnityEngine.InputSystem;
 // External code: VContainer (hadashiA, MIT) - injects TimeManager so the cinematic follows the game's pause.
 using VContainer;
 
-/// <summary>
-/// Turns the boss intro into a short cutscene:
-/// - Intro starts: HUD fades out, black bars slide in, the camera zooms toward the boss.
-/// - The bottom bar shows a skip hint; the skip key jumps the intro animation to its end.
-/// - Near the end of the intro (or right after a skip): the camera eases back, the bars fade out, the HUD returns.
-/// The letterbox is built in the scene (a Canvas with a top bar, a bottom bar and a hint text) and assigned here;
-/// the bars keep the height you give them and grow from 0 to it.
-/// Add this GameObject to the scene's MainScope "Auto Inject Game Objects" list.
-/// </summary>
+/// <summary>Turns the boss intro into a short cutscene with camera zoom, letterbox bars and a skip hint.</summary>
 public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
 {
     private const float HintBlinkSpeed = 1.5f;
     private const float HintFadeIn = 0.3f;
 
+    /// <summary>Stage of the intro cinematic.</summary>
     private enum Phase { Waiting, ZoomIn, Hold, ZoomOut, Done }
 
     [Header("References")]
@@ -188,6 +181,7 @@ public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
         if (phase != Phase.Done) Apply();
     }
 
+    /// <summary>Starts easing the camera back out.</summary>
     private void BeginZoomOut(float duration)
     {
         outDuration = duration;
@@ -196,6 +190,7 @@ public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
         ownSkipAction?.Disable();
     }
 
+    /// <summary>Restores everything and ends the cinematic.</summary>
     private void Finish()
     {
         Restore();
@@ -242,6 +237,7 @@ public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
         SetHudAlpha(1f - blend);
     }
 
+    /// <summary>Switches phase and restarts its timer.</summary>
     private void SetPhase(Phase next)
     {
         phase = next;
@@ -250,6 +246,7 @@ public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
 
     // ---------- HUD ----------
 
+    /// <summary>Finds or adds a CanvasGroup on every HUD root.</summary>
     private void CollectHuds()
     {
         huds.Clear();
@@ -263,6 +260,7 @@ public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
         }
     }
 
+    /// <summary>Fades the HUD and blocks its input while hidden.</summary>
     // Alpha instead of SetActive, so the pause menu's resume can't bring the HUD back mid-cutscene.
     private void SetHudAlpha(float alpha)
     {
@@ -278,6 +276,7 @@ public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
 
     // ---------- Letterbox ----------
 
+    /// <summary>Shows or hides the letterbox.</summary>
     private void SetLetterboxVisible(bool visible)
     {
         if (letterboxRoot == null) return;
@@ -287,6 +286,7 @@ public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
         letterboxRoot.blocksRaycasts = false;
     }
 
+    /// <summary>Grows a bar from its edge to its scene height.</summary>
     // Grows the bar from its edge (its pivot) up to the height set in the scene.
     private static void SetBarGrowth(RectTransform bar, float amount)
     {
@@ -296,6 +296,7 @@ public sealed class BossIntroCinematic : MonoBehaviour, IFrameTick
         bar.localScale = scale;
     }
 
+    /// <summary>The colour with a new alpha.</summary>
     private static Color WithAlpha(Color color, float alpha)
     {
         color.a = alpha;

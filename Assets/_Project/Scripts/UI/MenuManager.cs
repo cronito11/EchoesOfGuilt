@@ -3,7 +3,7 @@
  * File:           MenuManager.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Ernest Kukurudziak
- * Date Modified:  2026-12-05
+ * Date Modified:  2026-12-06
  * Description:    Main menu controller: Play (difficulty select), Instructions, Options and Quit popups.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -13,8 +13,10 @@
  *   2026-12-02  Chiayi Lin                  Play is selected by default; closing a popup refocuses its button
  *   2026-12-02  Chiayi Lin                  Keep keyboard / gamepad focus inside the open popup
  *   2026-12-02  Chiayi Lin                  Start begins a new run (clears health / sanity carried between bosses)
+ *   2026-12-03  Chiayi Lin                  Add difficulty effect
  *   2026-12-04  Yu-Hsuan Chen               Reset time scale on load so focus animations play after leaving a paused level
  *   2026-12-05  Ernest Kukurudziak          Inject RunProgress
+ *   2026-12-06  Ernest Kukurudziak          Added cutscenes 2 and 3, between level scene
  */
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -83,10 +85,7 @@ public sealed class MenuManager : MonoBehaviour
         SelectFirst();
     }
 
-    /// <summary>
-    /// Keeps focus usable: while a popup is open focus may not leave it, and focus is never left empty
-    /// (e.g. after clicking empty space), so keyboard / gamepad always have something selected.
-    /// </summary>
+    /// <summary>Keeps focus inside the open popup and never empty, for keyboard and gamepad.</summary>
     private void Update()
     {
         EventSystem eventSystem = EventSystem.current;

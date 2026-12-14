@@ -14,11 +14,7 @@
  */
 using UnityEngine;
 
-/// <summary>
-/// Moves an object between waypoints. Only handles movement and facing; it is ticked by its owner,
-/// which decides when patrolling happens. Waypoint positions are read once on Awake, so the waypoint
-/// objects may be children of the moving object.
-/// </summary>
+/// <summary>Moves an object between waypoints; its owner ticks it and decides when to patrol.</summary>
 public sealed class WaypointPatrol : MonoBehaviour
 {
     /// <summary>What happens after the last waypoint.</summary>

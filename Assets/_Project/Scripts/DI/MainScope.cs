@@ -3,7 +3,7 @@
  * File:           MainScope.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-03
  * Description:    Per-scene VContainer scope: registers scene objects, services and the encounter flow.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -19,6 +19,7 @@
  *   2026-11-12  Yu-Hsuan Chen               Add Encounter scripts
  *   2026-11-12  Ernest Kukurudziak          added Pause Menu
  *   2026-12-02  Chiayi Lin                  Pass difficulty and carry-over to EncounterFlow
+ *   2026-12-03  Chiayi Lin                  Add difficulty effect
  */
 using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - https://github.com/hadashiA/VContainer

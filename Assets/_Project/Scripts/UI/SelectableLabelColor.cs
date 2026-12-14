@@ -15,10 +15,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-/// <summary>
-/// Label turns dark while the button is selected (its Sprite Swap shows the light selected sprite) and back to
-/// white when deselected, the same look as the instruction tabs.
-/// </summary>
+/// <summary>Darkens the label and shows the "&gt;" cursor while the button is selected.</summary>
 public sealed class SelectableLabelColor : MonoBehaviour, ISelectHandler, IDeselectHandler
 {
     [SerializeField] private Color selectedTextColor = Color.black;
@@ -35,10 +32,7 @@ public sealed class SelectableLabelColor : MonoBehaviour, ISelectHandler, IDesel
         label = FindLabel(transform, selector);
     }
 
-    /// <summary>
-    /// The first TMP text under root that isn't inside the selector, so the ">" cursor is never
-    /// mistaken for the label (whatever the children's order).
-    /// </summary>
+    /// <summary>The first label text under root that is not inside the selector.</summary>
     public static TMP_Text FindLabel(Transform root, GameObject selector)
     {
         foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
@@ -63,11 +57,13 @@ public sealed class SelectableLabelColor : MonoBehaviour, ISelectHandler, IDesel
         SetSelected(false);
     }
 
+    /// <summary>Shows the selected look.</summary>
     public void OnSelect(BaseEventData eventData)
     {
         SetSelected(true);
     }
 
+    /// <summary>Shows the normal look.</summary>
     public void OnDeselect(BaseEventData eventData)
     {
         SetSelected(false);

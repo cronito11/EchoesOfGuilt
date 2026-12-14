@@ -2,20 +2,19 @@
  * Program:        Echoes of Guilt
  * File:           BoxHazardSizer.cs
  * Author:         Yu-Hsuan Chen
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Last Modified:  Chiayi Lin
+ * Date Modified:  2026-11-18
  * Description:    Resizes a box-shaped hazard's collider and visual to fit an arena region.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add shared hazard sizing for Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
+ *   2026-11-18  Chiayi Lin     Add charging VFX and Boss2 GraspingShadows and RestrictingChains VFX
  */
 using UnityEngine;
 
-/// <summary>
-/// Fits a box hazard (chains, shadow columns, floor shadows) to a region without scaling the root,
-/// so the Rigidbody and child effects keep their own scale.
-/// </summary>
+/// <summary>Fits a box hazard to a region without scaling the root, so child effects keep their scale.</summary>
 public sealed class BoxHazardSizer : MonoBehaviour, IResizableHazard
 {
     [Tooltip("Hitbox to resize. Found on this object if empty.")]

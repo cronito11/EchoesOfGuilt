@@ -3,12 +3,13 @@
  * File:           BossContextExtensions.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-18
  * Description:    Region-based helpers on IBossContext shared by attacks (telegraph a region, strike a region).
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  */
 using UnityEngine;
 

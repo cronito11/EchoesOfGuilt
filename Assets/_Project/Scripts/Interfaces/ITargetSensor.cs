@@ -3,20 +3,18 @@
  * File:           ITargetSensor.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-17
+ * Date Modified:  2026-11-18
  * Description:    Interface for a sensor that detects a hostile target (sight, hearing, ...).
  * External Code:  None
  *
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  */
 using System;
 using UnityEngine;
 
-/// <summary>
-/// Finds a target and remembers where it was last seen. A sensor only perceives; deciding what to do
-/// about the target is up to its owner, which also ticks it.
-/// </summary>
+/// <summary>Finds a target and remembers where it was last seen; its owner decides what to do.</summary>
 public interface ITargetSensor
 {
     /// <summary>True while a target is detected (including the short grace time after losing sight).</summary>

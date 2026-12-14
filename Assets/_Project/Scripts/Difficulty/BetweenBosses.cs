@@ -3,12 +3,13 @@
  * File:           BetweenBosses.cs
  * Author:         Chiayi Lin
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-03
  * Description:    How health and sanity carry into the next boss fight.
  * External Code:  None
  *
  * Revision History:
  *   2026-12-02  Chiayi Lin  Add difficulty rules
+ *   2026-12-03  Chiayi Lin  Add difficulty effect
  */
 
 /// <summary>What happens to health and sanity when moving on to the next boss.</summary>

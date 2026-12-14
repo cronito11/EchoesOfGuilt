@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           PlayerController.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Siying Li
- * Date Modified:  2026-12-04
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-12-06
  * Description:    Main player component: movement, jump, dash, crouch-to-heal, health, sanity and damage.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -23,13 +23,17 @@
  *   2026-11-12  Yu-Hsuan Chen               Add player animations
  *   2026-11-12  Luis Eduardo Orjuela Rojas  Create Sanity Feedback
  *   2026-11-16  Yu-Hsuan Chen               Add speed modifiers and dash invulnerability for Level2 boss
+ *   2026-11-18  Yu-Hsuan Chen               Implement Level2 Boss and eye logic
  *   2026-11-19  Yu-Hsuan Chen               No input or sanity drain until the fight starts (after the boss intro)
  *   2026-11-29  Luis Eduardo Orjuela Rojas  Fixng panic control UI in both levels
  *   2026-11-30  Yu-Hsuan Chen               Fix edge sliding, wider ground check, add coyote time
  *   2026-12-02  Siying Li                   Dodge sound
- *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  *   2026-12-02  Chiayi Lin                  Difficulty damage multiplier and health / sanity carried between bosses
+ *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ *   2026-12-03  Chiayi Lin                  Add difficulty effect
  *   2026-12-04  Siying Li                   Death sound
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
+ *   2026-12-06  Ernest Kukurudziak          Added cutscenes 2 and 3, between level scene
  */
 using System;
 using UnityEngine;
@@ -285,10 +289,7 @@ public class PlayerController : MonoBehaviour, IDamageable, IFrameTick, IPhysics
             Damaged?.Invoke();
     }
 
-    /// <summary>
-    /// Starts with the health / sanity left from the previous boss (Medium / Hard), if this level has any.
-    /// Uses Add so the HUD hears the change; runs before the fight starts.
-    /// </summary>
+    /// <summary>Applies the health and sanity carried over from the previous boss, if any.</summary>
     private void ApplyCarryOver()
     {
         if (carryOver == null || !carryOver.TryGet(SceneManager.GetActiveScene().name, out float startHealth, out float startSanity))

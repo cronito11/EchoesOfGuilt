@@ -15,6 +15,7 @@
  *   2026-11-10  Yu-Hsuan Chen  Add Level1Boss telegraph and attack vfx
  *   2026-11-11  Yu-Hsuan Chen  Add Boss model and animations
  *   2026-11-16  Yu-Hsuan Chen  Track non-projectile hazards for Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  *   2026-11-19  Yu-Hsuan Chen  Report the end of the boss intro
  *   2026-11-19  Chiayi Lin     Fade hazards and telegraphs out instead of removing them at once
  *   2026-11-19  Yu-Hsuan Chen  Report the start of the boss intro
@@ -38,10 +39,7 @@ public interface IBossContext
     void ChangeState(IBossState state);
     /// <summary>Spawns a pooled hazard projectile for an attack.</summary>
     ProjectileBase FireHazard(ProjectileAttackData attack, Vector3 position, Quaternion rotation);
-    /// <summary>
-    /// Spawns a pooled hazard that is not a projectile (e.g. a lingering floor zone). It is tracked like
-    /// projectile hazards, so ClearHazards removes it too. The caller configures it after spawning.
-    /// </summary>
+    /// <summary>Spawns and tracks a pooled non-projectile hazard, such as a lingering floor zone.</summary>
     T SpawnHazard<T>(T prefab, Vector3 position, Quaternion rotation) where T : Component;
     /// <summary>Returns a hazard to the pool and stops tracking it.</summary>
     void DespawnHazard(Component hazard);
@@ -53,7 +51,9 @@ public interface IBossContext
     void ClearTelegraphs(bool fade = false);
     /// <summary>Shows or hides the boss's shield visual.</summary>
     void SetShieldVisible(bool visible);
+    /// <summary>Plays a random attack sound for the current phase.</summary>
     void PlayAttackSfx();
+    /// <summary>Plays a one-shot sound from the boss.</summary>
     void PlaySfx(AudioClip clip);
     /// <summary>Called by the intro state when the intro begins.</summary>
     void NotifyIntroStarted();

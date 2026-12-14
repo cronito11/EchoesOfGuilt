@@ -1,21 +1,20 @@
 /*
  * Program:        Echoes of Guilt
  * File:           MirrorPanicAttackData.cs
- * Author:         Siying Li
+ * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Siying Li
  * Date Modified:  2026-12-04
- * Description:    Level3 boss attack: a knife appears and a warning line marks its path, then the knife is thrown.
+ * Description:    Level3 boss attack: the boss heals while channeling, then forces a panic mini-game. Success
+ *                 damages the boss; failure damages the player and heals the boss.
  * External Code:  None
  *
  * Revision History:
- *   2026-11-22  Siying Li  Add knife throw attack
- *   2026-11-22  Siying Li  Use shared KnifePath helpers
- *   2026-11-22  Siying Li  Show the knife in front of the boss before it is thrown
- *   2026-11-22  Siying Li  Knife and line follow the player, then lock. knife drawn in front of the line
- *   2026-12-04  Siying Li  Impact sound
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
+ *   2026-12-04  Siying Li                   Adding Boss attack impact sounds and player death sound
  */
 using UnityEngine;
 
+/// <summary>Level3 boss attack: the boss channels healing, then forces a panic mini-game.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level3/Mirror Panic")]
 public sealed class MirrorPanicAttackData : BossAttackData
 {
@@ -43,11 +42,13 @@ public sealed class MirrorPanicAttackData : BossAttackData
     [SerializeField] private Vector3 warningSize = new(2f, 2f, 0.2f);
     [SerializeField, Min(0f)] private float lockedFxLeadTime = 0.4f;
 
+    /// <summary>Creates the runtime for this attack.</summary>
     public override BossAttackRun CreateRun(IBossContext context)
     {
         return new Run(context, this);
     }
 
+    /// <summary>Runtime that heals the boss during the telegraph and forces the panic on attack.</summary>
     private sealed class Run : BossAttackRun
     {
         private readonly MirrorPanicAttackData data;
@@ -56,12 +57,14 @@ public sealed class MirrorPanicAttackData : BossAttackData
         private float channelTimeRemaining;
         private bool hasSwappedFx;
 
+        /// <summary>Stores the attack data.</summary>
         public Run(IBossContext context, MirrorPanicAttackData data)
             : base(context)
         {
             this.data = data;
         }
 
+        /// <summary>Shows the warning and marks a forced panic as pending.</summary>
         public override void BeginTelegraph()
         {
             Vector3 center = Context.Health.transform.position + data.warningOffset;
@@ -88,6 +91,7 @@ public sealed class MirrorPanicAttackData : BossAttackData
                 panic.SetForcedPanicPending(true);
         }
 
+        /// <summary>Heals the boss while channeling and moves the warning onto the player before the attack.</summary>
         public override void TickTelegraph(float deltaTime)
         {
             float channelDelta = Mathf.Clamp(deltaTime, 0f, channelTimeRemaining);
@@ -125,6 +129,7 @@ public sealed class MirrorPanicAttackData : BossAttackData
             }
         }
 
+        /// <summary>Forces the player's panic and listens for its outcome.</summary>
         public override void BeginAttack()
         {
             channelTimeRemaining = 0f;
@@ -153,6 +158,7 @@ public sealed class MirrorPanicAttackData : BossAttackData
             Context.PlaySfx(data.impactSfx);
         }
 
+        /// <summary>Damages the boss on success, or damages the player and heals the boss on failure.</summary>
         private void ApplyOutcome(PanicResult result)
         {
             var player = Context.Player.GetComponentInParent<PlayerController>();

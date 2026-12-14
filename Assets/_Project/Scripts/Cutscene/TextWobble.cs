@@ -3,17 +3,20 @@
  * File:           TextWobble.cs
  * Author:         Ernest Kukurudziak
  * Last Modified:  Ernest Kukurudziak
- * Date Modified:  2026-12-05
+ * Date Modified:  2026-12-06
  * Description:    Makes text in the textbox wobble or shake
  * External Code:  https://gist.github.com/nndwn/5a6193474da03f20a71c0c184689457c
  *
  * Revision History:
- *   2026-11-30  Ernets Kukurudziak          Logic added (copied)
+ *   2026-11-30  Ernest Kukurudziak  Logic added (copied)
+ *   2026-11-30  Ernest Kukurudziak  added raw cutscene 1
+ *   2026-12-06  Ernest Kukurudziak  Added cutscenes 2 and 3, between level scene
  */
 
 using UnityEngine;
 using TMPro;
 
+/// <summary>Makes TextMeshPro characters bob, tilt and shake.</summary>
 [RequireComponent(typeof(TMP_Text))]
 public class TextWobble : MonoBehaviour
 {
@@ -29,11 +32,14 @@ public class TextWobble : MonoBehaviour
 
     TMP_Text text;
 
+    /// <summary>Caches the text component.</summary>
     void Awake() => text = GetComponent<TMP_Text>();
 
+    /// <summary>Perlin noise mapped to the range -1 to 1.</summary>
     float N(float t, float seed) =>
         (Mathf.PerlinNoise(t, seed) - 0.5f) * 2f;
 
+    /// <summary>Offsets and rotates each visible character every frame.</summary>
     void LateUpdate()
     {
         if (amplitude <= 0f && rotationAmount <= 0f) return;

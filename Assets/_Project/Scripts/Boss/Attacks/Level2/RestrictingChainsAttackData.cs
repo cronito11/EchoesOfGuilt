@@ -9,15 +9,14 @@
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
+ *   2026-11-18  Chiayi Lin     Add charging VFX and Boss2 GraspingShadows and RestrictingChains VFX
  *   2026-12-04  Siying Li      Impact sound
  */
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// "Restricting Chains": a random safe region (a fraction of the arena width) is marked; chains then strike
-/// everything else. The safe region can touch an edge, in which case only one chain is needed.
-/// </summary>
+/// <summary>"Restricting Chains": a random safe region is marked and chains strike everything else.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level2/Restricting Chains")]
 public sealed class RestrictingChainsAttackData : BossAttackData
 {
@@ -108,10 +107,7 @@ public sealed class RestrictingChainsAttackData : BossAttackData
             }
         }
 
-        /// <summary>
-        /// Plays the floor effect under a chain, stretched along X to the chain's width, for the attack's
-        /// duration so it appears and disappears together with the chain.
-        /// </summary>
+        /// <summary>Plays the floor effect under a chain, stretched to its width, for the attack's duration.</summary>
         private void SpawnGroundVfx(ArenaRegion region)
         {
             var ground = new Vector3(region.Center.x, region.Bottom + data.groundMarkerYOffset, region.Center.z);

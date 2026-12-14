@@ -3,7 +3,7 @@
  * File:           EncounterFlow.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-03
  * Description:    Controls a boss encounter: starts it after the boss intro, listens for deaths, waits for animations, then ends it.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -11,16 +11,14 @@
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
  *   2026-11-19  Yu-Hsuan Chen  Start the fight (timer, panic, Started) only after the boss intro
  *   2026-12-02  Chiayi Lin     Record health / sanity for the next level when the boss is beaten
+ *   2026-12-03  Chiayi Lin     Add difficulty effect
  */
 using System;
 using UnityEngine.SceneManagement;
 // External code: VContainer (hadashiA, MIT) - IStartable makes VContainer call Start() once the scene scope is built.
 using VContainer.Unity;
 
-/// <summary>
-/// Starts the encounter when the boss intro ends (timer, panic, <see cref="Started"/>), and ends it after a death:
-/// stops timer and panic, waits for the animation, then pauses.
-/// </summary>
+/// <summary>Starts the encounter after the boss intro and ends it after a death, then pauses the game.</summary>
 public sealed class EncounterFlow : IEncounterEvents, IStartable, IFrameTick, IDisposable
 {
     private readonly PlayerController player;

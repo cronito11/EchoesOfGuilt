@@ -9,14 +9,12 @@
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  *   2026-12-04  Siying Li      Impact sound
  */
 using UnityEngine;
 
-/// <summary>
-/// "Protective Shield": a shield spanning the arena height sweeps across it. The player survives by dashing
-/// through it (dash invulnerability) or, when a gap is set, by standing in the gap.
-/// </summary>
+/// <summary>"Protective Shield": a full-height shield sweeps the arena; dash through it or stand in its gap.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level2/Protective Shield")]
 public sealed class ProtectiveShieldAttackData : BossAttackData
 {

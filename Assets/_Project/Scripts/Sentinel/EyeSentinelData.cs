@@ -15,10 +15,7 @@
  */
 using UnityEngine;
 
-/// <summary>
-/// How the eye attacks once it sees the player. Sight (VisionSensor) and route (WaypointPatrol) are set
-/// on their own components, so they can be reused by other enemies.
-/// </summary>
+/// <summary>Attack settings for the Eye Sentinel; sight and route are set on their own components.</summary>
 [CreateAssetMenu(menuName = "Game/Sentinel/Eye Sentinel Data")]
 public sealed class EyeSentinelData : ScriptableObject
 {

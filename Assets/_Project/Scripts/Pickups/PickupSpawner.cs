@@ -3,7 +3,7 @@
  * File:           PickupSpawner.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Date Modified:  2026-12-03
  * Description:    Spawns pickups on a timer inside an area and as boss-phase rewards.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -14,6 +14,7 @@
  *   2026-11-12  Yu-Hsuan Chen  Add Encounter scripts
  *   2026-11-19  Yu-Hsuan Chen  No timed drops until the fight starts
  *   2026-12-02  Chiayi Lin     No memory fragments on Easy difficulty
+ *   2026-12-03  Chiayi Lin     Add difficulty effect
  */
 using System.Collections.Generic;
 using UnityEngine;

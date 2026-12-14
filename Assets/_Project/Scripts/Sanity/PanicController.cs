@@ -3,7 +3,7 @@
  * File:           PanicController.cs
  * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Siying Li
- * Date Modified:  2026-12-04
+ * Date Modified:  2026-12-05
  * Description:    Panic attack system: schedules attacks from sanity, slows time with particles and audio, runs
  *                 a mini-game, then restores normal speed.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
@@ -17,6 +17,8 @@
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
  *   2026-12-04  Yu-Hsuan Chen               Expose Red Lock state for UI feedback
  *   2026-12-04  Siying Li                   Mini-game sounds: every press, wrong input, success
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
+ *   2026-12-05  Siying Li                   Add UI SFX and changed player charged attack sfx
  */
 using System;
 using UnityEngine;
@@ -507,6 +509,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             TryTriggerPanic();
     }
 
+    /// <summary>Marks that a boss is about to force a panic, so the HUD can warn the player.</summary>
     public void SetForcedPanicPending(bool isPending)
     {
         if (IsForcedPanicPending == isPending)
@@ -522,6 +525,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         return TryStartPanic(unavoidableChance, 0, null);
     }
 
+    /// <summary>Starts a boss-forced panic with its own unavoidable chance, difficulty and challenge type.</summary>
     public bool TryForcePanic(
         float unavoidableChance,
         int difficultyIncrease,
@@ -530,6 +534,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             return TryStartPanic(unavoidableChance, difficultyIncrease, challengeType);
     }
 
+    /// <summary>Starts a panic if the system is waiting; returns false otherwise.</summary>
     private bool TryStartPanic(
         float eventUnavoidableChance,
         int difficultyIncrease,
@@ -564,6 +569,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         return true;
     }
 
+    /// <summary>Clears the forced difficulty and challenge type.</summary>
     private void ClearPanicRequest()
     {
         requestedDifficultyIncrease = 0;
@@ -908,6 +914,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         }
     }
 
+    /// <summary>Plays the press sound when the player presses any button during a mini-game.</summary>
     private void PlayChallengePressSfx()
     {
         if (activeChallenge == null || !activeChallenge.IsRunning ||
@@ -918,6 +925,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
             challengeSfxSource.PlayOneShot(challengePressSfx);
     }
 
+    /// <summary>Plays the wrong-answer sound in place of the press sound.</summary>
     private void PlayChallengeWrongSfx()
     {
         if (challengeSfxSource == null || challengeWrongSfx == null)
@@ -929,6 +937,7 @@ public class PanicController : MonoBehaviour, IUnscaledFrameTick
         challengeSfxSource.PlayOneShot(challengeWrongSfx);
     }
 
+    /// <summary>True if any keyboard, mouse or gamepad button was pressed this frame.</summary>
     private static bool AnyPressThisFrame()
     {
         Keyboard keyboard = Keyboard.current;

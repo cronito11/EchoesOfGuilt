@@ -1,21 +1,20 @@
 /*
  * Program:        Echoes of Guilt
  * File:           MirrorShotAttackData.cs
- * Author:         Siying Li
+ * Author:         Luis Eduardo Orjuela Rojas
  * Last Modified:  Siying Li
  * Date Modified:  2026-12-04
- * Description:    Level3 boss attack: a knife appears and a warning line marks its path, then the knife is thrown.
+ * Description:    Level3 boss attack: the boss aims a warning line at the player and fires the player's own
+ *                 projectile back along it.
  * External Code:  None
  *
  * Revision History:
- *   2026-11-22  Siying Li  Add knife throw attack
- *   2026-11-22  Siying Li  Use shared KnifePath helpers
- *   2026-11-22  Siying Li  Show the knife in front of the boss before it is thrown
- *   2026-11-22  Siying Li  Knife and line follow the player, then lock. knife drawn in front of the line
- *   2026-12-04  Siying Li  Impact sound
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
+ *   2026-12-04  Siying Li                   Adding Boss attack impact sounds and player death sound
  */
 using UnityEngine;
 
+/// <summary>Level3 boss attack: fires the player's own projectile back along an aimed warning line.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level3/Mirror Shot")]
 public sealed class MirrorShotAttackData : BossAttackData
 {
@@ -30,9 +29,11 @@ public sealed class MirrorShotAttackData : BossAttackData
 
     private float telegraphElapsed;
 
+    /// <summary>Creates the runtime for this attack.</summary>
     public override BossAttackRun CreateRun(IBossContext context)
         => new Run(context, this);
 
+    /// <summary>Runtime that aims the warning line and fires the mirrored shot.</summary>
     private sealed class Run : BossAttackRun
     {
         private readonly MirrorShotAttackData data;
@@ -41,12 +42,14 @@ public sealed class MirrorShotAttackData : BossAttackData
         private bool hasAim;
         private BossTelegraph warning;
 
+        /// <summary>Stores the attack data.</summary>
         public Run(IBossContext context, MirrorShotAttackData data)
             : base(context)
         {
             this.data = data;
         }
 
+        /// <summary>Aims at the player and shows the warning line.</summary>
         public override void BeginTelegraph()
         {
             warning = null;
@@ -70,6 +73,7 @@ public sealed class MirrorShotAttackData : BossAttackData
                     0f, 0f, Mathf.Atan2(path.y, path.x) * Mathf.Rad2Deg);
         }
 
+        /// <summary>Keeps the warning line aimed at the player during the telegraph.</summary>
         public override void TickTelegraph(float deltaTime)
         {
             if (!UpdateAim())
@@ -86,6 +90,7 @@ public sealed class MirrorShotAttackData : BossAttackData
             }
         }
 
+        /// <summary>Fires the projectile along the aimed direction.</summary>
         public override void BeginAttack()
         {
             if (!hasAim || Context.Player == null)
@@ -98,6 +103,7 @@ public sealed class MirrorShotAttackData : BossAttackData
             Context.PlaySfx(data.impactSfx);
         }
 
+        /// <summary>Updates the muzzle position and aim; false if there is no projectile or player.</summary>
         private bool UpdateAim()
         {
             hasAim = data.projectile != null && Context.Player != null;

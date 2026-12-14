@@ -9,15 +9,13 @@
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Add Level2 boss attacks
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  *   2026-12-04  Siying Li      Impact sound
  */
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// "Grasping Shadows": random floor segments are marked, then covered by lingering shadow zones that slow
-/// the player and drain sanity while they stand in them.
-/// </summary>
+/// <summary>"Grasping Shadows": marked floor segments become shadow zones that slow and drain sanity.</summary>
 [CreateAssetMenu(menuName = "Game/Boss/Attacks/Level2/Grasping Shadows")]
 public sealed class GraspingShadowsAttackData : BossAttackData
 {

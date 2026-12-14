@@ -3,12 +3,13 @@
  * File:           IState.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-18
  * Description:    Generic state contract shared by every finite state machine (boss, sentinel, ...).
  * External Code:  None
  *
  * Revision History:
  *   2026-11-16  Yu-Hsuan Chen  Extract shared state machine for Level2 boss and eye sentinel
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  */
 /// <summary>One state of a finite state machine.</summary>
 public interface IState

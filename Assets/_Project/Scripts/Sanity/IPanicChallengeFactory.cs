@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           IPanicChallengeFactory.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-12-03
+ * Last Modified:  Luis Eduardo Orjuela Rojas
+ * Date Modified:  2026-12-04
  * Description:    Interface for creating and releasing panic mini-game instances.
  * External Code:  None
  *
@@ -11,6 +11,7 @@
  *   2026-11-07  Luis Eduardo Orjuela Rojas  Create initial sanity challenge, recover of health, time change and fail triggers to sanity
  *   2026-11-29  Luis Eduardo Orjuela Rojas  Finish Panic attack interfaces
  *   2026-12-03  Yu-Hsuan Chen               Add keyboard/controller input to mini games
+ *   2026-12-04  Luis Eduardo Orjuela Rojas  add level 3 boss interaction
  */
 using UnityEngine;
 

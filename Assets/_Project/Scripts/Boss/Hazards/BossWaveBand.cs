@@ -3,13 +3,14 @@
  * File:           BossWaveBand.cs
  * Author:         Yu-Hsuan Chen
  * Last Modified:  Yu-Hsuan Chen
- * Date Modified:  2026-11-16
+ * Date Modified:  2026-11-18
  * Description:    Wave hazard that resizes its hitbox and particles to fit a lane height.
  * External Code:  None
  *
  * Revision History:
  *   2026-11-07  Yu-Hsuan Chen  Add RumourWave VFX for Level1Boss
  *   2026-11-16  Yu-Hsuan Chen  Implement IResizableHazard
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  */
 using UnityEngine;
 

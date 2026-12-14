@@ -52,6 +52,7 @@ public class PlayerPickupCollector : MonoBehaviour
             PlayCollectSfx(pickup.CollectSfx);
     }
 
+    /// <summary>Plays a pickup sound.</summary>
     private void PlayCollectSfx(AudioClip clip)
     {
         if (sfxSource != null && clip != null)

@@ -2,29 +2,29 @@
  * Program:        Echoes of Guilt
  * File:           PlayerCarryOver.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-02
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-12-06
  * Description:    Carries the player's health and sanity from one boss level into the next.
  * External Code:  None
  *
  * Revision History:
- *   2026-12-02  Chiayi Lin  Add difficulty rules
+ *   2026-12-02  Chiayi Lin          Add difficulty rules
+ *   2026-12-03  Chiayi Lin          Add difficulty effect
+ *   2026-12-06  Ernest Kukurudziak  Added cutscenes 2 and 3, between level scene
  */
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Start values for upcoming levels, kept across scene loads (registered as a singleton in RootLifetimeScope).
-/// Set when a boss is beaten, read when the next level starts. A level with no entry starts at full.
-/// Retrying a level keeps its entry, so the retried fight starts with the same values.
-/// </summary>
+/// <summary>Health and sanity carried into upcoming levels across scene loads.</summary>
 public sealed class PlayerCarryOver
 {
+    /// <summary>Health and sanity a level starts with.</summary>
     private readonly struct StartValues
     {
         public readonly float Health;
         public readonly float Sanity;
 
+        /// <summary>Stores the start values.</summary>
         public StartValues(float health, float sanity)
         {
             Health = health;
@@ -81,6 +81,7 @@ public sealed class PlayerCarryOver
         startValues.Clear();
     }
 
+        /// <summary>Sets the start values for a level directly.</summary>
         public void Set(string scene, float health, float sanity)
     {
         if (string.IsNullOrEmpty(scene))

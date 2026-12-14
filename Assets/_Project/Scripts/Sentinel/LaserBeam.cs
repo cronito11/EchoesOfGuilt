@@ -9,19 +9,17 @@
  *
  * Revision History:
  *   2026-11-17  Yu-Hsuan Chen  Add Eye Sentinel
+ *   2026-11-18  Yu-Hsuan Chen  Implement Level2 Boss and eye logic
  *   2026-11-19  Chiayi Lin     Add optional fire VFX that replaces the thick line while firing
  *   2026-11-19  Chiayi Lin     Add FadeOut so the beam fades instead of vanishing when the encounter ends
  *   2026-11-19  Chiayi Lin     Fade the fire VFX's particle alpha instead of only stopping emission
  */
 using UnityEngine;
 
-/// <summary>
-/// Only the beam itself: where it points, how it is drawn and what it hits. The beam stops at the first
-/// obstacle or target. While firing it damages a hostile target every hit interval, skipping invulnerable
-/// targets (so dashing through the beam is safe). Ticked by its owner.
-/// </summary>
+/// <summary>The laser beam: its direction, drawing and hits, damaging hostile targets at intervals.</summary>
 public sealed class LaserBeam : MonoBehaviour
 {
+    /// <summary>Current stage of the beam.</summary>
     private enum BeamMode
     {
         Off,
@@ -120,10 +118,7 @@ public sealed class LaserBeam : MonoBehaviour
         StopVfx();
     }
 
-    /// <summary>
-    /// Stops hurting at once and fades out over <see cref="fadeOutDuration"/>: the line's alpha goes down and
-    /// the VFX keeps playing while its particles fade. Charging or firing again cancels the fade.
-    /// </summary>
+    /// <summary>Stops damage at once and fades the beam out.</summary>
     public void FadeOut()
     {
         if (mode == BeamMode.Off || mode == BeamMode.Fading)

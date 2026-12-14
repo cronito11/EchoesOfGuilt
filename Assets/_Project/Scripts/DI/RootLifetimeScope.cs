@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           RootLifetimeScope.cs
  * Author:         Luis Eduardo Orjuela Rojas
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-12-04
+ * Last Modified:  Ernest Kukurudziak
+ * Date Modified:  2026-12-06
  * Description:    Root (global) VContainer scope for services that live across scenes.
  * External Code:  VContainer by hadashiA (MIT License) - https://github.com/hadashiA/VContainer
  *
@@ -14,7 +14,9 @@
  *   2026-11-12  Chiayi Lin                  Add Level2Scene
  *   2026-12-02  Chiayi Lin                  Add difficulty settings
  *   2026-12-02  Chiayi Lin                  Add difficulty rules and carry-over between bosses
+ *   2026-12-03  Chiayi Lin                  Add difficulty effect
  *   2026-12-04  Chiayi Lin                  Add volume settings
+ *   2026-12-06  Ernest Kukurudziak          Added cutscenes 2 and 3, between level scene
  */
 using System;
 using System.Collections.Generic;

@@ -2,8 +2,8 @@
  * Program:        Echoes of Guilt
  * File:           BossStates.cs
  * Author:         Chiayi Lin
- * Last Modified:  Chiayi Lin
- * Date Modified:  2026-11-19
+ * Last Modified:  Siying Li
+ * Date Modified:  2026-12-04
  * Description:    Concrete boss states: intro, select, telegraph, attack, recovery, phase transition, stand-down, defeated.
  * External Code:  None
  *
@@ -16,9 +16,11 @@
  *   2026-11-16  Yu-Hsuan Chen  Clear attack-phase warnings on phase change and defeat
  *   2026-11-18  Yu-Hsuan Chen  Pass the telegraph time to the boss animation
  *   2026-11-18  Yu-Hsuan Chen  Play the boss intro animation
+ *   2026-11-18  Chiayi Lin     Add charging VFX and Boss2 GraspingShadows and RestrictingChains VFX
  *   2026-11-19  Yu-Hsuan Chen  Report the end of the intro so the encounter can start
  *   2026-11-19  Chiayi Lin     Fade warnings out on phase change, stand-down and defeat
  *   2026-11-19  Yu-Hsuan Chen  Report the start of the intro for the intro cinematic
+ *   2026-12-04  Siying Li      Add Boss sounds effects - intro, attacks, death
  */
 using UnityEngine;
 

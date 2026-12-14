@@ -19,12 +19,7 @@ using UnityEngine;
 // External code: VContainer (hadashiA, MIT) - injects TimeManager and the encounter events.
 using VContainer;
 
-/// <summary>
-/// A patrolling eye that fires a laser when it sees the player. It does not know about any boss:
-/// something else (e.g. <see cref="SentinelPhaseActivator"/>) calls <see cref="Activate"/>.
-/// It goes dormant for good when the player or the boss is defeated. It can't die: a player hit stuns it.
-/// Add this GameObject to the scene's MainScope "Auto Inject Game Objects" list.
-/// </summary>
+/// <summary>Patrolling eye that fires a laser when it sees the player; activated from outside.</summary>
 public sealed class EyeSentinelController : MonoBehaviour, IEyeSentinelContext, IFrameTick, IDamageable
 {
     [SerializeField] private EyeSentinelData data;
